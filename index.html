@@ -292,6 +292,10 @@
       display: flex;
     }
 
+    body.mode-tv #matchWinnerActions {
+      display: none !important;
+    }
+
     .tv-float-btn {
       padding: 7px 13px;
       border-radius: 999px;
@@ -845,7 +849,7 @@
       <div class="px-4 py-1 rounded-full bg-gold-500/20 border border-gold-400/60 text-gold-300 text-xs sm:text-sm font-black uppercase tracking-[0.25em]">Fin du match</div>
       <div id="matchWinnerText" class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight">Joueur 1 gagne le match</div>
       <div id="matchWinnerScore" class="px-6 py-2.5 rounded-2xl bg-black/60 border border-gold-400/50 text-4xl sm:text-6xl font-black text-gold-400 tabular-nums tracking-wider">5 – 0</div>
-      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+      <div id="matchWinnerActions" class="flex flex-wrap items-center justify-center gap-3 pt-2">
         <button onclick="dismissMatchWinnerOverlay()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm sm:text-base transition-all">Fermer</button>
         <button onclick="resetMatch()" class="px-6 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slateclub-950 font-black text-sm sm:text-base shadow-lg transition-all">Nouveau match</button>
       </div>
@@ -866,7 +870,7 @@
           </div>
 
           <!-- Pilule centrale : dots des frames au-dessus + score en frames (match) -->
-          <div class="flex flex-col items-center justify-center gap-1 shrink-0 md:absolute md:top-3 md:left-1/2 md:-translate-x-1/2 z-20">
+          <div class="flex flex-col items-center justify-center gap-1 shrink-0 md:absolute md:top-10 md:left-1/2 md:-translate-x-1/2 z-20">
             <div id="tvFrameDots" class="flex items-center gap-1.5"></div>
             <div id="tvFramesPill" class="flex flex-col items-center justify-center gap-0.5 px-6 sm:px-8 py-1.5 rounded-2xl bg-black/85 border-2 border-gold-400/85 shadow-[0_0_26px_rgba(250,204,21,0.32)]">
             <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.2em] text-gold-300 whitespace-nowrap leading-none">FRAMES</span>
@@ -911,7 +915,7 @@
 
           <!-- Colonne centrale : Écart redescendu sous les frames + même échelle que Points restants -->
           <div class="md:col-span-2 flex flex-col items-center justify-between py-1 sm:py-2 gap-2 text-center">
-            <div class="flex flex-col items-center justify-start gap-4 sm:gap-5 pt-10 sm:pt-14 md:pt-16">
+            <div class="flex flex-col items-center justify-start gap-4 sm:gap-5 pt-14 sm:pt-20 md:pt-24">
               <div class="flex flex-col items-center">
                 <span class="text-xs sm:text-sm font-bold text-white/95">Écart</span>
                 <span id="tvAheadValue" class="font-black text-4xl sm:text-5xl lg:text-6xl text-amber-400 tabular-nums leading-tight mt-0.5 drop-shadow-[0_4px_18px_rgba(251,191,36,0.35)]">0</span>
@@ -1795,6 +1799,10 @@
       document.getElementById('btnFreeBallSub').textContent = state.freeBallActive ? 'Désactiver' : 'Activer';
 
       const winnerOverlay = document.getElementById('matchWinnerOverlay');
+      const winnerActions = document.getElementById('matchWinnerActions');
+      if (winnerActions) {
+        winnerActions.classList.toggle('hidden', state.viewMode === 'tv');
+      }
       if (winnerOverlay && isMatchOver && winnerOverlay.classList.contains('hidden') && !winnerOverlay.dataset.dismissedForWinner) {
         showMatchWinnerOverlay(state.matchWinner);
       } else if (winnerOverlay && !isMatchOver) {
