@@ -401,26 +401,28 @@
     }
 
     .tv-card-p0 {
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.35) 0%, rgba(6, 78, 59, 0.78) 55%, rgba(4, 24, 17, 0.96) 100%);
-      border: 2px solid rgba(52, 211, 153, 0.45);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 16px 40px rgba(0, 0, 0, 0.55);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.42) 0%, rgba(4, 120, 87, 0.84) 55%, rgba(2, 32, 22, 0.98) 100%);
+      border: 2px solid rgba(52, 211, 153, 0.65);
+      box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.25), 0 16px 40px rgba(0, 0, 0, 0.6);
     }
 
     .tv-card-p0.tv-card-active {
       border-color: #4ade80;
-      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.35), 0 0 46px rgba(16, 185, 129, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      border-width: 3px;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.38), 0 0 54px rgba(16, 185, 129, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.32);
     }
 
     .tv-card-p1 {
-      background: linear-gradient(180deg, rgba(51, 65, 85, 0.65) 0%, rgba(15, 23, 42, 0.88) 60%, rgba(9, 13, 22, 0.97) 100%);
-      border: 2px solid rgba(148, 163, 184, 0.25);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 16px 40px rgba(0, 0, 0, 0.55);
+      background: linear-gradient(180deg, rgba(37, 99, 235, 0.44) 0%, rgba(30, 58, 138, 0.86) 58%, rgba(9, 16, 42, 0.98) 100%);
+      border: 2px solid rgba(96, 165, 250, 0.62);
+      box-shadow: inset 0 1px 0 rgba(191, 219, 254, 0.22), 0 16px 40px rgba(0, 0, 0, 0.6);
     }
 
     .tv-card-p1.tv-card-active {
-      border-color: #38bdf8;
-      background: linear-gradient(180deg, rgba(14, 116, 144, 0.48) 0%, rgba(15, 23, 42, 0.92) 65%, rgba(8, 15, 28, 0.98) 100%);
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 0 44px rgba(14, 165, 233, 0.42);
+      border-color: #60a5fa;
+      border-width: 3px;
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.56) 0%, rgba(29, 78, 216, 0.9) 62%, rgba(9, 18, 48, 0.99) 100%);
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.4), 0 0 54px rgba(37, 99, 235, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
 
     .tv-break-pill.break-active {
@@ -876,10 +878,13 @@
         <!-- Pied de page : Break maximal | 7 billes | Fautes -->
         <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-3 pt-2">
           <div class="md:col-span-3 flex justify-center md:justify-start">
-            <div class="w-full max-w-[240px] rounded-2xl bg-black/70 border border-white/15 px-4 py-2.5 text-center shadow-lg">
-              <div class="text-xs sm:text-sm font-bold text-slate-200">Break maximal</div>
-              <div id="tvHighBreak0" class="font-black text-2xl sm:text-3xl text-amber-400 tabular-nums leading-tight">0</div>
-              <div class="text-[10px] text-slate-400 font-semibold mt-0.5">J2 : <span id="tvHighBreak1" class="text-sky-300 font-bold">0</span></div>
+            <div class="w-full max-w-[340px] rounded-2xl bg-black/75 border border-white/15 px-4 py-2.5 text-left shadow-lg flex flex-col gap-1">
+              <div class="text-xs sm:text-sm font-bold text-emerald-300 truncate">
+                Break maximal <span id="tvHighBreakLabel0">Joueur 1</span> : <span id="tvHighBreak0" class="font-black text-base sm:text-lg text-white tabular-nums">0</span>
+              </div>
+              <div class="text-xs sm:text-sm font-bold text-blue-300 truncate">
+                Break maximal <span id="tvHighBreakLabel1">Joueur 2</span> : <span id="tvHighBreak1" class="font-black text-base sm:text-lg text-white tabular-nums">0</span>
+              </div>
             </div>
           </div>
 
@@ -894,24 +899,31 @@
               <span class="text-xs sm:text-sm font-extrabold tracking-wide text-white whitespace-nowrap">Break en cours</span>
               <span id="tvBreakValue" class="px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 font-black text-sm sm:text-base tabular-nums">0</span>
             </div>
-            <div class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
-              <div id="trayBallRed"    class="tray-ball snooker-ball ball-red    w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">1</div>
-              <div id="trayBallYellow" class="tray-ball snooker-ball ball-yellow w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">2</div>
-              <div id="trayBallGreen"  class="tray-ball snooker-ball ball-green  w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">3</div>
-              <div id="trayBallBrown"  class="tray-ball snooker-ball ball-brown  w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">4</div>
-              <div id="trayBallBlue"   class="tray-ball snooker-ball ball-blue   w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">5</div>
-              <div id="trayBallPink"   class="tray-ball snooker-ball ball-pink   w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">6</div>
-              <div id="trayBallBlack"  class="tray-ball snooker-ball ball-black  w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">7</div>
+            <div class="flex items-center justify-center gap-4 sm:gap-6 flex-wrap">
+              <div class="flex items-center gap-1.5 sm:gap-2 pr-2 sm:pr-3 border-r border-white/15">
+                <span id="trayRedsCount" class="font-black text-base sm:text-xl text-red-400 tabular-nums leading-none">15x</span>
+                <div id="trayBallRed" class="tray-ball snooker-ball ball-red w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">1</div>
+              </div>
+              <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <div id="trayBallYellow" class="tray-ball snooker-ball ball-yellow w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">2</div>
+                <div id="trayBallGreen"  class="tray-ball snooker-ball ball-green  w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">3</div>
+                <div id="trayBallBrown"  class="tray-ball snooker-ball ball-brown  w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">4</div>
+                <div id="trayBallBlue"   class="tray-ball snooker-ball ball-blue   w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">5</div>
+                <div id="trayBallPink"   class="tray-ball snooker-ball ball-pink   w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">6</div>
+                <div id="trayBallBlack"  class="tray-ball snooker-ball ball-black  w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">7</div>
+              </div>
             </div>
             <div id="tvBreakBalls" class="flex flex-wrap items-center justify-center gap-1 min-h-[20px]"></div>
-            <span id="trayRedsCount" class="hidden">×15</span>
           </div>
 
           <div class="md:col-span-3 flex justify-center md:justify-end">
-            <div class="w-full max-w-[240px] rounded-2xl bg-black/70 border border-white/15 px-4 py-2.5 text-center shadow-lg">
-              <div class="text-xs sm:text-sm font-bold text-slate-200">Fautes</div>
-              <div id="tvFouls0" class="font-black text-2xl sm:text-3xl text-red-500 tabular-nums leading-tight">0</div>
-              <div class="text-[10px] text-slate-400 font-semibold mt-0.5">J2 : <span id="tvFouls1" class="text-red-400 font-bold">0</span></div>
+            <div class="w-full max-w-[340px] rounded-2xl bg-black/75 border border-white/15 px-4 py-2.5 text-left shadow-lg flex flex-col gap-1">
+              <div id="tvFoulsLine0" class="text-xs sm:text-sm font-bold text-emerald-300 truncate">
+                Joueur 1 : <span id="tvFouls0" class="font-black text-red-400 tabular-nums">0 faute (soit 0 point)</span>
+              </div>
+              <div id="tvFoulsLine1" class="text-xs sm:text-sm font-bold text-blue-300 truncate">
+                Joueur 2 : <span id="tvFouls1" class="font-black text-red-400 tabular-nums">0 faute (soit 0 point)</span>
+              </div>
             </div>
           </div>
         </div>
@@ -1527,8 +1539,15 @@
         const p = state.players[i];
         document.getElementById(`tvName${i}`).value = p.name;
         document.getElementById(`tvScore${i}`).textContent = p.score;
+        const hbLbl = document.getElementById(`tvHighBreakLabel${i}`);
+        if (hbLbl) hbLbl.textContent = p.name;
         document.getElementById(`tvHighBreak${i}`).textContent = p.highBreak;
-        document.getElementById(`tvFouls${i}`).textContent = p.fouls;
+        const fCount = p.fouls || 0;
+        const fPts = fCount * 4;
+        const fMot = fCount > 1 ? 'fautes' : 'faute';
+        const pMot = fPts > 1 ? 'points' : 'point';
+        document.getElementById(`tvFoulsLine${i}`).innerHTML =
+          `${p.name} : <span id="tvFouls${i}" class="font-black text-red-400 tabular-nums">${fCount} ${fMot} (soit ${fPts} ${pMot})</span>`;
 
         const card = document.getElementById(`cardPlayer${i}`);
         const arrow = document.getElementById(`turnArrow${i}`);
@@ -1571,7 +1590,7 @@
         snookerAlert.classList.add('hidden');
       }
 
-      document.getElementById('trayRedsCount').textContent = `×${state.redsRemaining}`;
+      document.getElementById('trayRedsCount').textContent = `${state.redsRemaining}x`;
       document.getElementById('trayBallRed').classList.toggle('tray-ball-cleared', state.redsRemaining <= 0);
       COLOUR_ORDER.forEach((k, idx) => {
         const el = document.getElementById(`trayBall${k.charAt(0).toUpperCase() + k.slice(1)}`);
