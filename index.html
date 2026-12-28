@@ -1142,8 +1142,8 @@
             ...saved,
             slotIndex: idx,
             players: [
-              { ...def.players[0], ...(saved.players?.[0] || {}) },
-              { ...def.players[1], ...(saved.players?.[1] || {}) },
+              { foulPoints: 0, ...def.players[0], ...(saved.players?.[0] || {}) },
+              { foulPoints: 0, ...def.players[1], ...(saved.players?.[1] || {}) },
             ],
           };
         });
@@ -1220,7 +1220,7 @@
         frameNumber: state.frameNumber,
         frameWinners: state.frameWinners,
         activePlayer: state.activePlayer,
-        players: state.players,
+        players: state.players.map(p => ({ ...p, foulPoints: p.foulPoints || 0 })),
         redsRemaining: state.redsRemaining,
         expectingColourAfterRed: state.expectingColourAfterRed,
         inFinalColours: state.inFinalColours,
@@ -1344,13 +1344,14 @@
     }
 
     function applyFoul(points) {
+      const pts = parseInt(points, 10) || 4;
       closeModal('foulModal');
       pushUndo();
       const offender = state.activePlayer;
       const opponent = offender === 0 ? 1 : 0;
-      state.players[offender].fouls += 1;
-      state.players[offender].foulPoints = (state.players[offender].foulPoints || 0) + points;
-      state.players[opponent].score += points;
+      state.players[offender].fouls = (parseInt(state.players[offender].fouls, 10) || 0) + 1;
+      state.players[offender].foulPoints = (parseInt(state.players[offender].foulPoints, 10) || 0) + pts;
+      state.players[opponent].score = (parseInt(state.players[opponent].score, 10) || 0) + pts;
       state.expectingColourAfterRed = false;
       state.freeBallActive = false;
       state.currentBreak = 0;
@@ -1555,12 +1556,15 @@
         const hbLbl = document.getElementById(`tvHighBreakLabel${i}`);
         if (hbLbl) hbLbl.textContent = p.name;
         document.getElementById(`tvHighBreak${i}`).textContent = p.highBreak;
-        const fCount = p.fouls || 0;
-        const fPts = p.foulPoints || 0;
+        const fCount = parseInt(p.fouls, 10) || 0;
+        const fPts = parseInt(p.foulPoints, 10) || 0;
         const fMot = fCount > 1 ? 'fautes' : 'faute';
         const pMot = fPts > 1 ? 'points' : 'point';
-        document.getElementById(`tvFoulsLine${i}`).innerHTML =
-          `${p.name} : <span id="tvFouls${i}" class="font-black text-red-400 tabular-nums">${fCount} ${fMot} (soit ${fPts} ${pMot})</span>`;
+        const lineEl = document.getElementById(`tvFoulsLine${i}`);
+        if (lineEl) {
+          lineEl.innerHTML =
+            `${p.name} : <span class="font-black text-red-400 tabular-nums">${fCount} ${fMot} (soit ${fPts} ${pMot})</span>`;
+        }
 
         const card = document.getElementById(`cardPlayer${i}`);
         const arrow = document.getElementById(`turnArrow${i}`);
@@ -1777,11 +1781,16 @@
 
       const slot = Math.max(0, Math.min(MAX_MATCHES - 1, parseInt(data.activeSlot, 10) || 0));
       multiStore.activeSlot = slot;
+      const defMatch = createDefaultState(slot);
       multiStore.matches[slot] = {
-        ...createDefaultState(slot),
+        ...defMatch,
         ...data.match,
         slotIndex: slot,
         viewMode: state.viewMode,
+        players: [
+          { ...defMatch.players[0], ...(data.match.players?.[0] || {}) },
+          { ...defMatch.players[1], ...(data.match.players?.[1] || {}) },
+        ],
       };
       state = multiStore.matches[slot];
       try {
