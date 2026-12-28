@@ -208,6 +208,21 @@
       font-size: clamp(0.95rem, 2.4vw, 1.2rem);
     }
 
+    /* Mode portrait télécommande : Noir (col 4) au-dessus de Verte (col 4), Blanche -4 (col 3) sous Marron (col 3) */
+    @media (orientation: portrait) and (max-width: 639px) {
+      body.mode-remote .balls-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      }
+      body.mode-remote .balls-grid #btnBallRed    { grid-column: 1; grid-row: 1; }
+      body.mode-remote .balls-grid #btnBallYellow { grid-column: 2; grid-row: 1; }
+      body.mode-remote .balls-grid #btnBallBrown  { grid-column: 3; grid-row: 1; }
+      body.mode-remote .balls-grid #btnBallBlack  { grid-column: 4; grid-row: 1; }
+      body.mode-remote .balls-grid #btnBallBlue   { grid-column: 1; grid-row: 2; }
+      body.mode-remote .balls-grid #btnBallPink   { grid-column: 2; grid-row: 2; }
+      body.mode-remote .balls-grid #btnBallWhite  { grid-column: 3; grid-row: 2; }
+      body.mode-remote .balls-grid #btnBallGreen  { grid-column: 4; grid-row: 2; }
+    }
+
     body.mode-remote .remote-actions-grid {
       flex: 1 1 auto;
       min-height: 185px;
@@ -752,6 +767,7 @@
     .ball-blue   { background: radial-gradient(circle at 35% 30%, #60a5fa 0%, #1d4ed8 55%, #172554 100%); color: #fff; }
     .ball-pink   { background: radial-gradient(circle at 35% 30%, #fbcfe8 0%, #ec4899 55%, #831843 100%); color: #fff; }
     .ball-black  { background: radial-gradient(circle at 35% 30%, #64748b 0%, #1e293b 48%, #020617 100%); color: #f8fafc; border: 1px solid rgba(255,255,255,0.18); }
+    .ball-white  { background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e2e8f0 58%, #94a3b8 100%); color: #0f172a; border: 2px solid rgba(15, 23, 42, 0.35); }
 
     .ball-legal-ring {
       box-shadow:
@@ -1022,7 +1038,8 @@
         <button id="btnBallBrown"  onclick="potBall('brown')"  class="snooker-ball snooker-ball-btn ball-brown  w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span>4</span></button>
         <button id="btnBallBlue"   onclick="potBall('blue')"   class="snooker-ball snooker-ball-btn ball-blue   w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span>5</span></button>
         <button id="btnBallPink"   onclick="potBall('pink')"   class="snooker-ball snooker-ball-btn ball-pink   w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span>6</span></button>
-        <button id="btnBallBlack"  onclick="potBall('black')"  class="snooker-ball snooker-ball-btn ball-black  w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg col-span-2 sm:col-span-1"><span>7</span></button>
+        <button id="btnBallBlack"  onclick="potBall('black')"  class="snooker-ball snooker-ball-btn ball-black  w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span>7</span></button>
+        <button id="btnBallWhite"  onclick="potBallFoulMinus4()" title="Faute classique -4" class="snooker-ball snooker-ball-btn ball-white  w-14 h-14 sm:w-[70px] sm:h-[70px] text-sm sm:text-base font-black"><span>-4</span></button>
       </div>
 
       <div class="remote-actions-grid grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
@@ -1394,6 +1411,11 @@
       if (state.matchWinner !== null && state.matchWinner !== undefined) return;
       const el = document.getElementById('foulModal');
       el.classList.remove('hidden'); el.classList.add('flex');
+    }
+
+    function potBallFoulMinus4() {
+      if (state.matchWinner !== null && state.matchWinner !== undefined) return;
+      applyFoul(4);
     }
 
     function applyFoul(points) {
@@ -1782,6 +1804,8 @@
       const btnFoul = document.getElementById('btnFoulModal');
       const btnFree = document.getElementById('btnFreeBall');
       const btnClose = document.getElementById('btnCloseFrame');
+      const btnWhite = document.getElementById('btnBallWhite');
+      if (btnWhite) btnWhite.disabled = isMatchOver;
       if (btnSwitch) btnSwitch.disabled = isMatchOver;
       if (btnFoul) btnFoul.disabled = isMatchOver;
       if (btnFree) btnFree.disabled = isMatchOver;
