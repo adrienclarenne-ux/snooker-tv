@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <title>Snooker Club Pro — Tableau TV</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -36,13 +36,21 @@
     }
 
     :root {
-      --bg-tv-light: #f1f5f9;
-      --bg-tv-light-2: #e2e8f0;
-      --fg-tv-light: #0f172a;
-      --card-tv-light: #ffffff;
-      --border-tv-light: #cbd5e1;
+      --bg-light: #f1f5f9;
+      --bg-light-2: #e2e8f0;
+      --fg-light: #0f172a;
+      --card-light: #ffffff;
+      --border-light: #cbd5e1;
       --gold-light: #b45309;
       --cyan-light: #0369a1;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
     }
 
     body {
@@ -51,8 +59,6 @@
       font-family: 'Inter', system-ui, sans-serif;
       min-height: 100vh;
       min-height: 100dvh;
-      overflow-x: hidden;
-      margin: 0;
     }
 
     .baize-bg {
@@ -122,10 +128,99 @@
       padding: clamp(12px, 2vw, 28px);
     }
 
+    /* Mode Télécommande : plein écran sans défilement horizontal ni vertical */
+    body.mode-remote {
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.mode-remote #remoteSection {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: 960px;
+      padding: clamp(6px, 1.5vh, 14px) clamp(8px, 2vw, 16px) !important;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    body.mode-remote .remote-card {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(10px, 2vh, 18px) clamp(10px, 2.5vw, 20px) !important;
+      gap: clamp(8px, 1.5vh, 14px) !important;
+      overflow: hidden;
+    }
+
+    body.mode-remote .balls-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(6px, 1.8vw, 14px);
+      align-items: center;
+      justify-items: center;
+    }
+
+    body.mode-remote .balls-grid .snooker-ball-btn {
+      width: clamp(50px, 16vw, 76px);
+      height: clamp(50px, 16vw, 76px);
+      font-size: clamp(0.95rem, 2.5vw, 1.25rem);
+    }
+
+    @media (orientation: landscape) and (max-height: 520px) {
+      body.mode-remote header {
+        padding: 4px 10px !important;
+        gap: 6px !important;
+      }
+      body.mode-remote .balls-grid {
+        grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+        gap: clamp(6px, 1.5vw, 12px) !important;
+      }
+      body.mode-remote .balls-grid .snooker-ball-btn {
+        width: clamp(44px, 11vh, 64px) !important;
+        height: clamp(44px, 11vh, 64px) !important;
+        grid-column: span 1 / span 1 !important;
+      }
+      body.mode-remote .remote-actions-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+      }
+      body.mode-remote .remote-actions-grid button {
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+        grid-column: span 1 / span 1 !important;
+      }
+    }
+
+    @media (min-width: 640px) {
+      body.mode-remote .balls-grid {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+      body.mode-remote .balls-grid .snooker-ball-btn {
+        grid-column: span 1 / span 1 !important;
+      }
+    }
+
     @media (max-width: 767px) {
       .tv-board-16x9 {
         min-height: 460px;
       }
+    }
+
+    /* En-tête responsive : jamais de débordement horizontal sur téléphone */
+    header {
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
     }
 
     /* Boutons discrets flottants en mode TV */
@@ -152,18 +247,13 @@
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
-      opacity: 0.68;
+      opacity: 0.72;
       backdrop-filter: blur(8px);
       transition: opacity 0.2s ease, transform 0.15s ease, background 0.2s ease, color 0.2s ease;
     }
 
-    .tv-float-btn:hover {
-      opacity: 1;
-    }
-
-    .tv-float-btn:active {
-      transform: scale(0.96);
-    }
+    .tv-float-btn:hover { opacity: 1; }
+    .tv-float-btn:active { transform: scale(0.96); }
 
     /* Identités franches des joueurs : Or (J1) vs Cyan (J2) */
     .player-card {
@@ -174,9 +264,7 @@
       transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease, background 0.25s ease;
     }
 
-    .player-card-idle {
-      opacity: 0.72;
-    }
+    .player-card-idle { opacity: 0.72; }
 
     .player-card-0.player-card-active {
       opacity: 1;
@@ -246,132 +334,220 @@
       box-shadow: 0 0 28px rgba(234, 179, 8, 0.3);
     }
 
-    /* --- THÈME CLAIR HAUT CONTRASTE POUR LA VUE TV --- */
-    body.mode-tv.tv-light {
-      background: var(--bg-tv-light);
-      color: var(--fg-tv-light);
+    /* ============================================================
+       THÈME CLAIR GLOBAL (TV, TÉLÉCOMMANDE & COMBINÉ)
+       ============================================================ */
+    body.theme-light {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%) !important;
+      color: #0f172a !important;
     }
 
-    body.mode-tv.tv-light .tv-board-16x9 {
-      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
-      color: #0f172a;
+    body.theme-light.baize-bg {
+      background-image:
+        radial-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 0),
+        radial-gradient(rgba(15, 23, 42, 0.025) 1px, transparent 0);
+      background-size: 26px 26px;
+      background-position: 0 0, 13px 13px;
     }
 
-    body.mode-tv.tv-light .tv-float-btn {
-      background: rgba(255, 255, 255, 0.88);
+    /* Header clair */
+    body.theme-light header {
+      background: rgba(255, 255, 255, 0.94) !important;
+      border-bottom-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+
+    body.theme-light .header-brand-text {
+      color: #92400e !important;
+    }
+
+    body.theme-light .header-nav {
+      background: #e2e8f0 !important;
+      border-color: #cbd5e1 !important;
+    }
+
+    body.theme-light .header-tab-inactive {
+      color: #334155 !important;
+    }
+
+    body.theme-light .header-tab-inactive:hover {
+      color: #0f172a !important;
+    }
+
+    body.theme-light #matchSlotSelect,
+    body.theme-light #btnTopUndo,
+    body.theme-light #headerThemeBtn {
+      background: #ffffff !important;
+      border-color: #94a3b8 !important;
+      color: #0f172a !important;
+    }
+
+    body.theme-light #btnSyncOpen {
+      background: #dcfce7 !important;
+      border-color: #16a34a !important;
+      color: #14532d !important;
+    }
+
+    body.theme-light #btnSettingsOpen {
+      background: #fef3c7 !important;
+      border-color: #d97706 !important;
+      color: #92400e !important;
+    }
+
+    /* Télécommande claire */
+    body.theme-light .remote-card {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08) !important;
+    }
+
+    body.theme-light .remote-card-header {
+      border-bottom-color: #e2e8f0 !important;
+    }
+
+    body.theme-light #remotePlayerBadge {
+      color: #92400e !important;
+    }
+
+    body.theme-light #remoteFreeBallPill {
+      background: #fef3c7 !important;
+      border-color: #d97706 !important;
+      color: #92400e !important;
+    }
+
+    body.theme-light #btnUndo {
+      background: #f1f5f9 !important;
+      border-color: #94a3b8 !important;
+      color: #0f172a !important;
+    }
+    body.theme-light #undoSubLabel {
+      color: #475569 !important;
+    }
+
+    /* Boutons flottants TV clairs */
+    body.theme-light .tv-float-btn {
+      background: rgba(255, 255, 255, 0.9);
       color: #0f172a;
       border-color: #94a3b8;
     }
 
-    body.mode-tv.tv-light .tv-header-strip {
+    /* Tableau TV clair (utilisé en mode TV et Combiné) */
+    body.theme-light .tv-board-16x9 {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.1);
+    }
+
+    body.theme-light .tv-header-strip {
       border-bottom-color: #cbd5e1 !important;
     }
 
-    body.mode-tv.tv-light #tvTableBadge,
-    body.mode-tv.tv-light #tvBestOfSelect {
+    body.theme-light #tvTableBadge,
+    body.theme-light #tvBestOfSelect {
       background: #ffffff !important;
       color: #0f172a !important;
       border-color: #94a3b8 !important;
     }
 
-    body.mode-tv.tv-light .player-card {
+    body.theme-light .player-card {
       background: #ffffff;
       border-color: #cbd5e1;
       color: #0f172a;
       box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
     }
 
-    body.mode-tv.tv-light .player-card-idle {
+    body.theme-light .player-card-idle {
       opacity: 0.82;
     }
 
-    body.mode-tv.tv-light .player-card-0.player-card-active {
+    body.theme-light .player-card-0.player-card-active {
       background: linear-gradient(180deg, #fef3c7 0%, #ffffff 60%);
       border-color: #d97706;
       box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.22), 0 16px 36px rgba(180, 83, 9, 0.16);
     }
 
-    body.mode-tv.tv-light .player-card-1.player-card-active {
+    body.theme-light .player-card-1.player-card-active {
       background: linear-gradient(180deg, #e0f2fe 0%, #ffffff 60%);
       border-color: #0284c7;
       box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.22), 0 16px 36px rgba(3, 105, 161, 0.16);
     }
 
-    body.mode-tv.tv-light #tvName0 { color: #92400e !important; }
-    body.mode-tv.tv-light #tvName1 { color: #075985 !important; }
+    body.theme-light #tvName0 { color: #92400e !important; }
+    body.theme-light #tvName1 { color: #075985 !important; }
 
-    body.mode-tv.tv-light .score-glow-0 {
+    body.theme-light .score-glow-0 {
       color: #0f172a;
       text-shadow: 0 2px 0 rgba(217, 119, 6, 0.25);
     }
-    body.mode-tv.tv-light .score-glow-1 {
+    body.theme-light .score-glow-1 {
       color: #0f172a;
       text-shadow: 0 2px 0 rgba(2, 132, 199, 0.25);
     }
 
-    body.mode-tv.tv-light #tvFrames0 {
+    body.theme-light #tvFrames0 {
       background: #fef3c7 !important;
       border-color: #d97706 !important;
       color: #92400e !important;
     }
-    body.mode-tv.tv-light #tvFrames1 {
+    body.theme-light #tvFrames1 {
       background: #e0f2fe !important;
       border-color: #0284c7 !important;
       color: #075985 !important;
     }
 
-    body.mode-tv.tv-light #tvHighBreak0 { color: #b45309 !important; }
-    body.mode-tv.tv-light #tvHighBreak1 { color: #0369a1 !important; }
-    body.mode-tv.tv-light .player-stats-divider { border-top-color: #e2e8f0 !important; }
-    body.mode-tv.tv-light .stat-muted-label { color: #475569 !important; }
+    body.theme-light #tvHighBreak0 { color: #b45309 !important; }
+    body.theme-light #tvHighBreak1 { color: #0369a1 !important; }
+    body.theme-light .player-stats-divider { border-top-color: #e2e8f0 !important; }
+    body.theme-light .stat-muted-label { color: #475569 !important; }
 
-    body.mode-tv.tv-light #tvBreakBox,
-    body.mode-tv.tv-light .tv-center-stat {
+    body.theme-light #tvBreakBox,
+    body.theme-light .tv-center-stat {
       background: #ffffff !important;
       border-color: #cbd5e1 !important;
       color: #0f172a !important;
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
     }
 
-    body.mode-tv.tv-light #tvBreakBox.break-box-active {
+    body.theme-light #tvBreakBox.break-box-active {
       background: linear-gradient(180deg, #fef9c3 0%, #ffffff 100%) !important;
       border-color: #ca8a04 !important;
     }
 
-    body.mode-tv.tv-light #tvBreakValue,
-    body.mode-tv.tv-light #tvAheadValue {
+    body.theme-light #tvBreakValue,
+    body.theme-light #tvAheadValue {
       color: #0f172a !important;
     }
 
-    body.mode-tv.tv-light #tvRemainingValue {
+    body.theme-light #tvRemainingValue {
       color: #047857 !important;
     }
 
-    body.mode-tv.tv-light #tvAheadText,
-    body.mode-tv.tv-light .tv-break-title {
+    body.theme-light #tvAheadText,
+    body.theme-light .tv-break-title {
       color: #92400e !important;
     }
 
-    body.mode-tv.tv-light #tvPhaseBanner {
+    body.theme-light #tvPhaseBanner {
       background: #dcfce7 !important;
       border-color: #16a34a !important;
     }
-    body.mode-tv.tv-light #tvPhaseText {
+    body.theme-light #tvPhaseText {
       color: #14532d !important;
     }
 
-    body.mode-tv.tv-light #tvSnookerAlert {
+    body.theme-light #tvSnookerAlert {
       background: #fee2e2 !important;
       border-color: #dc2626 !important;
     }
-    body.mode-tv.tv-light #tvSnookerAlertText {
+    body.theme-light #tvSnookerAlertText {
       color: #991b1b !important;
     }
 
-    body.mode-tv.tv-light .tv-tray-strip {
+    body.theme-light .tv-tray-strip {
       border-top-color: #cbd5e1 !important;
     }
-    body.mode-tv.tv-light #trayRedsCount {
+    body.theme-light #trayRedsCount {
       color: #991b1b !important;
     }
 
@@ -386,7 +562,7 @@
       box-shadow:
         inset -6px -8px 16px rgba(0, 0, 0, 0.62),
         inset 4px 5px 11px rgba(255, 255, 255, 0.38),
-        0 8px 18px rgba(0, 0, 0, 0.58);
+        0 8px 18px rgba(0, 0, 0, 0.45);
       transition: transform 0.12s ease, opacity 0.2s ease, filter 0.2s ease, box-shadow 0.15s ease;
       user-select: none;
     }
@@ -407,10 +583,10 @@
     .snooker-ball-btn { cursor: pointer; }
     .snooker-ball-btn:active:not(:disabled) { transform: scale(0.91) translateY(2px); }
     .snooker-ball-btn:disabled {
-      opacity: 0.2;
+      opacity: 0.22;
       filter: grayscale(0.85);
       cursor: not-allowed;
-      box-shadow: inset -2px -2px 6px rgba(0, 0, 0, 0.55);
+      box-shadow: inset -2px -2px 6px rgba(0, 0, 0, 0.4);
     }
 
     .ball-red    { background: radial-gradient(circle at 35% 30%, #ff5a5a 0%, #c81e1e 52%, #680707 100%); color: #fff; }
@@ -423,8 +599,8 @@
 
     .ball-legal-ring {
       box-shadow:
-        0 0 0 3px rgba(250, 204, 21, 0.88),
-        0 0 18px rgba(250, 204, 21, 0.48),
+        0 0 0 3px rgba(250, 204, 21, 0.92),
+        0 0 18px rgba(250, 204, 21, 0.5),
         inset -6px -8px 16px rgba(0, 0, 0, 0.62),
         inset 4px 5px 11px rgba(255, 255, 255, 0.38);
     }
@@ -478,33 +654,34 @@
 
   <!-- Contrôles flottants discrets visibles uniquement en mode TV -->
   <div class="tv-floating-controls">
-    <button id="tvThemeToggle" type="button" onclick="toggleTvTheme()" class="tv-float-btn" aria-label="Changer le thème TV">Thème sombre</button>
+    <button id="tvThemeToggle" type="button" onclick="toggleTheme()" class="tv-float-btn" aria-label="Changer le thème">Thème sombre</button>
     <button type="button" onclick="setViewMode('combined')" class="tv-float-btn" aria-label="Quitter le mode TV">Menu</button>
   </div>
 
-  <!-- Barre supérieure -->
-  <header class="w-full h-[52px] px-3 sm:px-5 flex items-center justify-between gap-2 bg-slateclub-950/90 border-b border-gold-500/25 sticky top-0 z-40 backdrop-blur-md">
-    <div class="flex items-center gap-2 min-w-0">
-      <div class="w-7 h-7 rounded-full bg-gradient-to-br from-gold-300 to-gold-600 flex items-center justify-center shadow shrink-0">
-        <span class="text-slateclub-950 font-black text-xs">S</span>
+  <!-- Barre supérieure responsive (sans débordement horizontal sur mobile) -->
+  <header class="w-full px-2 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-1.5 bg-slateclub-950/90 border-b border-gold-500/25 sticky top-0 z-40 backdrop-blur-md">
+    <div class="flex items-center gap-1.5 min-w-0 shrink-0">
+      <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-gold-300 to-gold-600 flex items-center justify-center shadow shrink-0">
+        <span class="text-slateclub-950 font-black text-[11px] sm:text-xs">S</span>
       </div>
-      <span class="font-bold text-xs sm:text-sm tracking-wider text-gold-400 truncate uppercase">Snooker Club Pro</span>
+      <span class="header-brand-text hidden sm:inline font-bold text-xs sm:text-sm tracking-wider text-gold-400 truncate uppercase">Snooker Club Pro</span>
     </div>
 
-    <nav class="flex items-center gap-1 bg-slateclub-900 p-1 rounded-xl border border-gold-500/25 shrink-0">
-      <button onclick="setViewMode('tv')" id="btnModeTv" class="px-2.5 sm:px-3.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap">TV</button>
-      <button onclick="setViewMode('remote')" id="btnModeRemote" class="px-2.5 sm:px-3.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap">Télécommande</button>
-      <button onclick="setViewMode('combined')" id="btnModeCombined" class="px-2.5 sm:px-3.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap">Combiné</button>
+    <nav class="header-nav flex items-center gap-0.5 sm:gap-1 bg-slateclub-900 p-0.5 sm:p-1 rounded-xl border border-gold-500/25 shrink-0">
+      <button onclick="setViewMode('tv')" id="btnModeTv" class="px-2 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap">TV</button>
+      <button onclick="setViewMode('remote')" id="btnModeRemote" class="px-2 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap">Tél.</button>
+      <button onclick="setViewMode('combined')" id="btnModeCombined" class="px-2 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap">Combiné</button>
     </nav>
 
-    <div class="flex items-center gap-1.5 shrink-0">
-      <select id="matchSlotSelect" onchange="switchMatchSlot(this.value)" title="Table en mémoire" class="bg-slateclub-900 border border-gold-500/35 text-gold-300 text-xs font-bold rounded-lg px-2 py-1.5 focus:outline-none"></select>
-      <button id="btnSyncOpen" onclick="openSyncModal()" class="px-2.5 py-1.5 rounded-lg bg-emerald-900/80 border border-emerald-400/50 text-emerald-200 text-xs font-bold transition-colors flex items-center gap-1.5">
-        <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-        <span id="syncLabel">Sync</span>
+    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 max-w-full">
+      <select id="matchSlotSelect" onchange="switchMatchSlot(this.value)" title="Table en mémoire" class="bg-slateclub-900 border border-gold-500/35 text-gold-300 text-[11px] sm:text-xs font-bold rounded-lg px-1.5 py-1 max-w-[92px] sm:max-w-[170px] truncate focus:outline-none"></select>
+      <button id="headerThemeBtn" type="button" onclick="toggleTheme()" title="Clair / Sombre" class="px-2 py-1 rounded-lg bg-slateclub-900 border border-slate-700/80 text-slate-200 text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap">Sombre</button>
+      <button id="btnSyncOpen" onclick="openSyncModal()" class="px-2 py-1 rounded-lg bg-emerald-900/80 border border-emerald-400/50 text-emerald-200 text-[11px] sm:text-xs font-bold transition-colors flex items-center gap-1 whitespace-nowrap">
+        <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+        <span id="syncLabel" class="hidden sm:inline">Sync</span>
       </button>
-      <button id="btnTopUndo" onclick="undo()" disabled class="px-2.5 py-1.5 rounded-lg bg-slateclub-900 border border-slate-700/80 disabled:opacity-40 hover:border-gold-400 text-slate-200 text-xs font-bold transition-colors">Annuler</button>
-      <button onclick="openSettingsModal()" class="px-2.5 py-1.5 rounded-lg bg-gold-500/20 border border-gold-500/50 hover:bg-gold-500/35 text-gold-300 text-xs font-bold transition-colors">Réglages</button>
+      <button id="btnTopUndo" onclick="undo()" disabled class="hidden sm:inline-block px-2 py-1 rounded-lg bg-slateclub-900 border border-slate-700/80 disabled:opacity-40 hover:border-gold-400 text-slate-200 text-xs font-bold transition-colors">Annuler</button>
+      <button id="btnSettingsOpen" onclick="openSettingsModal()" class="px-2 py-1 rounded-lg bg-gold-500/20 border border-gold-500/50 hover:bg-gold-500/35 text-gold-300 text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap">Régl.</button>
     </div>
   </header>
 
@@ -647,38 +824,38 @@
   </main>
 
   <!-- Télécommande tactile -->
-  <section id="remoteSection" class="w-full max-w-4xl mx-auto px-3 sm:px-5 pb-8 pt-2 flex flex-col gap-4">
-    <div class="rounded-2xl bg-slateclub-900/90 border border-gold-500/35 shadow-2xl p-4 sm:p-5 flex flex-col gap-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-gold-400 animate-pulse"></span>
-          <span id="remotePlayerBadge" class="font-extrabold text-sm sm:text-base text-gold-300 uppercase tracking-wider">Joueur 1 à la table</span>
+  <section id="remoteSection" class="w-full max-w-4xl mx-auto px-3 sm:px-5 pb-6 pt-2 flex flex-col gap-3">
+    <div class="remote-card rounded-2xl bg-slateclub-900/90 border border-gold-500/35 shadow-2xl p-4 sm:p-5 flex flex-col gap-4">
+      <div class="remote-card-header flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-gold-400 animate-pulse shrink-0"></span>
+          <span id="remotePlayerBadge" class="font-extrabold text-sm sm:text-base text-gold-300 uppercase tracking-wider truncate">Joueur 1 à la table</span>
         </div>
-        <span id="remoteFreeBallPill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400 text-amber-300 text-xs font-black uppercase tracking-wider">Free Ball active</span>
+        <span id="remoteFreeBallPill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400 text-amber-300 text-xs font-black uppercase tracking-wider shrink-0">Free Ball active</span>
       </div>
 
-      <div class="grid grid-cols-4 sm:grid-cols-7 gap-3 sm:gap-4 justify-items-center py-2">
-        <button id="btnBallRed"    onclick="potBall('red')"    class="snooker-ball snooker-ball-btn ball-red    w-16 h-16 sm:w-[70px] sm:h-[70px] text-lg"><span>1</span></button>
-        <button id="btnBallYellow" onclick="potBall('yellow')" class="snooker-ball snooker-ball-btn ball-yellow w-16 h-16 sm:w-[70px] sm:h-[70px] text-lg"><span>2</span></button>
-        <button id="btnBallGreen"  onclick="potBall('green')"  class="snooker-ball snooker-ball-btn ball-green  w-16 h-16 sm:w-[70px] sm:h-[70px] text-lg"><span>3</span></button>
-        <button id="btnBallBrown"  onclick="potBall('brown')"  class="snooker-ball snooker-ball-btn ball-brown  w-16 h-16 sm:w-[70px] sm:h-[70px] text-lg"><span>4</span></button>
-        <button id="btnBallBlue"   onclick="potBall('blue')"   class="snooker-ball snooker-ball-btn ball-blue   w-16 h-16 sm:w-[70px] sm:h-[70px] text-lg"><span>5</span></button>
-        <button id="btnBallPink"   onclick="potBall('pink')"   class="snooker-ball snooker-ball-btn ball-pink   w-16 h-16 sm:w-[70px] sm:h-[70px] text-lg"><span>6</span></button>
-        <button id="btnBallBlack"  onclick="potBall('black')"  class="snooker-ball snooker-ball-btn ball-black  w-16 h-16 sm:w-[70px] sm:h-[70px] text-lg col-span-2 sm:col-span-1"><span>7</span></button>
+      <div class="balls-grid grid grid-cols-4 sm:grid-cols-7 gap-3 sm:gap-4 justify-items-center py-1">
+        <button id="btnBallRed"    onclick="potBall('red')"    class="snooker-ball snooker-ball-btn ball-red    w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span>1</span></button>
+        <button id="btnBallYellow" onclick="potBall('yellow')" class="snooker-ball snooker-ball-btn ball-yellow w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span>2</span></button>
+        <button id="btnBallGreen"  onclick="potBall('green')"  class="snooker-ball snooker-ball-btn ball-green  w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span>3</span></button>
+        <button id="btnBallBrown"  onclick="potBall('brown')"  class="snooker-ball snooker-ball-btn ball-brown  w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span>4</span></button>
+        <button id="btnBallBlue"   onclick="potBall('blue')"   class="snooker-ball snooker-ball-btn ball-blue   w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span>5</span></button>
+        <button id="btnBallPink"   onclick="potBall('pink')"   class="snooker-ball snooker-ball-btn ball-pink   w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span>6</span></button>
+        <button id="btnBallBlack"  onclick="potBall('black')"  class="snooker-ball snooker-ball-btn ball-black  w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg col-span-2 sm:col-span-1"><span>7</span></button>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-1">
-        <button onclick="switchPlayer()" class="py-3 px-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-500/40 text-white font-bold text-xs sm:text-sm transition-all">Changement de joueur</button>
-        <button onclick="openFoulModal()" class="py-3 px-2 rounded-xl bg-red-800/80 hover:bg-red-700 border border-red-500/40 text-white font-bold text-xs sm:text-sm transition-all">Faute (4–7)</button>
-        <button onclick="toggleFreeBall()" class="py-3 px-2 rounded-xl bg-amber-700/70 hover:bg-amber-600 border border-amber-400/40 text-white font-bold text-xs sm:text-sm transition-all flex flex-col items-center justify-center leading-tight">
+      <div class="remote-actions-grid grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
+        <button onclick="switchPlayer()" class="py-2.5 px-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-500/40 text-white font-bold text-xs sm:text-sm transition-all">Changement de joueur</button>
+        <button onclick="openFoulModal()" class="py-2.5 px-2 rounded-xl bg-red-800/80 hover:bg-red-700 border border-red-500/40 text-white font-bold text-xs sm:text-sm transition-all">Faute (4–7)</button>
+        <button onclick="toggleFreeBall()" class="py-2.5 px-2 rounded-xl bg-amber-700/70 hover:bg-amber-600 border border-amber-400/40 text-white font-bold text-xs sm:text-sm transition-all flex flex-col items-center justify-center leading-tight">
           <span>Free Ball</span>
           <span id="btnFreeBallSub" class="text-[10px] font-normal text-amber-200">Activer</span>
         </button>
-        <button id="btnUndo" onclick="undo()" class="py-3 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-600/50 text-slate-100 font-bold text-xs sm:text-sm transition-all flex flex-col items-center justify-center leading-tight">
+        <button id="btnUndo" onclick="undo()" class="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-600/50 text-slate-100 font-bold text-xs sm:text-sm transition-all flex flex-col items-center justify-center leading-tight">
           <span>Annuler</span>
           <span id="undoSubLabel" class="text-[10px] font-normal text-slate-400">0 coup</span>
         </button>
-        <button onclick="finishFrameAuto()" class="col-span-2 sm:col-span-1 py-3 px-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slateclub-950 font-extrabold text-xs sm:text-sm transition-all">Clore Frame</button>
+        <button onclick="finishFrameAuto()" class="col-span-2 sm:col-span-1 py-2.5 px-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slateclub-950 font-extrabold text-xs sm:text-sm transition-all">Clore Frame</button>
       </div>
     </div>
   </section>
@@ -701,7 +878,7 @@
 
   <!-- Modale Réglages -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="w-full max-w-lg rounded-2xl bg-slateclub-900 border border-gold-500/55 shadow-2xl p-5 sm:p-6 flex flex-col gap-5">
+    <div class="w-full max-w-lg rounded-2xl bg-slateclub-900 border border-gold-500/55 shadow-2xl p-5 sm:p-6 flex flex-col gap-5 max-h-[92dvh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <h3 class="text-lg font-extrabold text-gold-400 uppercase tracking-wider">Réglages / Nouveau match</h3>
         <button onclick="closeModal('settingsModal')" class="text-slate-400 hover:text-white text-2xl leading-none px-1">&times;</button>
@@ -796,7 +973,7 @@
   <script>
     const STORAGE_KEY = 'snooker_club_pro_multi_v2';
     const SYNC_CFG_KEY = 'snooker_club_pro_sync_cfg_v1';
-    const TV_THEME_KEY = 'snooker_club_pro_tv_theme_v1';
+    const THEME_KEY = 'snooker_club_pro_tv_theme_v1';
     const MAX_MATCHES = 10;
 
     const BALLS = {
@@ -864,22 +1041,23 @@
     let multiStore = loadMultiStore();
     let state = multiStore.matches[multiStore.activeSlot];
 
-    // --- Thème Clair / Sombre de la vue TV ---
-    function applyTvTheme(theme) {
+    // --- Thème Clair / Sombre global (TV, Télécommande et Combiné) ---
+    function applyTheme(theme) {
       const isLight = theme !== 'dark';
-      document.body.classList.toggle('tv-light', isLight);
-      const btn = document.getElementById('tvThemeToggle');
-      if (btn) {
-        btn.textContent = isLight ? 'Thème sombre' : 'Thème clair';
-      }
+      document.body.classList.toggle('theme-light', isLight);
+      const tvBtn = document.getElementById('tvThemeToggle');
+      const hdrBtn = document.getElementById('headerThemeBtn');
+      if (tvBtn) tvBtn.textContent = isLight ? 'Thème sombre' : 'Thème clair';
+      if (hdrBtn) hdrBtn.textContent = isLight ? 'Sombre' : 'Clair';
       try {
-        localStorage.setItem(TV_THEME_KEY, isLight ? 'light' : 'dark');
+        localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark');
       } catch (e) {}
     }
 
-    function toggleTvTheme() {
-      const next = document.body.classList.contains('tv-light') ? 'dark' : 'light';
-      applyTvTheme(next);
+    function toggleTheme() {
+      const next = document.body.classList.contains('theme-light') ? 'dark' : 'light';
+      applyTheme(next);
+      render();
     }
 
     // Lecture des paramètres d'URL (?view=tv|remote|combined&room=CODE&theme=light|dark)
@@ -888,12 +1066,12 @@
     const paramTheme = urlParams.get('theme');
     const paramRoom = urlParams.get('room');
 
-    let savedTvTheme = 'light';
+    let savedTheme = 'light';
     try {
-      const st = localStorage.getItem(TV_THEME_KEY);
-      if (st === 'dark' || st === 'light') savedTvTheme = st;
+      const st = localStorage.getItem(THEME_KEY);
+      if (st === 'dark' || st === 'light') savedTheme = st;
     } catch (e) {}
-    applyTvTheme(paramTheme === 'dark' || paramTheme === 'light' ? paramTheme : savedTvTheme);
+    applyTheme(paramTheme === 'dark' || paramTheme === 'light' ? paramTheme : savedTheme);
 
     if (paramView === 'tv' || paramView === 'remote' || paramView === 'combined') {
       state.viewMode = paramView;
@@ -908,14 +1086,22 @@
     }
 
     function populateSlotSelects() {
-      const html = Array.from({ length: MAX_MATCHES }, (_, i) => {
-        const m = multiStore.matches[i];
-        return `<option value="${i}">Table ${i + 1} — ${m.players[0].name} ${m.players[0].frames}–${m.players[1].frames} ${m.players[1].name}</option>`;
-      }).join('');
       const top = document.getElementById('matchSlotSelect');
       const cfg = document.getElementById('cfgMatchSlot');
-      if (top) { top.innerHTML = html; top.value = String(multiStore.activeSlot); }
-      if (cfg) { cfg.innerHTML = html; cfg.value = String(multiStore.activeSlot); }
+      if (top) {
+        top.innerHTML = Array.from({ length: MAX_MATCHES }, (_, i) => {
+          const m = multiStore.matches[i];
+          return `<option value="${i}">T${i + 1} · ${m.players[0].frames}–${m.players[1].frames}</option>`;
+        }).join('');
+        top.value = String(multiStore.activeSlot);
+      }
+      if (cfg) {
+        cfg.innerHTML = Array.from({ length: MAX_MATCHES }, (_, i) => {
+          const m = multiStore.matches[i];
+          return `<option value="${i}">Table ${i + 1} — ${m.players[0].name} ${m.players[0].frames}–${m.players[1].frames} ${m.players[1].name}</option>`;
+        }).join('');
+        cfg.value = String(multiStore.activeSlot);
+      }
     }
 
     function switchMatchSlot(val, syncModal = false) {
@@ -1211,17 +1397,18 @@
       const sizeClass = `score-size-${['normal', 'large', 'xxl'].includes(state.scoreSize) ? state.scoreSize : 'xxl'}`;
       document.body.classList.remove('score-size-normal', 'score-size-large', 'score-size-xxl');
       document.body.classList.add(sizeClass);
-      const baseTab = 'px-2.5 sm:px-3.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap ';
+      const baseTab = 'px-2 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap ';
       ['btnModeTv', 'btnModeRemote', 'btnModeCombined'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.className = baseTab + 'text-slate-300 hover:text-white';
+        if (el) el.className = baseTab + 'header-tab-inactive text-slate-300 hover:text-white';
       });
-      document.body.classList.remove('mode-tv');
+      document.body.classList.remove('mode-tv', 'mode-remote');
       if (state.viewMode === 'tv') {
         document.body.classList.add('mode-tv');
         tvSec.classList.remove('hidden'); remSec.classList.add('hidden');
         document.getElementById('btnModeTv').className = baseTab + 'bg-gold-500 text-slateclub-950 shadow';
       } else if (state.viewMode === 'remote') {
+        document.body.classList.add('mode-remote');
         tvSec.classList.add('hidden'); remSec.classList.remove('hidden');
         document.getElementById('btnModeRemote').className = baseTab + 'bg-gold-500 text-slateclub-950 shadow';
       } else {
@@ -1247,6 +1434,7 @@
       }
       document.getElementById('tvFrameDots').innerHTML = dots;
 
+      const isLight = document.body.classList.contains('theme-light');
       for (let i = 0; i < 2; i++) {
         const p = state.players[i];
         document.getElementById(`tvName${i}`).value = p.name;
@@ -1258,12 +1446,11 @@
         const card = document.getElementById(`cardPlayer${i}`);
         const arrow = document.getElementById(`turnArrow${i}`);
         const lbl = document.getElementById(`turnLabel${i}`);
-        const isLightTv = document.body.classList.contains('mode-tv') && document.body.classList.contains('tv-light');
         if (state.activePlayer === i) {
           card.classList.add('player-card-active'); card.classList.remove('player-card-idle');
           arrow.classList.remove('hidden');
           lbl.textContent = 'À la table';
-          if (isLightTv) {
+          if (isLight) {
             lbl.className = i === 0
               ? 'mt-2 px-3 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-amber-100 text-amber-900 border border-amber-500'
               : 'mt-2 px-3 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-sky-100 text-sky-900 border border-sky-500';
@@ -1276,7 +1463,7 @@
           card.classList.remove('player-card-active'); card.classList.add('player-card-idle');
           arrow.classList.add('hidden');
           lbl.textContent = 'En attente';
-          lbl.className = isLightTv
+          lbl.className = isLight
             ? 'mt-2 px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-widest bg-slate-200 text-slate-600'
             : 'mt-2 px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-widest bg-slate-800 text-slate-400';
         }
@@ -1353,7 +1540,6 @@
       document.getElementById('btnFreeBallSub').textContent = state.freeBallActive ? 'Désactiver' : 'Activer';
     }
 
-    // Raccourci clavier Échap pour quitter le mode TV
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && state.viewMode === 'tv') {
         setViewMode('combined');
@@ -1398,7 +1584,7 @@
       const lbl = document.getElementById('syncLabel');
       const statusEl = document.getElementById('syncStatusText');
       if (dot) {
-        dot.className = 'w-2 h-2 rounded-full ' + (
+        dot.className = 'w-2 h-2 rounded-full shrink-0 ' + (
           status === 'live' ? 'bg-emerald-400 animate-pulse' :
           status === 'error' ? 'bg-red-400' : 'bg-amber-400'
         );
