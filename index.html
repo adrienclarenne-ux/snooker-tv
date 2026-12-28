@@ -805,7 +805,7 @@
           </div>
 
           <!-- Pilule centrale : score en frames (match) bien visible -->
-          <div id="tvFramesPill" class="flex flex-col items-center justify-center gap-0.5 px-6 sm:px-8 py-1.5 rounded-2xl bg-black/85 border-2 border-gold-400/85 shadow-[0_0_26px_rgba(250,204,21,0.32)] shrink-0 md:absolute md:left-1/2 md:-translate-x-1/2 z-20">
+          <div id="tvFramesPill" class="flex flex-col items-center justify-center gap-0.5 px-6 sm:px-8 py-1.5 mb-2 sm:mb-3 rounded-2xl bg-black/85 border-2 border-gold-400/85 shadow-[0_0_26px_rgba(250,204,21,0.32)] shrink-0 md:absolute md:left-1/2 md:-translate-x-1/2 z-20">
             <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.2em] text-gold-300 whitespace-nowrap leading-none">FRAMES</span>
             <span class="flex items-center justify-center gap-2 font-black text-2xl sm:text-3xl tabular-nums leading-none">
               <span id="tvFrames0" class="text-emerald-400">0</span>
@@ -827,8 +827,8 @@
         </div>
 
         <!-- Ligne de dots de frames discrète -->
-        <div class="flex items-center justify-center -mt-0.5 mb-0.5">
-          <div id="tvFrameDots" class="flex items-center gap-1.5"></div>
+        <div class="flex items-center justify-center mt-5 sm:mt-7 mb-2 sm:mb-3">
+          <div id="tvFrameDots" class="flex items-center gap-2"></div>
         </div>
 
         <!-- Corps principal : Joueur 1 | Écart & Restants | Joueur 2 -->
@@ -838,9 +838,10 @@
           <div id="cardPlayer0" class="tv-card-p0 md:col-span-5 rounded-3xl p-3.5 sm:p-5 flex flex-col items-center justify-between text-center relative overflow-hidden transition-all duration-200">
             <div class="flex flex-col items-center gap-1.5 w-full">
               <span id="turnLabel0" class="px-3.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">À la table</span>
-              <div class="flex items-center justify-center gap-2.5 w-full">
-                <span id="turnArrow0" class="text-emerald-400 text-2xl sm:text-3xl animate-pulse-soft hidden">▶</span>
+              <div class="relative flex items-center justify-center w-full">
+                <span id="turnArrow0" class="inline-flex items-center justify-center w-8 sm:w-10 text-emerald-400 text-2xl sm:text-3xl animate-pulse-soft shrink-0 invisible">▶</span>
                 <input id="tvName0" type="text" maxlength="20" onchange="updatePlayerName(0, this.value)" class="inline-editable font-black text-2xl sm:text-4xl lg:text-5xl tracking-tight text-center text-white max-w-full" />
+                <span aria-hidden="true" class="hidden sm:inline-block w-8 sm:w-10 shrink-0 opacity-0 pointer-events-none">▶</span>
               </div>
             </div>
             <span id="tvScore0" class="tv-player-score font-black tracking-tighter text-white tabular-nums leading-none my-auto">0</span>
@@ -848,7 +849,7 @@
           </div>
 
           <!-- Colonne centrale : Écart + Points restants + Alerte Snookers -->
-          <div class="md:col-span-2 flex flex-col items-center justify-start pt-3 sm:pt-5 gap-3 sm:gap-4 text-center">
+          <div class="md:col-span-2 flex flex-col items-center justify-center pt-10 sm:pt-16 lg:pt-20 gap-3 sm:gap-4 text-center">
             <div class="flex flex-col items-center">
               <span class="text-sm sm:text-lg font-extrabold tracking-wide text-white/95">Écart</span>
               <span id="tvAheadValue" class="font-black text-6xl sm:text-7xl lg:text-8xl text-amber-400 tabular-nums leading-none mt-1 drop-shadow-[0_4px_18px_rgba(251,191,36,0.35)]">0</span>
@@ -869,9 +870,10 @@
           <div id="cardPlayer1" class="tv-card-p1 md:col-span-5 rounded-3xl p-3.5 sm:p-5 flex flex-col items-center justify-between text-center relative overflow-hidden transition-all duration-200">
             <div class="flex flex-col items-center gap-1.5 w-full">
               <span id="turnLabel1" class="px-3.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-slate-800/90 text-slate-300 border border-white/10">En attente</span>
-              <div class="flex items-center justify-center gap-2.5 w-full">
+              <div class="relative flex items-center justify-center w-full">
+                <span aria-hidden="true" class="hidden sm:inline-block w-8 sm:w-10 shrink-0 opacity-0 pointer-events-none">◀</span>
                 <input id="tvName1" type="text" maxlength="20" onchange="updatePlayerName(1, this.value)" class="inline-editable font-black text-2xl sm:text-4xl lg:text-5xl tracking-tight text-center text-white max-w-full" />
-                <span id="turnArrow1" class="text-sky-300 text-2xl sm:text-3xl animate-pulse-soft hidden">◀</span>
+                <span id="turnArrow1" class="hidden sm:inline-flex items-center justify-center w-8 sm:w-10 text-sky-300 text-2xl sm:text-3xl animate-pulse-soft shrink-0">◀</span>
               </div>
             </div>
             <span id="tvScore1" class="tv-player-score font-black tracking-tighter text-white tabular-nums leading-none my-auto">0</span>
@@ -1566,14 +1568,14 @@
         const lbl = document.getElementById(`turnLabel${i}`);
         if (state.activePlayer === i) {
           card.classList.add('tv-card-active');
-          arrow.classList.remove('hidden');
+          arrow.classList.remove('invisible');
           lbl.textContent = 'À la table';
           lbl.className = i === 0
             ? 'px-3.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-emerald-500/25 text-emerald-200 border border-emerald-300/50'
             : 'px-3.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-sky-500/25 text-sky-200 border border-sky-300/50';
         } else {
           card.classList.remove('tv-card-active');
-          arrow.classList.add('hidden');
+          arrow.classList.add('invisible');
           lbl.textContent = 'En attente';
           lbl.className = 'px-3.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-widest bg-black/40 text-slate-300 border border-white/10';
         }
