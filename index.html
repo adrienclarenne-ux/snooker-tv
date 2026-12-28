@@ -385,13 +385,49 @@
       font-size: clamp(4.75rem, 9.4vw, 9.75rem);
     }
     .score-size-xxl .tv-player-score {
-      font-size: clamp(5.75rem, 12.2vw, 13.5rem);
+      font-size: clamp(4.75rem, 9.8vw, 10.5rem);
     }
 
     .break-box-active {
       border-color: rgba(250, 204, 21, 0.85) !important;
       background: linear-gradient(180deg, rgba(234, 179, 8, 0.22) 0%, rgba(16, 48, 36, 0.95) 100%) !important;
       box-shadow: 0 0 28px rgba(234, 179, 8, 0.3);
+    }
+
+    .tv-broadcast-board {
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(16, 185, 129, 0.24) 0%, rgba(5, 15, 10, 0.94) 45%, rgba(3, 8, 5, 1) 100%),
+        radial-gradient(ellipse at 50% 100%, rgba(22, 101, 52, 0.72) 0%, rgba(6, 24, 14, 0.96) 65%, #030805 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      color: #f8fafc !important;
+    }
+
+    .tv-card-p0 {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.35) 0%, rgba(6, 78, 59, 0.78) 55%, rgba(4, 24, 17, 0.96) 100%);
+      border: 2px solid rgba(52, 211, 153, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .tv-card-p0.tv-card-active {
+      border-color: #4ade80;
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.35), 0 0 46px rgba(16, 185, 129, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .tv-card-p1 {
+      background: linear-gradient(180deg, rgba(51, 65, 85, 0.65) 0%, rgba(15, 23, 42, 0.88) 60%, rgba(9, 13, 22, 0.97) 100%);
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .tv-card-p1.tv-card-active {
+      border-color: #38bdf8;
+      background: linear-gradient(180deg, rgba(14, 116, 144, 0.48) 0%, rgba(15, 23, 42, 0.92) 65%, rgba(8, 15, 28, 0.98) 100%);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 0 44px rgba(14, 165, 233, 0.42);
+    }
+
+    .tv-break-pill.break-active {
+      border-color: #facc15 !important;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.45) !important;
     }
 
     /* ============================================================
@@ -759,129 +795,123 @@
   <!-- Vue TV -->
   <main id="tvSection" class="w-full flex-1 flex flex-col items-center justify-center p-2 sm:p-4 lg:p-6">
     <div class="tv-stage-wrapper">
-      <div class="tv-board-16x9 rounded-2xl p-3 sm:p-5 lg:p-7 gap-3 sm:gap-4">
+      <div class="tv-board-16x9 tv-broadcast-board rounded-2xl p-3 sm:p-5 lg:p-6 gap-3 sm:gap-4">
 
-        <div class="tv-header-strip flex flex-wrap items-center justify-between gap-2 border-b border-gold-500/25 pb-2 sm:pb-3 pr-24 sm:pr-40">
-          <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-            <span id="tvFrameBadge" class="px-2.5 py-1 rounded-lg bg-gold-500 text-slateclub-950 font-black text-xs sm:text-sm tracking-wider shrink-0">FRAME 1</span>
-            <span id="tvTableBadge" class="px-2.5 py-1 rounded-lg bg-slateclub-900 border border-gold-500/35 text-gold-300 font-bold text-xs sm:text-sm tracking-wider shrink-0">TABLE 1</span>
+        <!-- Barre supérieure broadcast -->
+        <div class="tv-top-bar flex items-center justify-between gap-2 pb-2 pr-24 sm:pr-36">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="tvFrameBadge" class="px-3.5 py-1.5 rounded-xl bg-gold-400 text-slate-950 font-black text-sm sm:text-base tracking-wide shrink-0 shadow">Frame 1</span>
+            <span id="tvTableBadge" class="px-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 text-white font-bold text-sm sm:text-base tracking-wide shrink-0">Table 1</span>
+            <span id="tvFramesScorePill" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/55 border border-white/15 text-xs sm:text-sm font-extrabold text-slate-200 tabular-nums">
+              <span id="tvFrames0" class="text-emerald-400">0</span>
+              <span class="text-slate-500">–</span>
+              <span id="tvFrames1" class="text-slate-200">0</span>
+            </span>
           </div>
 
-          <div class="flex items-center gap-3 shrink-0">
-            <div id="tvFrameDots" class="flex items-center gap-1.5"></div>
-            <select id="tvBestOfSelect" onchange="updateBestOf(this.value)" class="bg-slateclub-900/90 border border-gold-500/35 text-gold-300 text-xs sm:text-sm font-bold rounded-lg px-2 py-1 focus:outline-none">
+          <!-- Pilule centrale Break en cours + valeur live -->
+          <div id="tvBreakPill" class="tv-break-pill flex items-center gap-2.5 px-4 sm:px-6 py-1.5 rounded-full bg-black/75 border-2 border-emerald-400/80 shadow-[0_0_24px_rgba(16,185,129,0.35)] shrink-0">
+            <span class="inline-grid grid-cols-3 gap-0.5 w-4 h-4 place-items-center shrink-0" aria-hidden="true">
+              <span class="w-1.5 h-1.5 rounded-full bg-red-500 col-span-3"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+            </span>
+            <span class="text-xs sm:text-sm font-extrabold tracking-wide text-white whitespace-nowrap">Break en cours</span>
+            <span id="tvBreakValue" class="px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 font-black text-sm sm:text-base tabular-nums">0</span>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <select id="tvBestOfSelect" onchange="updateBestOf(this.value)" class="bg-slate-900/90 border border-white/15 text-white text-xs sm:text-sm font-bold rounded-xl px-3 py-1.5 focus:outline-none">
               <option value="1">1 frame gagnante</option>
               <option value="3">Au meilleur des 3</option>
               <option value="5">Au meilleur des 5</option>
               <option value="7">Au meilleur des 7</option>
               <option value="9">Au meilleur des 9</option>
             </select>
+            <button type="button" onclick="openSettingsModal()" title="Réglages" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/90 border border-white/20 hover:border-gold-400 text-slate-200 flex items-center justify-center text-lg transition-colors">⚙</button>
           </div>
         </div>
 
-        <div class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-stretch min-h-0">
+        <!-- Ligne de dots de frames discrète -->
+        <div class="flex items-center justify-center -mt-1">
+          <div id="tvFrameDots" class="flex items-center gap-1.5"></div>
+        </div>
 
-          <!-- Joueur 1 (Or) -->
-          <div id="cardPlayer0" class="player-card player-card-0 md:col-span-4 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-2">
-            <div class="player-ribbon"></div>
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span id="turnArrow0" class="text-amber-400 text-xl animate-pulse-soft hidden">▶</span>
-                <input id="tvName0" type="text" maxlength="20" onchange="updatePlayerName(0, this.value)" class="inline-editable font-black text-lg sm:text-2xl lg:text-3xl tracking-tight truncate w-full text-amber-300" />
-              </div>
-              <span id="tvFrames0" class="px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 font-mono font-black text-xl sm:text-2xl shrink-0">0</span>
+        <!-- Corps principal : Joueur 1 | Écart & Restants | Joueur 2 -->
+        <div class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-5 items-stretch min-h-0">
+
+          <!-- Joueur 1 (Vert broadcast quand actif) -->
+          <div id="cardPlayer0" class="tv-card-p0 md:col-span-5 rounded-3xl p-5 sm:p-7 flex flex-col items-center justify-center text-center relative overflow-hidden transition-all duration-200">
+            <div class="flex items-center justify-center gap-2.5 mb-2 sm:mb-3 max-w-full">
+              <span id="turnArrow0" class="text-emerald-400 text-2xl sm:text-3xl animate-pulse-soft hidden">▶</span>
+              <input id="tvName0" type="text" maxlength="20" onchange="updatePlayerName(0, this.value)" class="inline-editable font-black text-2xl sm:text-4xl lg:text-5xl tracking-tight text-center text-white max-w-full" />
+            </div>
+            <span id="tvScore0" class="tv-player-score font-black tracking-tighter text-white tabular-nums leading-none">0</span>
+            <span id="turnLabel0" class="mt-3 px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">À la table</span>
+          </div>
+
+          <!-- Colonne centrale : Écart + Points restants + Alerte Snookers -->
+          <div class="md:col-span-2 flex flex-col items-center justify-center gap-3 sm:gap-4 text-center py-2">
+            <div class="flex flex-col items-center">
+              <span class="text-sm sm:text-lg font-extrabold tracking-wide text-white/95">Écart</span>
+              <span id="tvAheadValue" class="font-black text-6xl sm:text-7xl lg:text-8xl text-amber-400 tabular-nums leading-none mt-1 drop-shadow-[0_4px_18px_rgba(251,191,36,0.35)]">0</span>
+              <div class="w-24 sm:w-28 h-[2px] my-2.5 bg-gradient-to-r from-transparent via-amber-300 to-transparent"></div>
+              <span id="tvAheadText" class="text-xs sm:text-sm font-bold text-slate-200">Égalité</span>
             </div>
 
-            <div class="flex-1 flex flex-col items-center justify-center py-2">
-              <span id="tvScore0" class="tv-player-score font-mono font-black tracking-tighter score-glow-0">0</span>
-              <span id="turnLabel0" class="mt-2 px-3 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-amber-500/25 text-amber-200 border border-amber-400/40">À la table</span>
+            <div class="flex flex-col items-center pt-1">
+              <span class="text-xs sm:text-sm font-bold text-slate-300">Points restants</span>
+              <span id="tvRemainingValue" class="font-black text-4xl sm:text-5xl lg:text-6xl text-white tabular-nums leading-tight mt-0.5">147</span>
             </div>
 
-            <div class="player-stats-divider grid grid-cols-2 gap-2 pt-2 border-t border-white/10 text-center">
-              <div>
-                <div class="stat-muted-label text-[10px] uppercase tracking-wider text-slate-400 font-bold">Break maximal</div>
-                <div id="tvHighBreak0" class="font-mono font-black text-lg sm:text-xl text-amber-300">0</div>
-              </div>
-              <div>
-                <div class="stat-muted-label text-[10px] uppercase tracking-wider text-slate-400 font-bold">Fautes</div>
-                <div id="tvFouls0" class="font-mono font-black text-lg sm:text-xl text-red-400">0</div>
-              </div>
+            <div id="tvSnookerAlert" class="hidden w-full rounded-2xl bg-red-600/30 border-2 border-red-500 px-3 py-2 text-center animate-pulse shadow-[0_0_24px_rgba(239,68,68,0.45)]">
+              <span id="tvSnookerAlertText" class="text-xs sm:text-sm font-black uppercase tracking-wider text-red-200">SNOOKERS REQUIS</span>
             </div>
           </div>
 
-          <!-- Centre -->
-          <div class="md:col-span-4 flex flex-col justify-between gap-2.5 sm:gap-3">
-            <div id="tvBreakBox" class="rounded-2xl border border-gold-500/30 bg-slateclub-900/75 p-3 sm:p-4 flex flex-col items-center justify-center gap-1.5 transition-all">
-              <span class="tv-break-title text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.2em] text-gold-300">Break en cours</span>
-              <span id="tvBreakValue" class="font-mono font-black text-4xl sm:text-5xl text-white leading-none">0</span>
-              <div id="tvBreakBalls" class="flex flex-wrap items-center justify-center gap-1 min-h-[24px] mt-1">
-                <span class="text-[11px] text-slate-500 italic">En attente</span>
-              </div>
+          <!-- Joueur 2 (Ardoise / Bleu-gris broadcast) -->
+          <div id="cardPlayer1" class="tv-card-p1 md:col-span-5 rounded-3xl p-5 sm:p-7 flex flex-col items-center justify-center text-center relative overflow-hidden transition-all duration-200">
+            <div class="flex items-center justify-center gap-2.5 mb-2 sm:mb-3 max-w-full">
+              <input id="tvName1" type="text" maxlength="20" onchange="updatePlayerName(1, this.value)" class="inline-editable font-black text-2xl sm:text-4xl lg:text-5xl tracking-tight text-center text-white max-w-full" />
+              <span id="turnArrow1" class="text-sky-300 text-2xl sm:text-3xl animate-pulse-soft hidden">◀</span>
             </div>
-
-            <div class="grid grid-cols-2 gap-2.5 flex-1">
-              <div class="tv-center-stat rounded-2xl border border-white/10 bg-slateclub-900/70 p-3 flex flex-col items-center justify-center text-center">
-                <span class="stat-muted-label text-[10px] uppercase tracking-wider text-slate-400 font-bold">Écart</span>
-                <span id="tvAheadValue" class="font-mono font-black text-3xl sm:text-4xl text-white mt-0.5">0</span>
-                <span id="tvAheadText" class="text-[11px] font-semibold text-gold-300 mt-1 truncate max-w-full">Égalité</span>
-              </div>
-              <div class="tv-center-stat rounded-2xl border border-white/10 bg-slateclub-900/70 p-3 flex flex-col items-center justify-center text-center">
-                <span class="stat-muted-label text-[10px] uppercase tracking-wider text-slate-400 font-bold">Restants</span>
-                <span id="tvRemainingValue" class="font-mono font-black text-3xl sm:text-4xl text-emerald-300 mt-0.5">147</span>
-                <span class="stat-muted-label text-[11px] font-semibold text-slate-400 mt-1">points max</span>
-              </div>
-            </div>
-
-            <div id="tvSnookerAlert" class="hidden rounded-xl bg-red-600/25 border border-red-500/70 px-3 py-2 text-center animate-pulse">
-              <span id="tvSnookerAlertText" class="text-xs sm:text-sm font-black uppercase tracking-wider text-red-300">SNOOKERS REQUIS</span>
-            </div>
-            <div id="tvPhaseBanner" class="rounded-xl bg-emerald-950/80 border border-emerald-500/35 px-3 py-2 text-center">
-              <span id="tvPhaseText" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-300">Rouge à jouer</span>
-            </div>
-          </div>
-
-          <!-- Joueur 2 (Cyan) -->
-          <div id="cardPlayer1" class="player-card player-card-1 md:col-span-4 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-2">
-            <div class="player-ribbon"></div>
-            <div class="flex items-center justify-between gap-2">
-              <span id="tvFrames1" class="px-3 py-1 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 font-mono font-black text-xl sm:text-2xl shrink-0">0</span>
-              <div class="flex items-center justify-end gap-2 min-w-0 flex-1">
-                <input id="tvName1" type="text" maxlength="20" onchange="updatePlayerName(1, this.value)" class="inline-editable font-black text-lg sm:text-2xl lg:text-3xl tracking-tight truncate w-full text-right text-cyan-300" />
-                <span id="turnArrow1" class="text-cyan-300 text-xl animate-pulse-soft hidden">◀</span>
-              </div>
-            </div>
-
-            <div class="flex-1 flex flex-col items-center justify-center py-2">
-              <span id="tvScore1" class="tv-player-score font-mono font-black tracking-tighter score-glow-1">0</span>
-              <span id="turnLabel1" class="mt-2 px-3 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-slate-800 text-slate-400">En attente</span>
-            </div>
-
-            <div class="player-stats-divider grid grid-cols-2 gap-2 pt-2 border-t border-white/10 text-center">
-              <div>
-                <div class="stat-muted-label text-[10px] uppercase tracking-wider text-slate-400 font-bold">Break maximal</div>
-                <div id="tvHighBreak1" class="font-mono font-black text-lg sm:text-xl text-cyan-300">0</div>
-              </div>
-              <div>
-                <div class="stat-muted-label text-[10px] uppercase tracking-wider text-slate-400 font-bold">Fautes</div>
-                <div id="tvFouls1" class="font-mono font-black text-lg sm:text-xl text-red-400">0</div>
-              </div>
-            </div>
+            <span id="tvScore1" class="tv-player-score font-black tracking-tighter text-white tabular-nums leading-none">0</span>
+            <span id="turnLabel1" class="mt-3 px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-slate-800/90 text-slate-300 border border-white/10">En attente</span>
           </div>
 
         </div>
 
-        <div class="tv-tray-strip flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gold-500/20">
-          <div class="flex items-center gap-2">
-            <div id="trayBallRed" class="tray-ball snooker-ball ball-red w-7 h-7 sm:w-8 sm:h-8 text-[11px]">1</div>
-            <span id="trayRedsCount" class="font-mono font-black text-base sm:text-lg text-red-300">×15</span>
+        <!-- Pied de page : Break maximal | 7 billes | Fautes -->
+        <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-3 pt-2">
+          <div class="md:col-span-3 flex justify-center md:justify-start">
+            <div class="w-full max-w-[240px] rounded-2xl bg-black/70 border border-white/15 px-4 py-2.5 text-center shadow-lg">
+              <div class="text-xs sm:text-sm font-bold text-slate-200">Break maximal</div>
+              <div id="tvHighBreak0" class="font-black text-2xl sm:text-3xl text-amber-400 tabular-nums leading-tight">0</div>
+              <div class="text-[10px] text-slate-400 font-semibold mt-0.5">J2 : <span id="tvHighBreak1" class="text-sky-300 font-bold">0</span></div>
+            </div>
           </div>
-          <div class="flex items-center gap-1.5 sm:gap-2.5">
-            <div id="trayBallYellow" class="tray-ball snooker-ball ball-yellow w-7 h-7 sm:w-8 sm:h-8 text-[11px]">2</div>
-            <div id="trayBallGreen"  class="tray-ball snooker-ball ball-green  w-7 h-7 sm:w-8 sm:h-8 text-[11px]">3</div>
-            <div id="trayBallBrown"  class="tray-ball snooker-ball ball-brown  w-7 h-7 sm:w-8 sm:h-8 text-[11px]">4</div>
-            <div id="trayBallBlue"   class="tray-ball snooker-ball ball-blue   w-7 h-7 sm:w-8 sm:h-8 text-[11px]">5</div>
-            <div id="trayBallPink"   class="tray-ball snooker-ball ball-pink   w-7 h-7 sm:w-8 sm:h-8 text-[11px]">6</div>
-            <div id="trayBallBlack"  class="tray-ball snooker-ball ball-black  w-7 h-7 sm:w-8 sm:h-8 text-[11px]">7</div>
+
+          <div class="md:col-span-6 flex flex-col items-center justify-center gap-1.5">
+            <div class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
+              <div id="trayBallRed"    class="tray-ball snooker-ball ball-red    w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">1</div>
+              <div id="trayBallYellow" class="tray-ball snooker-ball ball-yellow w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">2</div>
+              <div id="trayBallGreen"  class="tray-ball snooker-ball ball-green  w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">3</div>
+              <div id="trayBallBrown"  class="tray-ball snooker-ball ball-brown  w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">4</div>
+              <div id="trayBallBlue"   class="tray-ball snooker-ball ball-blue   w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">5</div>
+              <div id="trayBallPink"   class="tray-ball snooker-ball ball-pink   w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">6</div>
+              <div id="trayBallBlack"  class="tray-ball snooker-ball ball-black  w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">7</div>
+            </div>
+            <div id="tvBreakBalls" class="flex flex-wrap items-center justify-center gap-1 min-h-[20px]"></div>
+            <span id="trayRedsCount" class="hidden">×15</span>
+          </div>
+
+          <div class="md:col-span-3 flex justify-center md:justify-end">
+            <div class="w-full max-w-[240px] rounded-2xl bg-black/70 border border-white/15 px-4 py-2.5 text-center shadow-lg">
+              <div class="text-xs sm:text-sm font-bold text-slate-200">Fautes</div>
+              <div id="tvFouls0" class="font-black text-2xl sm:text-3xl text-red-500 tabular-nums leading-tight">0</div>
+              <div class="text-[10px] text-slate-400 font-semibold mt-0.5">J2 : <span id="tvFouls1" class="text-red-400 font-bold">0</span></div>
+            </div>
           </div>
         </div>
 
@@ -1488,8 +1518,10 @@
         document.getElementById('btnModeCombined').className = baseTab + 'bg-gold-500 text-slateclub-950 shadow';
       }
 
-      document.getElementById('tvFrameBadge').textContent = `FRAME ${state.frameNumber}`;
-      document.getElementById('tvTableBadge').textContent = `TABLE ${multiStore.activeSlot + 1}`;
+      document.getElementById('tvFrameBadge').textContent = `Frame ${state.frameNumber}`;
+      document.getElementById('tvTableBadge').textContent = `Table ${multiStore.activeSlot + 1}`;
+      document.getElementById('tvFrames0').textContent = state.players[0].frames;
+      document.getElementById('tvFrames1').textContent = state.players[1].frames;
       document.getElementById('tvBestOfSelect').value = String(state.bestOf);
       populateSlotSelects();
 
@@ -1497,11 +1529,11 @@
       for (let i = 0; i < state.bestOf; i++) {
         if (i < state.frameWinners.length) {
           const w = state.frameWinners[i];
-          dots += `<span class="w-3 h-3 rounded-full ${w === 0 ? 'bg-amber-400' : 'bg-cyan-400'} border border-white/30"></span>`;
+          dots += `<span class="w-2.5 h-2.5 rounded-full ${w === 0 ? 'bg-emerald-400' : 'bg-sky-400'} border border-white/30"></span>`;
         } else if (i === state.frameWinners.length) {
-          dots += `<span class="w-3 h-3 rounded-full bg-white/25 border border-gold-400 animate-pulse"></span>`;
+          dots += `<span class="w-2.5 h-2.5 rounded-full bg-white/30 border border-amber-300 animate-pulse"></span>`;
         } else {
-          dots += `<span class="w-2.5 h-2.5 rounded-full bg-slate-700/70"></span>`;
+          dots += `<span class="w-2 h-2 rounded-full bg-slate-700/80"></span>`;
         }
       }
       document.getElementById('tvFrameDots').innerHTML = dots;
@@ -1510,7 +1542,6 @@
       for (let i = 0; i < 2; i++) {
         const p = state.players[i];
         document.getElementById(`tvName${i}`).value = p.name;
-        document.getElementById(`tvFrames${i}`).textContent = p.frames;
         document.getElementById(`tvScore${i}`).textContent = p.score;
         document.getElementById(`tvHighBreak${i}`).textContent = p.highBreak;
         document.getElementById(`tvFouls${i}`).textContent = p.fouls;
@@ -1519,34 +1550,26 @@
         const arrow = document.getElementById(`turnArrow${i}`);
         const lbl = document.getElementById(`turnLabel${i}`);
         if (state.activePlayer === i) {
-          card.classList.add('player-card-active'); card.classList.remove('player-card-idle');
+          card.classList.add('tv-card-active');
           arrow.classList.remove('hidden');
           lbl.textContent = 'À la table';
-          if (isLight) {
-            lbl.className = i === 0
-              ? 'mt-2 px-3 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-amber-100 text-amber-900 border border-amber-500'
-              : 'mt-2 px-3 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-sky-100 text-sky-900 border border-sky-500';
-          } else {
-            lbl.className = i === 0
-              ? 'mt-2 px-3 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-amber-500/25 text-amber-200 border border-amber-400/40'
-              : 'mt-2 px-3 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-cyan-500/25 text-cyan-200 border border-cyan-400/40';
-          }
+          lbl.className = i === 0
+            ? 'mt-3 px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-emerald-500/25 text-emerald-200 border border-emerald-300/50'
+            : 'mt-3 px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-sky-500/25 text-sky-200 border border-sky-300/50';
         } else {
-          card.classList.remove('player-card-active'); card.classList.add('player-card-idle');
+          card.classList.remove('tv-card-active');
           arrow.classList.add('hidden');
           lbl.textContent = 'En attente';
-          lbl.className = isLight
-            ? 'mt-2 px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-widest bg-slate-200 text-slate-600'
-            : 'mt-2 px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-widest bg-slate-800 text-slate-400';
+          lbl.className = 'mt-3 px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest bg-black/40 text-slate-300 border border-white/10';
         }
       }
 
-      const breakBox = document.getElementById('tvBreakBox');
+      const breakPill = document.getElementById('tvBreakPill');
       document.getElementById('tvBreakValue').textContent = state.currentBreak;
-      breakBox.classList.toggle('break-box-active', state.currentBreak > 0);
+      if (breakPill) breakPill.classList.toggle('break-active', state.currentBreak > 0);
       document.getElementById('tvBreakBalls').innerHTML = state.breakBalls.length
         ? state.breakBalls.map(k => `<span class="mini-ball ${BALLS[k].cls}">${BALLS[k].label}</span>`).join('')
-        : '<span class="text-[11px] text-slate-500 italic">En attente</span>';
+        : '';
 
       const diff = state.players[0].score - state.players[1].score;
       const absDiff = Math.abs(diff);
@@ -1556,19 +1579,12 @@
       document.getElementById('tvRemainingValue').textContent = remaining;
 
       const snookerAlert = document.getElementById('tvSnookerAlert');
-      const phaseBanner = document.getElementById('tvPhaseBanner');
       if (absDiff > remaining && remaining > 0) {
         snookerAlert.classList.remove('hidden');
-        phaseBanner.classList.add('hidden');
-        document.getElementById('tvSnookerAlertText').textContent = `SNOOKERS REQUIS : ${Math.ceil((absDiff - remaining) / 4)}`;
+        const needed = Math.ceil((absDiff - remaining) / 4);
+        document.getElementById('tvSnookerAlertText').textContent = `${needed} snooker${needed > 1 ? 's' : ''} nécessaire${needed > 1 ? 's' : ''}`;
       } else {
         snookerAlert.classList.add('hidden');
-        phaseBanner.classList.remove('hidden');
-        let txt = 'Rouge à jouer';
-        if (state.freeBallActive) txt = 'FREE BALL ACTIVÉE';
-        else if (state.inFinalColours) txt = `Couleur : ${BALLS[COLOUR_ORDER[Math.min(state.finalColourIndex, 5)]].name}`;
-        else if (state.expectingColourAfterRed) txt = 'Couleur au choix (2–7)';
-        document.getElementById('tvPhaseText').textContent = txt;
       }
 
       document.getElementById('trayRedsCount').textContent = `×${state.redsRemaining}`;
@@ -1578,7 +1594,7 @@
         el.classList.toggle('tray-ball-cleared', state.inFinalColours && idx < state.finalColourIndex);
       });
 
-      const activeIdx = state.activePlayer;
+            const activeIdx = state.activePlayer;
       const remoteHdr = document.getElementById('remoteHeaderBanner');
       const remoteDot = document.getElementById('remoteTurnDot');
       const remoteBadge = document.getElementById('remotePlayerBadge');
