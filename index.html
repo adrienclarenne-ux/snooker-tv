@@ -379,13 +379,13 @@
 
     /* Échelles fluides de la police du score joueur */
     .score-size-normal .tv-player-score {
-      font-size: clamp(3.75rem, 7.2vw, 7.25rem);
+      font-size: clamp(4.5rem, 8.8vw, 8.75rem);
     }
     .score-size-large .tv-player-score {
-      font-size: clamp(4.75rem, 9.4vw, 9.75rem);
+      font-size: clamp(5.5rem, 11.2vw, 11.75rem);
     }
     .score-size-xxl .tv-player-score {
-      font-size: clamp(4.75rem, 9.8vw, 10.5rem);
+      font-size: clamp(6.5rem, 14.5vw, 15.5rem);
     }
 
     .break-box-active {
@@ -756,7 +756,6 @@
 
   <!-- Contrôles flottants discrets visibles uniquement en mode TV -->
   <div class="tv-floating-controls">
-    <button id="tvThemeToggle" type="button" onclick="toggleTheme()" class="tv-float-btn" aria-label="Changer le thème">Thème sombre</button>
     <button type="button" onclick="setViewMode('combined')" class="tv-float-btn" aria-label="Quitter le mode TV">Menu</button>
   </div>
 
@@ -777,7 +776,7 @@
 
     <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 max-w-full">
       <select id="matchSlotSelect" onchange="switchMatchSlot(this.value)" title="Table en mémoire" class="bg-slateclub-900 border border-gold-500/35 text-gold-300 text-[11px] sm:text-xs font-bold rounded-lg px-1.5 py-1 max-w-[92px] sm:max-w-[170px] truncate focus:outline-none"></select>
-      <button id="headerThemeBtn" type="button" onclick="toggleTheme()" title="Clair / Sombre" class="px-2 py-1 rounded-lg bg-slateclub-900 border border-slate-700/80 text-slate-200 text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap">Sombre</button>
+
       <button id="btnSyncOpen" onclick="openSyncModal()" class="px-2 py-1 rounded-lg bg-emerald-900/80 border border-emerald-400/50 text-emerald-200 text-[11px] sm:text-xs font-bold transition-colors flex items-center gap-1 whitespace-nowrap">
         <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
         <span id="syncLabel" class="hidden sm:inline">Sync</span>
@@ -798,8 +797,8 @@
       <div class="tv-board-16x9 tv-broadcast-board rounded-2xl p-3 sm:p-5 lg:p-6 gap-3 sm:gap-4">
 
         <!-- Barre supérieure broadcast -->
-        <div class="tv-top-bar flex items-center justify-between gap-2 pb-2 pr-24 sm:pr-36">
-          <div class="flex items-center gap-2 min-w-0">
+        <div class="tv-top-bar grid grid-cols-[1fr_auto_1fr] items-center gap-2 pb-2 pr-16 sm:pr-24">
+          <div class="flex items-center gap-2 min-w-0 justify-self-start">
             <span id="tvFrameBadge" class="px-3.5 py-1.5 rounded-xl bg-gold-400 text-slate-950 font-black text-sm sm:text-base tracking-wide shrink-0 shadow">Frame 1</span>
             <span id="tvTableBadge" class="px-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 text-white font-bold text-sm sm:text-base tracking-wide shrink-0">Table 1</span>
             <span id="tvFramesScorePill" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/55 border border-white/15 text-xs sm:text-sm font-extrabold text-slate-200 tabular-nums">
@@ -810,7 +809,7 @@
           </div>
 
           <!-- Pilule centrale Break en cours + valeur live -->
-          <div id="tvBreakPill" class="tv-break-pill flex items-center gap-2.5 px-4 sm:px-6 py-1.5 rounded-full bg-black/75 border-2 border-emerald-400/80 shadow-[0_0_24px_rgba(16,185,129,0.35)] shrink-0">
+          <div id="tvBreakPill" class="tv-break-pill flex items-center gap-2.5 px-4 sm:px-6 py-1.5 rounded-full bg-black/75 border-2 border-emerald-400/80 shadow-[0_0_24px_rgba(16,185,129,0.35)] shrink-0 justify-self-center">
             <span class="inline-grid grid-cols-3 gap-0.5 w-4 h-4 place-items-center shrink-0" aria-hidden="true">
               <span class="w-1.5 h-1.5 rounded-full bg-red-500 col-span-3"></span>
               <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
@@ -821,7 +820,7 @@
             <span id="tvBreakValue" class="px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 font-black text-sm sm:text-base tabular-nums">0</span>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-2 shrink-0 justify-self-end">
             <select id="tvBestOfSelect" onchange="updateBestOf(this.value)" class="bg-slate-900/90 border border-white/15 text-white text-xs sm:text-sm font-bold rounded-xl px-3 py-1.5 focus:outline-none">
               <option value="1">1 frame gagnante</option>
               <option value="3">Au meilleur des 3</option>
@@ -842,13 +841,13 @@
         <div class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-5 items-stretch min-h-0">
 
           <!-- Joueur 1 (Vert broadcast quand actif) -->
-          <div id="cardPlayer0" class="tv-card-p0 md:col-span-5 rounded-3xl p-5 sm:p-7 flex flex-col items-center justify-center text-center relative overflow-hidden transition-all duration-200">
-            <div class="flex items-center justify-center gap-2.5 mb-2 sm:mb-3 max-w-full">
+          <div id="cardPlayer0" class="tv-card-p0 md:col-span-5 rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-between text-center relative overflow-hidden transition-all duration-200">
+            <div class="flex items-center justify-center gap-2.5 w-full pt-0.5">
               <span id="turnArrow0" class="text-emerald-400 text-2xl sm:text-3xl animate-pulse-soft hidden">▶</span>
               <input id="tvName0" type="text" maxlength="20" onchange="updatePlayerName(0, this.value)" class="inline-editable font-black text-2xl sm:text-4xl lg:text-5xl tracking-tight text-center text-white max-w-full" />
             </div>
-            <span id="tvScore0" class="tv-player-score font-black tracking-tighter text-white tabular-nums leading-none">0</span>
-            <span id="turnLabel0" class="mt-3 px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">À la table</span>
+            <span id="tvScore0" class="tv-player-score font-black tracking-tighter text-white tabular-nums leading-none my-auto">0</span>
+            <span id="turnLabel0" class="px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">À la table</span>
           </div>
 
           <!-- Colonne centrale : Écart + Points restants + Alerte Snookers -->
@@ -871,13 +870,13 @@
           </div>
 
           <!-- Joueur 2 (Ardoise / Bleu-gris broadcast) -->
-          <div id="cardPlayer1" class="tv-card-p1 md:col-span-5 rounded-3xl p-5 sm:p-7 flex flex-col items-center justify-center text-center relative overflow-hidden transition-all duration-200">
-            <div class="flex items-center justify-center gap-2.5 mb-2 sm:mb-3 max-w-full">
+          <div id="cardPlayer1" class="tv-card-p1 md:col-span-5 rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-between text-center relative overflow-hidden transition-all duration-200">
+            <div class="flex items-center justify-center gap-2.5 w-full pt-0.5">
               <input id="tvName1" type="text" maxlength="20" onchange="updatePlayerName(1, this.value)" class="inline-editable font-black text-2xl sm:text-4xl lg:text-5xl tracking-tight text-center text-white max-w-full" />
               <span id="turnArrow1" class="text-sky-300 text-2xl sm:text-3xl animate-pulse-soft hidden">◀</span>
             </div>
-            <span id="tvScore1" class="tv-player-score font-black tracking-tighter text-white tabular-nums leading-none">0</span>
-            <span id="turnLabel1" class="mt-3 px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-slate-800/90 text-slate-300 border border-white/10">En attente</span>
+            <span id="tvScore1" class="tv-player-score font-black tracking-tighter text-white tabular-nums leading-none my-auto">0</span>
+            <span id="turnLabel1" class="px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-slate-800/90 text-slate-300 border border-white/10">En attente</span>
           </div>
 
         </div>
@@ -1144,36 +1143,19 @@
     let state = multiStore.matches[multiStore.activeSlot];
 
     // --- Thème Clair / Sombre global (TV, Télécommande et Combiné) ---
-    function applyTheme(theme) {
-      const isLight = theme !== 'dark';
-      document.body.classList.toggle('theme-light', isLight);
-      const tvBtn = document.getElementById('tvThemeToggle');
-      const hdrBtn = document.getElementById('headerThemeBtn');
-      if (tvBtn) tvBtn.textContent = isLight ? 'Thème sombre' : 'Thème clair';
-      if (hdrBtn) hdrBtn.textContent = isLight ? 'Sombre' : 'Clair';
+    function applyTheme() {
+      document.body.classList.add('theme-light');
       try {
-        localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark');
+        localStorage.setItem(THEME_KEY, 'light');
       } catch (e) {}
     }
 
-    function toggleTheme() {
-      const next = document.body.classList.contains('theme-light') ? 'dark' : 'light';
-      applyTheme(next);
-      render();
-    }
-
-    // Lecture des paramètres d'URL (?view=tv|remote|combined&room=CODE&theme=light|dark)
+    // Lecture des paramètres d'URL (?view=tv|remote|combined&room=CODE)
     const urlParams = new URLSearchParams(window.location.search);
     const paramView = urlParams.get('view');
-    const paramTheme = urlParams.get('theme');
     const paramRoom = urlParams.get('room');
 
-    let savedTheme = 'light';
-    try {
-      const st = localStorage.getItem(THEME_KEY);
-      if (st === 'dark' || st === 'light') savedTheme = st;
-    } catch (e) {}
-    applyTheme(paramTheme === 'dark' || paramTheme === 'light' ? paramTheme : savedTheme);
+    applyTheme();
 
     if (paramView === 'tv' || paramView === 'remote' || paramView === 'combined') {
       state.viewMode = paramView;
