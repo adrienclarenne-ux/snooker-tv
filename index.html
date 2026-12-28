@@ -794,7 +794,7 @@
   <!-- Vue TV -->
   <main id="tvSection" class="w-full flex-1 flex flex-col items-center justify-center p-2 sm:p-4 lg:p-6">
     <div class="tv-stage-wrapper">
-      <div class="tv-board-16x9 tv-broadcast-board rounded-2xl p-3 sm:p-5 lg:p-6 gap-3 sm:gap-4">
+      <div class="tv-board-16x9 tv-broadcast-board rounded-2xl p-3 sm:p-5 lg:p-6 gap-5 sm:gap-7 lg:gap-8">
 
         <!-- Barre supérieure broadcast -->
         <div class="tv-top-bar relative flex items-center justify-between gap-2 pb-2 min-h-[48px]">
@@ -827,8 +827,8 @@
         </div>
 
         <!-- Ligne de dots de frames discrète -->
-        <div class="flex items-center justify-center -mt-1">
-          <div id="tvFrameDots" class="flex items-center gap-1.5"></div>
+        <div class="flex items-center justify-center mt-1 sm:mt-2 mb-1 sm:mb-2">
+          <div id="tvFrameDots" class="flex items-center gap-2"></div>
         </div>
 
         <!-- Corps principal : Joueur 1 | Écart & Restants | Joueur 2 -->
@@ -918,10 +918,10 @@
           <div class="md:col-span-3 flex justify-center md:justify-end">
             <div class="w-full max-w-[340px] rounded-2xl bg-black/75 border border-white/15 px-4 py-2.5 text-left shadow-lg flex flex-col gap-1">
               <div id="tvFoulsLine0" class="text-xs sm:text-sm font-bold text-emerald-300 truncate">
-                Joueur 1 : <span id="tvFouls0" class="font-black text-red-400 tabular-nums">0 faute (soit 0 point)</span>
+                Joueur 1 : <span id="tvFouls0" class="font-black text-red-400 tabular-nums">0 faute (0 point)</span>
               </div>
               <div id="tvFoulsLine1" class="text-xs sm:text-sm font-bold text-blue-300 truncate">
-                Joueur 2 : <span id="tvFouls1" class="font-black text-red-400 tabular-nums">0 faute (soit 0 point)</span>
+                Joueur 2 : <span id="tvFouls1" class="font-black text-red-400 tabular-nums">0 faute (0 point)</span>
               </div>
             </div>
           </div>
@@ -1562,7 +1562,7 @@
         const lineEl = document.getElementById(`tvFoulsLine${i}`);
         if (lineEl) {
           lineEl.innerHTML =
-            `${p.name} : <span class="font-black text-red-400 tabular-nums">${fCount} ${fMot} (soit ${fPts} ${pMot})</span>`;
+            `${p.name} : <span class="font-black text-red-400 tabular-nums">${fCount} ${fMot} (${fPts} ${pMot})</span>`;
         }
 
         const card = document.getElementById(`cardPlayer${i}`);
