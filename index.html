@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snooker Club Pro — Tableau 16:9</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slateclub: {
+              900: '#0b1d17',
+              950: '#050d0a',
+            },
+            gold: {
+              300: '#fde047',
+              400: '#facc15',
+              500: '#eab308',
+              600: '#ca8a04',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 0%, #123326 0%, #07140f 55%, #030806 100%);
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    .baize-bg {
+      background-image:
+        radial-gradient(rgba(250, 204, 21, 0.04) 1px, transparent 0),
+        radial-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 0);
+      background-size: 26px 26px;
+      background-position: 0 0, 13px 13px;
+    }
+
+    .tv-stage-wrapper {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .tv-board-16x9 {
+      width: 100%;
+      max-width: 1480px;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(165deg, rgba(14, 38, 29, 0.96) 0%, rgba(6, 17, 13, 0.98) 60%, rgba(4, 10, 8, 1) 100%);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .mode-tv .tv-board-16x9 {
+      max-width: 100%;
+      min-height: calc(100vh - 52px);
+      aspect-ratio: auto;
+      border-radius: 0;
+      border-left: 0;
+      border-right: 0;
+      border-bottom: 0;
+    }
+
+    @media (max-width: 767px) {
+      .tv-board-16x9 {
+        aspect-ratio: auto;
+        min-height: 460px;
+      }
+    }
+
+    /* Identités franches des joueurs : Or (J1) vs Cyan (J2) */
+    .player-card {
+      position: relative;
+      overflow: hidden;
+      border: 2px solid rgba(148, 163, 184, 0.16);
+      background: linear-gradient(180deg, rgba(10, 24, 20, 0.88) 0%, rgba(4, 11, 9, 0.96) 100%);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+    }
+
+    .player-card-idle {
+      opacity: 0.72;
+    }
+
+    .player-card-0.player-card-active {
+      opacity: 1;
+      transform: scale(1.012);
+      border-color: #fbbf24;
+      border-width: 3px;
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.22) 0%, rgba(18, 34, 24, 0.96) 55%, rgba(6, 15, 12, 0.99) 100%);
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.25), 0 0 44px rgba(245, 158, 11, 0.35);
+    }
+
+    .player-card-1.player-card-active {
+      opacity: 1;
+      transform: scale(1.012);
+      border-color: #22d3ee;
+      border-width: 3px;
+      background: linear-gradient(180deg, rgba(6, 182, 212, 0.22) 0%, rgba(10, 31, 38, 0.96) 55%, rgba(5, 14, 18, 0.99) 100%);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.25), 0 0 44px rgba(34, 211, 238, 0.35);
+    }
+
+    .player-ribbon {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .player-card-0.player-card-active .player-ribbon {
+      opacity: 1;
+      background: linear-gradient(90deg, #f59e0b, #fef08a, #f59e0b);
+    }
+    .player-card-1.player-card-active .player-ribbon {
+      opacity: 1;
+      background: linear-gradient(90deg, #06b6d4, #a5f3fc, #06b6d4);
+    }
+
+    .score-glow-0 {
+      color: #fef3c7;
+      text-shadow: 0 0 34px rgba(251, 191, 36, 0.55), 0 8px 20px rgba(0, 0, 0, 0.8);
+      font-variant-numeric: tabular-nums;
+      line-height: 0.92;
+      transition: font-size 0.2s ease;
+    }
+    .score-glow-1 {
+      color: #cffafe;
+      text-shadow: 0 0 34px rgba(34, 211, 238, 0.55), 0 8px 20px rgba(0, 0, 0, 0.8);
+      font-variant-numeric: tabular-nums;
+      line-height: 0.92;
+      transition: font-size 0.2s ease;
+    }
+
+    /* Échelles fluides de la police du score joueur sur le tableau 16:9 */
+    .score-size-normal .tv-player-score {
+      font-size: clamp(3.75rem, 7.2vw, 7.25rem);
+    }
+    .score-size-large .tv-player-score {
+      font-size: clamp(4.75rem, 9.4vw, 9.75rem);
+    }
+    .score-size-xxl .tv-player-score {
+      font-size: clamp(5.75rem, 11.8vw, 12.75rem);
+    }
+
+    .break-box-active {
+      border-color: rgba(250, 204, 21, 0.85) !important;
+      background: linear-gradient(180deg, rgba(234, 179, 8, 0.22) 0%, rgba(16, 48, 36, 0.95) 100%) !important;
+      box-shadow: 0 0 28px rgba(234, 179, 8, 0.3);
+    }
+
+    .snooker-ball {
+      position: relative;
+      border-radius: 9999px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      box-shadow:
+        inset -6px -8px 16px rgba(0, 0, 0, 0.62),
+        inset 4px 5px 11px rgba(255, 255, 255, 0.38),
+        0 8px 18px rgba(0, 0, 0, 0.58);
+      transition: transform 0.12s ease, opacity 0.2s ease, filter 0.2s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+
+    .snooker-ball::before {
+      content: '';
+      position: absolute;
+      top: 12%;
+      left: 20%;
+      width: 30%;
+      height: 18%;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 100%);
+      transform: rotate(-28deg);
+      pointer-events: none;
+    }
+
+    .snooker-ball-btn { cursor: pointer; }
+    .snooker-ball-btn:active:not(:disabled) { transform: scale(0.91) translateY(2px); }
+    .snooker-ball-btn:disabled {
+      opacity: 0.2;
+      filter: grayscale(0.85);
+      cursor: not-allowed;
+      box-shadow: inset -2px -2px 6px rgba(0, 0, 0, 0.55);
+    }
+
+    .ball-red    { background: radial-gradient(circle at 35% 30%, #ff5a5a 0%, #c81e1e 52%, #680707 100%); color: #fff; }
+    .ball-yellow { background: radial-gradient(circle at 35% 30%, #fef08a 0%, #eab308 55%, #854d0e 100%); color: #1c1907; }
+    .ball-green  { background: radial-gradient(circle at 35% 30%, #4ade80 0%, #15803d 55%, #052e16 100%); color: #fff; }
+    .ball-brown  { background: radial-gradient(circle at 35% 30%, #c08457 0%, #7c3f1d 55%, #3b1a09 100%); color: #fff; }
+    .ball-blue   { background: radial-gradient(circle at 35% 30%, #60a5fa 0%, #1d4ed8 55%, #172554 100%); color: #fff; }
+    .ball-pink   { background: radial-gradient(circle at 35% 30%, #fbcfe8 0%, #ec4899 55%, #831843 100%); color: #fff; }
+    .ball-black  { background: radial-gradient(circle at 35% 30%, #64748b 0%, #1e293b 48%, #020617 100%); color: #f8fafc; border: 1px solid rgba(255,255,255,0.18); }
+
+    .ball-legal-ring {
+      box-shadow:
+        0 0 0 3px rgba(250, 204, 21, 0.88),
+        0 0 18px rgba(250, 204, 21, 0.48),
+        inset -6px -8px 16px rgba(0, 0, 0, 0.62),
+        inset 4px 5px 11px rgba(255, 255, 255, 0.38);
+    }
+
+    .mini-ball {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      box-shadow: inset -2px -2px 5px rgba(0,0,0,0.55), 0 2px 4px rgba(0,0,0,0.45);
+      flex-shrink: 0;
+    }
+
+    .tray-ball { transition: all 0.25s ease; }
+    .tray-ball-cleared {
+      opacity: 0.16;
+      filter: grayscale(1);
+      transform: scale(0.88);
+    }
+
+    .inline-editable {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+      color: inherit;
+    }
+    .inline-editable:hover, .inline-editable:focus {
+      outline: none;
+      border-color: rgba(250, 204, 21, 0.55);
+      background: rgba(0, 0, 0, 0.28);
+    }
+
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.65; transform: scale(1.06); }
+    }
+    .animate-pulse-soft { animation: pulse-soft 1.8s infinite ease-in-out; }
+
+    .modal-backdrop {
+      background: rgba(2, 7, 5, 0.82);
+      backdrop-filter: blur(6px);
+    }
+  </style>
+</head>
+<body class="baize-bg flex flex-col">
+
+  <!-- Barre supérieure -->
+  <header class="w-full h-[52px] px-3 sm:px-5 flex items-center justify-between gap-2 bg-slateclub-950/90 border-b border-gold-500/25 sticky top-0 z-40 backdrop-blur-md">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-7 h-7 rounded-full bg-gradient-to-br from-gold-300 to-gold-600 flex items-center justify-center shadow shrink-0">
+        <span class="text-slateclub-950 font-black text-xs">S</span>
+      </div>
+      <span class="font-bold text-xs sm:text-sm tracking-wider text-gold-400 truncate uppercase">Snooker Club Pro</span>
+    </div>
+
+    <nav class="flex items-center gap-1 bg-slateclub-900 p-1 rounded-xl border border-gold-500/25 shrink-0">
+      <button onclick="setViewMode('tv')" id="btnModeTv" class="px-2.5 sm:px-3.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap">TV (16:9)</button>
+      <button onclick="setViewMode('remote')" id="btnModeRemote" class="px-2.5 sm:px-3.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap">Télécommande</button>
+      <button onclick="setViewMode('combined')" id="btnModeCombined" class="px-2.5 sm:px-3.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap">Combiné</button>
+    </nav>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <select id="matchSlotSelect" onchange="switchMatchSlot(this.value)" title="Table en mémoire" class="bg-slateclub-900 border border-gold-500/35 text-gold-300 text-xs font-bold rounded-lg px-2 py-1.5 focus:outline-none"></select>
+      <button id="btnTopUndo" onclick="undo()" disabled class="px-2.5 py-1.5 rounded-lg bg-slateclub-900 border border-slate-700/80 disabled:opacity-40 hover:border-gold-400 text-slate-200 text-xs font-bold transition-colors">Annuler</button>
+      <button onclick="openSettingsModal()" class="px-2.5 py-1.5 rounded-lg bg-gold-500/20 border border-gold-500/50 hover:bg-gold-500/35 text-gold-300 text-xs font-bold transition-colors">Réglages</button>
+    </div>
+  </header>
+
+  <!-- Toast -->
+  <div id="toastBanner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+    <div id="toastText" class="px-4 py-2 rounded-full bg-gold-500 text-slateclub-950 font-extrabold text-xs sm:text-sm shadow-2xl border border-gold-300"></div>
+  </div>
+
+  <!-- Vue TV 16:9 -->
+  <main id="tvSection" class="w-full flex-1 flex flex-col items-center justify-center p-2 sm:p-4 lg:p-6">
+    <div class="tv-stage-wrapper">
+      <div class="tv-board-16x9 rounded-2xl p-3 sm:p-5 lg:p-7 gap-3 sm:gap-4">
+
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gold-500/25 pb-2 sm:pb-3">
+          <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+            <span id="tvFrameBadge" class="px-2.5 py-1 rounded-lg bg-gold-500 text-slateclub-950 font-black text-xs sm:text-sm tracking-wider shrink-0">FRAME 1</span>
+            <span id="tvTableBadge" class="px-2.5 py-1 rounded-lg bg-slateclub-900 border border-gold-500/35 text-gold-300 font-bold text-xs sm:text-sm tracking-wider shrink-0">TABLE 1</span>
+          </div>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <div id="tvFrameDots" class="flex items-center gap-1.5"></div>
+            <select id="tvBestOfSelect" onchange="updateBestOf(this.value)" class="bg-slateclub-900/90 border border-gold-500/35 text-gold-300 text-xs sm:text-sm font-bold rounded-lg px-2 py-1 focus:outline-none">
+              <option value="1">1 frame gagnante</option>
+              <option value="3">Au meilleur des 3</option>
+              <option value="5">Au meilleur des 5</option>
+              <option value="7">Au meilleur des 7</option>
+              <option value="9">Au meilleur des 9</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-stretch min-h-0">
+
+          <!-- Joueur 1 (Or) -->
+          <div id="cardPlayer0" class="player-card player-card-0 md:col-span-4 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-2">
+            <div class="player-ribbon"></div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="turnArrow0" class="text-amber-400 text-xl animate-pulse-soft hidden">▶</span>
+                <input id="tvName0" type="text" maxlength="20" onchange="updatePlayerName(0, this.value)" class="inline-editable font-black text-lg sm:text-2xl lg:text-3xl tracking-tight truncate w-full text-amber-300" />
+              </div>
+              <span id="tvFrames0" class="px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 font-mono font-black text-xl sm:text-2xl shrink-0">0</span>
+            </div>
+
+            <div class="flex-1 flex flex-col items-center justify-center py-2">
+              <span id="tvScore0" class="tv-player-score font-mono font-black tracking-tighter score-glow-0">0</span>
+              <span id="turnLabel0" class="mt-2 px-3 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-amber-500/25 text-amber-200 border border-amber-400/40">À la table</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10 text-center">
+              <div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Break maximal</div>
+                <div id="tvHighBreak0" class="font-mono font-black text-lg sm:text-xl text-amber-300">0</div>
+              </div>
+              <div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Fautes</div>
+                <div id="tvFouls0" class="font-mono font-black text-lg sm:text-xl text-red-400">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Centre -->
+          <div class="md:col-span-4 flex flex-col justify-between gap-2.5 sm:gap-3">
+            <div id="tvBreakBox" class="rounded-2xl border border-gold-500/30 bg-slateclub-900/75 p-3 sm:p-4 flex flex-col items-center justify-center gap-1.5 transition-all">
+              <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.2em] text-gold-300">Break en cours</span>
+              <span id="tvBreakValue" class="font-mono font-black text-4xl sm:text-5xl text-white leading-none">0</span>
+              <div id="tvBreakBalls" class="flex flex-wrap items-center justify-center gap-1 min-h-[24px] mt-1">
+                <span class="text-[11px] text-slate-500 italic">En attente</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 flex-1">
+              <div class="rounded-2xl border border-white/10 bg-slateclub-900/70 p-3 flex flex-col items-center justify-center text-center">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Écart</span>
+                <span id="tvAheadValue" class="font-mono font-black text-3xl sm:text-4xl text-white mt-0.5">0</span>
+                <span id="tvAheadText" class="text-[11px] font-semibold text-gold-300 mt-1 truncate max-w-full">Égalité</span>
+              </div>
+              <div class="rounded-2xl border border-white/10 bg-slateclub-900/70 p-3 flex flex-col items-center justify-center text-center">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Restants</span>
+                <span id="tvRemainingValue" class="font-mono font-black text-3xl sm:text-4xl text-emerald-300 mt-0.5">147</span>
+                <span class="text-[11px] font-semibold text-slate-400 mt-1">points max</span>
+              </div>
+            </div>
+
+            <div id="tvSnookerAlert" class="hidden rounded-xl bg-red-600/25 border border-red-500/70 px-3 py-2 text-center animate-pulse">
+              <span id="tvSnookerAlertText" class="text-xs sm:text-sm font-black uppercase tracking-wider text-red-300">SNOOKERS REQUIS</span>
+            </div>
+            <div id="tvPhaseBanner" class="rounded-xl bg-emerald-950/80 border border-emerald-500/35 px-3 py-2 text-center">
+              <span id="tvPhaseText" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-300">Rouge à jouer</span>
+            </div>
+          </div>
+
+          <!-- Joueur 2 (Cyan) -->
+          <div id="cardPlayer1" class="player-card player-card-1 md:col-span-4 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-2">
+            <div class="player-ribbon"></div>
+            <div class="flex items-center justify-between gap-2">
+              <span id="tvFrames1" class="px-3 py-1 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 font-mono font-black text-xl sm:text-2xl shrink-0">0</span>
+              <div class="flex items-center justify-end gap-2 min-w-0 flex-1">
+                <input id="tvName1" type="text" maxlength="20" onchange="updatePlayerName(1, this.value)" class="inline-editable font-black text-lg sm:text-2xl lg:text-3xl tracking-tight truncate w-full text-right text-cyan-300" />
+                <span id="turnArrow1" class="text-cyan-300 text-xl animate-pulse-soft hidden">◀</span>
+              </div>
+            </div>
+
+            <div class="flex-1 flex flex-col items-center justify-center py-2">
+              <span id="tvScore1" class="tv-player-score font-mono font-black tracking-tighter score-glow-1">0</span>
+              <span id="turnLabel1" class="mt-2 px-3 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-slate-800 text-slate-400">En attente</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10 text-center">
+              <div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Break maximal</div>
+                <div id="tvHighBreak1" class="font-mono font-black text-lg sm:text-xl text-cyan-300">0</div>
+              </div>
+              <div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Fautes</div>
+                <div id="tvFouls1" class="font-mono font-black text-lg sm:text-xl text-red-400">0</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gold-500/20">
+          <div class="flex items-center gap-2">
+            <div id="trayBallRed" class="tray-ball snooker-ball ball-red w-7 h-7 sm:w-8 sm:h-8 text-[11px]">1</div>
+            <span id="trayRedsCount" class="font-mono font-black text-base sm:text-lg text-red-300">×15</span>
+          </div>
+          <div class="flex items-center gap-1.5 sm:gap-2.5">
+            <div id="trayBallYellow" class="tray-ball snooker-ball ball-yellow w-7 h-7 sm:w-8 sm:h-8 text-[11px]">2</div>
+            <div id="trayBallGreen"  class="tray-ball snooker-ball ball-green  w-7 h-7 sm:w-8 sm:h-8 text-[11px]">3</div>
+            <div id="trayBallBrown"  class="tray-ball snooker-ball ball-brown  w-7 h-7 sm:w-8 sm:h-8 text-[11px]">4</div>
+            <div id="trayBallBlue"   class="tray-ball snooker-ball ball-blue   w-7 h-7 sm:w-8 sm:h-8 text-[11px]">5</div>
+            <div id="trayBallPink"   class="tray-ball snooker-ball ball-pink   w-7 h-7 sm:w-8 sm:h-8 text-[11px]">6</div>
+            <div id="trayBallBlack"  class="tray-ball snooker-ball ball-black  w-7 h-7 sm:w-8 sm:h-8 text-[11px]">7</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Télécommande tactile -->
+  <section id="remoteSection" class="w-full max-w-4xl mx-auto px-3 sm:px-5 pb-8 pt-2 flex flex-col gap-4">
+    <div class="rounded-2xl bg-slateclub-900/90 border border-gold-500/35 shadow-2xl p-4 sm:p-5 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-gold-400 animate-pulse"></span>
+          <span id="remotePlayerBadge" class="font-extrabold text-sm sm:text-base text-gold-300 uppercase tracking-wider">Joueur 1 à la table</span>
+        </div>
+        <span id="remoteFreeBallPill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400 text-amber-300 text-xs font-black uppercase tracking-wider">Free Ball active</span>
+      </div>
+
+      <div class="grid grid-cols-4 sm:grid-cols-7 gap-3 sm:gap-4 justify-items-center py-2">
+        <button id="btnBallRed"    onclick="potBall('red')"    class="snooker-ball snooker-ball-btn ball-red    w-16 h-16 sm:w-[70px] sm:h-[70px] text-lg"><span>1</span></button>
+        <button id="btnBallYellow" onclick="potBall('yellow')" class="snooker-ball snooker-ball-btn ball-yellow w-16 h-16 sm:w-[70px] sm:h-[70px] text-lg"><span>2</span></button>
+        <button id="btnBallGreen"  onclick="potBall('green')"  class="snooker-ball snooker-ball-btn ball-green  w-16 h-16 sm:w-[70px] sm:h-[70px] text-lg"><span>3</span></button>
+        <button id="btnBallBrown"  onclick="potBall('brown')"  class="snooker-ball snooker-ball-btn ball-brown  w-16 h-16 sm:w-[70px] sm:h-[70px] text-lg"><span>4</span></button>
+        <button id="btnBallBlue"   onclick="potBall('blue')"   class="snooker-ball snooker-ball-btn ball-blue   w-16 h-16 sm:w-[70px] sm:h-[70px] text-lg"><span>5</span></button>
+        <button id="btnBallPink"   onclick="potBall('pink')"   class="snooker-ball snooker-ball-btn ball-pink   w-16 h-16 sm:w-[70px] sm:h-[70px] text-lg"><span>6</span></button>
+        <button id="btnBallBlack"  onclick="potBall('black')"  class="snooker-ball snooker-ball-btn ball-black  w-16 h-16 sm:w-[70px] sm:h-[70px] text-lg col-span-2 sm:col-span-1"><span>7</span></button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-1">
+        <button onclick="switchPlayer()" class="py-3 px-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-500/40 text-white font-bold text-xs sm:text-sm transition-all">Changement de joueur</button>
+        <button onclick="openFoulModal()" class="py-3 px-2 rounded-xl bg-red-800/80 hover:bg-red-700 border border-red-500/40 text-white font-bold text-xs sm:text-sm transition-all">Faute (4–7)</button>
+        <button onclick="toggleFreeBall()" class="py-3 px-2 rounded-xl bg-amber-700/70 hover:bg-amber-600 border border-amber-400/40 text-white font-bold text-xs sm:text-sm transition-all flex flex-col items-center justify-center leading-tight">
+          <span>Free Ball</span>
+          <span id="btnFreeBallSub" class="text-[10px] font-normal text-amber-200">Activer</span>
+        </button>
+        <button id="btnUndo" onclick="undo()" class="py-3 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-600/50 text-slate-100 font-bold text-xs sm:text-sm transition-all flex flex-col items-center justify-center leading-tight">
+          <span>Annuler</span>
+          <span id="undoSubLabel" class="text-[10px] font-normal text-slate-400">0 coup</span>
+        </button>
+        <button onclick="finishFrameAuto()" class="col-span-2 sm:col-span-1 py-3 px-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slateclub-950 font-extrabold text-xs sm:text-sm transition-all">Clore Frame</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modale Faute -->
+  <div id="foulModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-sm rounded-2xl bg-slateclub-900 border border-red-500/55 shadow-2xl p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-red-400 uppercase tracking-wider">Faute commise</h3>
+        <button onclick="closeModal('foulModal')" class="text-slate-400 hover:text-white text-2xl leading-none px-1">&times;</button>
+      </div>
+      <div class="grid grid-cols-4 gap-2.5">
+        <button onclick="applyFoul(4)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+4</button>
+        <button onclick="applyFoul(5)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+5</button>
+        <button onclick="applyFoul(6)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+6</button>
+        <button onclick="applyFoul(7)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+7</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale Réglages -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-lg rounded-2xl bg-slateclub-900 border border-gold-500/55 shadow-2xl p-5 sm:p-6 flex flex-col gap-5">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="text-lg font-extrabold text-gold-400 uppercase tracking-wider">Réglages / Nouveau match</h3>
+        <button onclick="closeModal('settingsModal')" class="text-slate-400 hover:text-white text-2xl leading-none px-1">&times;</button>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="cfgMatchSlot" class="text-xs font-bold uppercase tracking-wider text-gold-300">Table (1 à 10)</label>
+        <select id="cfgMatchSlot" onchange="switchMatchSlot(this.value, true)" class="w-full rounded-xl bg-slateclub-950 border border-slate-700 px-3.5 py-2.5 text-sm font-bold text-gold-300"></select>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="flex flex-col gap-1.5">
+          <label for="cfgPlayer0" class="text-xs font-bold uppercase tracking-wider text-amber-300">Joueur 1</label>
+          <input id="cfgPlayer0" type="text" maxlength="20" class="w-full rounded-xl bg-slateclub-950 border border-slate-700 px-3.5 py-2.5 text-sm font-bold text-white" />
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="cfgPlayer1" class="text-xs font-bold uppercase tracking-wider text-cyan-300">Joueur 2</label>
+          <input id="cfgPlayer1" type="text" maxlength="20" class="w-full rounded-xl bg-slateclub-950 border border-slate-700 px-3.5 py-2.5 text-sm font-bold text-white" />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <label for="cfgStartingReds" class="text-xs font-bold uppercase tracking-wider text-red-300">Rouges au départ</label>
+          <span id="cfgStartingRedsPreview" class="text-xs font-mono font-bold text-gold-300">147 pts max</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="selectPresetReds(6)"  class="preset-red-btn flex-1 py-2 rounded-xl border border-slate-700 bg-slateclub-950 text-sm font-bold text-slate-200" data-reds="6">6 rouges</button>
+          <button type="button" onclick="selectPresetReds(10)" class="preset-red-btn flex-1 py-2 rounded-xl border border-slate-700 bg-slateclub-950 text-sm font-bold text-slate-200" data-reds="10">10 rouges</button>
+          <button type="button" onclick="selectPresetReds(15)" class="preset-red-btn flex-1 py-2 rounded-xl border border-slate-700 bg-slateclub-950 text-sm font-bold text-slate-200" data-reds="15">15 rouges</button>
+          <input id="cfgStartingReds" type="number" min="1" max="15" value="15" oninput="syncRedsPreview()" class="w-16 text-center rounded-xl bg-slateclub-950 border border-slate-700 py-2 font-mono font-black text-base text-white" />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="cfgBestOf" class="text-xs font-bold uppercase tracking-wider text-slate-300">Format du match</label>
+        <select id="cfgBestOf" class="w-full rounded-xl bg-slateclub-950 border border-slate-700 px-3.5 py-2.5 text-sm font-bold text-gold-300">
+          <option value="1">1 frame gagnante</option>
+          <option value="3">Au meilleur des 3</option>
+          <option value="5">Au meilleur des 5</option>
+          <option value="7">Au meilleur des 7</option>
+          <option value="9">Au meilleur des 9</option>
+        </select>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label class="text-xs font-bold uppercase tracking-wider text-gold-300">Taille du score</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="selectScoreSize('normal')" class="score-size-btn py-2 rounded-xl border border-slate-700 bg-slateclub-950 text-xs sm:text-sm font-bold text-slate-200" data-size="normal">Normal</button>
+          <button type="button" onclick="selectScoreSize('large')"  class="score-size-btn py-2 rounded-xl border border-slate-700 bg-slateclub-950 text-xs sm:text-sm font-bold text-slate-200" data-size="large">Grand</button>
+          <button type="button" onclick="selectScoreSize('xxl')"    class="score-size-btn py-2 rounded-xl border border-slate-700 bg-slateclub-950 text-xs sm:text-sm font-bold text-slate-200" data-size="xxl">XXL</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+        <button onclick="resetMatch()" class="px-4 py-3 rounded-xl bg-red-700/80 hover:bg-red-600 text-white font-bold text-xs sm:text-sm">Réinitialiser</button>
+        <div class="flex items-center gap-2">
+          <button onclick="applySettings(false)" class="px-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xs sm:text-sm">Appliquer</button>
+          <button onclick="applySettings(true)" class="px-4 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slateclub-950 font-extrabold text-xs sm:text-sm">Nouvelle frame</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'snooker_club_pro_multi_v2';
+    const MAX_MATCHES = 10;
+
+    const BALLS = {
+      red:    { value: 1, name: 'Rouge',  label: '1', cls: 'ball-red' },
+      yellow: { value: 2, name: 'Jaune',  label: '2', cls: 'ball-yellow' },
+      green:  { value: 3, name: 'Verte',  label: '3', cls: 'ball-green' },
+      brown:  { value: 4, name: 'Marron', label: '4', cls: 'ball-brown' },
+      blue:   { value: 5, name: 'Bleue',  label: '5', cls: 'ball-blue' },
+      pink:   { value: 6, name: 'Rose',   label: '6', cls: 'ball-pink' },
+      black:  { value: 7, name: 'Noire',  label: '7', cls: 'ball-black' },
+    };
+    const COLOUR_ORDER = ['yellow', 'green', 'brown', 'blue', 'pink', 'black'];
+
+    function createDefaultState(slotIndex = 0) {
+      return {
+        slotIndex,
+        viewMode: 'combined',
+        bestOf: 5,
+        startingReds: 15,
+        scoreSize: 'xxl',
+        frameNumber: 1,
+        frameWinners: [],
+        activePlayer: 0,
+        players: [
+          { name: 'Joueur 1', frames: 0, score: 0, highBreak: 0, fouls: 0 },
+          { name: 'Joueur 2', frames: 0, score: 0, highBreak: 0, fouls: 0 },
+        ],
+        redsRemaining: 15,
+        expectingColourAfterRed: false,
+        inFinalColours: false,
+        finalColourIndex: 0,
+        freeBallActive: false,
+        currentBreak: 0,
+        breakBalls: [],
+        undoStack: [],
+      };
+    }
+
+    function loadMultiStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const base = { activeSlot: 0, matches: Array.from({ length: MAX_MATCHES }, (_, i) => createDefaultState(i)) };
+        if (!raw) return base;
+        const parsed = JSON.parse(raw);
+        const activeSlot = Math.max(0, Math.min(MAX_MATCHES - 1, parseInt(parsed.activeSlot, 10) || 0));
+        const matches = base.matches.map((def, idx) => {
+          const saved = Array.isArray(parsed.matches) ? parsed.matches[idx] : null;
+          if (!saved) return def;
+          return {
+            ...def,
+            ...saved,
+            slotIndex: idx,
+            players: [
+              { ...def.players[0], ...(saved.players?.[0] || {}) },
+              { ...def.players[1], ...(saved.players?.[1] || {}) },
+            ],
+          };
+        });
+        return { activeSlot, matches };
+      } catch (e) {
+        return { activeSlot: 0, matches: Array.from({ length: MAX_MATCHES }, (_, i) => createDefaultState(i)) };
+      }
+    }
+
+    let multiStore = loadMultiStore();
+    let state = multiStore.matches[multiStore.activeSlot];
+
+    function saveState() {
+      try {
+        multiStore.matches[multiStore.activeSlot] = state;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(multiStore));
+      } catch (e) {}
+    }
+
+    function populateSlotSelects() {
+      const html = Array.from({ length: MAX_MATCHES }, (_, i) => {
+        const m = multiStore.matches[i];
+        return `<option value="${i}">Table ${i + 1} — ${m.players[0].name} ${m.players[0].frames}–${m.players[1].frames} ${m.players[1].name}</option>`;
+      }).join('');
+      const top = document.getElementById('matchSlotSelect');
+      const cfg = document.getElementById('cfgMatchSlot');
+      if (top) { top.innerHTML = html; top.value = String(multiStore.activeSlot); }
+      if (cfg) { cfg.innerHTML = html; cfg.value = String(multiStore.activeSlot); }
+    }
+
+    function switchMatchSlot(val, syncModal = false) {
+      const idx = Math.max(0, Math.min(MAX_MATCHES - 1, parseInt(val, 10) || 0));
+      const mode = state.viewMode;
+      multiStore.matches[multiStore.activeSlot] = state;
+      multiStore.activeSlot = idx;
+      state = multiStore.matches[idx];
+      state.viewMode = mode;
+      saveState();
+      render();
+      if (syncModal) syncSettingsFormFromState();
+      showToast(`Table ${idx + 1}`);
+    }
+
+    function pushUndo() {
+      const snap = JSON.stringify({
+        frameNumber: state.frameNumber,
+        frameWinners: state.frameWinners,
+        activePlayer: state.activePlayer,
+        players: state.players,
+        redsRemaining: state.redsRemaining,
+        expectingColourAfterRed: state.expectingColourAfterRed,
+        inFinalColours: state.inFinalColours,
+        finalColourIndex: state.finalColourIndex,
+        freeBallActive: state.freeBallActive,
+        currentBreak: state.currentBreak,
+        breakBalls: state.breakBalls,
+      });
+      state.undoStack.push(snap);
+      if (state.undoStack.length > 60) state.undoStack.shift();
+    }
+
+    function undo() {
+      if (!state.undoStack.length) return;
+      Object.assign(state, JSON.parse(state.undoStack.pop()));
+      saveState();
+      render();
+      showToast('Coup annulé');
+    }
+
+    function getRemainingPoints() {
+      if (state.inFinalColours) {
+        let total = 0;
+        for (let i = state.finalColourIndex; i < COLOUR_ORDER.length; i++) total += BALLS[COLOUR_ORDER[i]].value;
+        return total;
+      }
+      const base = state.redsRemaining * 8 + 27;
+      return state.expectingColourAfterRed ? base + 7 : base;
+    }
+
+    function potBall(ballKey) {
+      const ball = BALLS[ballKey];
+      if (!ball) return;
+      const p = state.players[state.activePlayer];
+      pushUndo();
+
+      if (state.freeBallActive) {
+        const pts = state.inFinalColours ? BALLS[COLOUR_ORDER[state.finalColourIndex]].value : 1;
+        p.score += pts;
+        state.currentBreak += pts;
+        state.breakBalls.push(ballKey);
+        if (state.currentBreak > p.highBreak) p.highBreak = state.currentBreak;
+        if (!state.inFinalColours) state.expectingColourAfterRed = true;
+        state.freeBallActive = false;
+        saveState(); render();
+        return;
+      }
+
+      if (state.inFinalColours) {
+        const expected = COLOUR_ORDER[state.finalColourIndex];
+        if (ballKey !== expected) return;
+        p.score += ball.value;
+        state.currentBreak += ball.value;
+        state.breakBalls.push(ballKey);
+        if (state.currentBreak > p.highBreak) p.highBreak = state.currentBreak;
+        state.finalColourIndex += 1;
+
+        if (state.finalColourIndex >= COLOUR_ORDER.length) {
+          const winner = state.players[0].score >= state.players[1].score ? 0 : 1;
+          state.players[winner].frames += 1;
+          state.frameWinners.push(winner);
+          state.frameNumber += 1;
+          state.players[0].score = 0;
+          state.players[1].score = 0;
+          state.redsRemaining = state.startingReds || 15;
+          state.expectingColourAfterRed = false;
+          state.inFinalColours = false;
+          state.finalColourIndex = 0;
+          state.freeBallActive = false;
+          state.currentBreak = 0;
+          state.breakBalls = [];
+          state.activePlayer = (state.frameNumber - 1) % 2;
+          saveState(); render();
+          showToast(`Fin de frame — ${state.players[winner].name}`);
+          return;
+        }
+      } else if (state.expectingColourAfterRed) {
+        if (ballKey === 'red') return;
+        p.score += ball.value;
+        state.currentBreak += ball.value;
+        state.breakBalls.push(ballKey);
+        if (state.currentBreak > p.highBreak) p.highBreak = state.currentBreak;
+        state.expectingColourAfterRed = false;
+        if (state.redsRemaining === 0) { state.inFinalColours = true; state.finalColourIndex = 0; }
+      } else {
+        if (ballKey !== 'red' || state.redsRemaining <= 0) return;
+        p.score += 1;
+        state.currentBreak += 1;
+        state.breakBalls.push('red');
+        state.redsRemaining -= 1;
+        if (state.currentBreak > p.highBreak) p.highBreak = state.currentBreak;
+        state.expectingColourAfterRed = true;
+      }
+
+      saveState(); render();
+    }
+
+    function switchPlayer() {
+      pushUndo();
+      state.activePlayer = state.activePlayer === 0 ? 1 : 0;
+      state.currentBreak = 0;
+      state.breakBalls = [];
+      state.expectingColourAfterRed = false;
+      state.freeBallActive = false;
+      if (state.redsRemaining === 0 && !state.inFinalColours) { state.inFinalColours = true; state.finalColourIndex = 0; }
+      saveState(); render();
+    }
+
+    function toggleFreeBall() {
+      state.freeBallActive = !state.freeBallActive;
+      saveState(); render();
+    }
+
+    function openFoulModal() {
+      const el = document.getElementById('foulModal');
+      el.classList.remove('hidden'); el.classList.add('flex');
+    }
+
+    function applyFoul(points) {
+      closeModal('foulModal');
+      pushUndo();
+      const offender = state.activePlayer;
+      const opponent = offender === 0 ? 1 : 0;
+      state.players[offender].fouls += 1;
+      state.players[opponent].score += points;
+      state.expectingColourAfterRed = false;
+      state.freeBallActive = false;
+      state.currentBreak = 0;
+      state.breakBalls = [];
+      state.activePlayer = opponent;
+      saveState(); render();
+      showToast(`Faute +${points} (${state.players[opponent].name})`);
+    }
+
+    function finishFrameAuto() {
+      pushUndo();
+      const winner = state.players[0].score >= state.players[1].score ? 0 : 1;
+      state.players[winner].frames += 1;
+      state.frameWinners.push(winner);
+      state.frameNumber += 1;
+      state.players[0].score = 0;
+      state.players[1].score = 0;
+      state.redsRemaining = state.startingReds || 15;
+      state.expectingColourAfterRed = false;
+      state.inFinalColours = false;
+      state.finalColourIndex = 0;
+      state.freeBallActive = false;
+      state.currentBreak = 0;
+      state.breakBalls = [];
+      state.activePlayer = (state.frameNumber - 1) % 2;
+      saveState(); render();
+      showToast(`Frame — ${state.players[winner].name}`);
+    }
+
+    function openSettingsModal() {
+      syncSettingsFormFromState();
+      const el = document.getElementById('settingsModal');
+      el.classList.remove('hidden'); el.classList.add('flex');
+    }
+
+    function syncSettingsFormFromState() {
+      document.getElementById('cfgPlayer0').value = state.players[0].name;
+      document.getElementById('cfgPlayer1').value = state.players[1].name;
+      document.getElementById('cfgBestOf').value = String(state.bestOf);
+      document.getElementById('cfgStartingReds').value = String(state.startingReds || 15);
+      syncRedsPreview();
+      syncScoreSizeButtons(state.scoreSize || 'xxl');
+      populateSlotSelects();
+    }
+
+    function syncRedsPreview() {
+      const input = document.getElementById('cfgStartingReds');
+      const reds = Math.max(1, Math.min(15, parseInt(input.value, 10) || 15));
+      const maxPts = reds * 8 + 27;
+      document.getElementById('cfgStartingRedsPreview').textContent = `${maxPts} pts max`;
+      document.querySelectorAll('.preset-red-btn').forEach(btn => {
+        const isPreset = parseInt(btn.dataset.reds, 10) === reds;
+        btn.className = isPreset
+          ? 'preset-red-btn flex-1 py-2 rounded-xl border-2 border-red-400 bg-red-500/25 text-sm font-black text-red-200'
+          : 'preset-red-btn flex-1 py-2 rounded-xl border border-slate-700 bg-slateclub-950 text-sm font-bold text-slate-200';
+      });
+    }
+
+    function selectPresetReds(reds) {
+      document.getElementById('cfgStartingReds').value = String(reds);
+      syncRedsPreview();
+    }
+
+    let pendingScoreSize = null;
+    function selectScoreSize(size) {
+      pendingScoreSize = ['normal', 'large', 'xxl'].includes(size) ? size : 'xxl';
+      syncScoreSizeButtons(pendingScoreSize);
+    }
+
+    function syncScoreSizeButtons(activeSize) {
+      document.querySelectorAll('.score-size-btn').forEach(btn => {
+        const isActive = btn.dataset.size === activeSize;
+        btn.className = isActive
+          ? 'score-size-btn py-2 rounded-xl border-2 border-gold-400 bg-gold-500/20 text-xs sm:text-sm font-black text-gold-200'
+          : 'score-size-btn py-2 rounded-xl border border-slate-700 bg-slateclub-950 text-xs sm:text-sm font-bold text-slate-200';
+      });
+    }
+
+    function applySettings(resetFrame) {
+      state.players[0].name = document.getElementById('cfgPlayer0').value.trim() || 'Joueur 1';
+      state.players[1].name = document.getElementById('cfgPlayer1').value.trim() || 'Joueur 2';
+      state.bestOf = parseInt(document.getElementById('cfgBestOf').value, 10) || 5;
+      const reds = Math.max(1, Math.min(15, parseInt(document.getElementById('cfgStartingReds').value, 10) || 15));
+      state.startingReds = reds;
+      if (pendingScoreSize) {
+        state.scoreSize = pendingScoreSize;
+        pendingScoreSize = null;
+      }
+      const frameNotStarted = state.players[0].score === 0 && state.players[1].score === 0 && state.breakBalls.length === 0;
+      if (resetFrame || frameNotStarted) {
+        state.players[0].score = 0;
+        state.players[1].score = 0;
+        state.redsRemaining = reds;
+        state.expectingColourAfterRed = false;
+        state.inFinalColours = false;
+        state.finalColourIndex = 0;
+        state.freeBallActive = false;
+        state.currentBreak = 0;
+        state.breakBalls = [];
+        state.undoStack = [];
+      }
+      saveState(); render(); closeModal('settingsModal');
+      showToast('Réglages appliqués');
+    }
+
+    function resetMatch() {
+      const slot = multiStore.activeSlot;
+      const mode = state.viewMode;
+      const p0 = state.players[0].name;
+      const p1 = state.players[1].name;
+      const bo = state.bestOf;
+      const sr = state.startingReds || 15;
+      state = createDefaultState(slot);
+      state.viewMode = mode;
+      state.players[0].name = p0; state.players[1].name = p1;
+      state.bestOf = bo; state.startingReds = sr; state.redsRemaining = sr;
+      multiStore.matches[slot] = state;
+      saveState(); render(); closeModal('settingsModal');
+      showToast(`Table ${slot + 1} réinitialisée`);
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden'); el.classList.remove('flex');
+    }
+
+    function updateBestOf(v) { state.bestOf = parseInt(v, 10) || 5; saveState(); render(); }
+    function updatePlayerName(i, v) { state.players[i].name = v.trim() || `Joueur ${i + 1}`; saveState(); render(); }
+    function setViewMode(m) { state.viewMode = m; saveState(); render(); }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = msg;
+      banner.classList.remove('opacity-0', '-translate-y-2');
+      banner.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', '-translate-y-2');
+      }, 1800);
+    }
+
+    function render() {
+      const tvSec = document.getElementById('tvSection');
+      const remSec = document.getElementById('remoteSection');
+      const sizeClass = `score-size-${['normal', 'large', 'xxl'].includes(state.scoreSize) ? state.scoreSize : 'xxl'}`;
+      document.body.classList.remove('score-size-normal', 'score-size-large', 'score-size-xxl');
+      document.body.classList.add(sizeClass);
+      const baseTab = 'px-2.5 sm:px-3.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap ';
+      ['btnModeTv', 'btnModeRemote', 'btnModeCombined'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.className = baseTab + 'text-slate-300 hover:text-white';
+      });
+      document.body.classList.remove('mode-tv');
+      if (state.viewMode === 'tv') {
+        document.body.classList.add('mode-tv');
+        tvSec.classList.remove('hidden'); remSec.classList.add('hidden');
+        document.getElementById('btnModeTv').className = baseTab + 'bg-gold-500 text-slateclub-950 shadow';
+      } else if (state.viewMode === 'remote') {
+        tvSec.classList.add('hidden'); remSec.classList.remove('hidden');
+        document.getElementById('btnModeRemote').className = baseTab + 'bg-gold-500 text-slateclub-950 shadow';
+      } else {
+        tvSec.classList.remove('hidden'); remSec.classList.remove('hidden');
+        document.getElementById('btnModeCombined').className = baseTab + 'bg-gold-500 text-slateclub-950 shadow';
+      }
+
+      document.getElementById('tvFrameBadge').textContent = `FRAME ${state.frameNumber}`;
+      document.getElementById('tvTableBadge').textContent = `TABLE ${multiStore.activeSlot + 1}`;
+      document.getElementById('tvBestOfSelect').value = String(state.bestOf);
+      populateSlotSelects();
+
+      let dots = '';
+      for (let i = 0; i < state.bestOf; i++) {
+        if (i < state.frameWinners.length) {
+          const w = state.frameWinners[i];
+          dots += `<span class="w-3 h-3 rounded-full ${w === 0 ? 'bg-amber-400' : 'bg-cyan-400'} border border-white/30"></span>`;
+        } else if (i === state.frameWinners.length) {
+          dots += `<span class="w-3 h-3 rounded-full bg-white/25 border border-gold-400 animate-pulse"></span>`;
+        } else {
+          dots += `<span class="w-2.5 h-2.5 rounded-full bg-slate-700/70"></span>`;
+        }
+      }
+      document.getElementById('tvFrameDots').innerHTML = dots;
+
+      for (let i = 0; i < 2; i++) {
+        const p = state.players[i];
+        document.getElementById(`tvName${i}`).value = p.name;
+        document.getElementById(`tvFrames${i}`).textContent = p.frames;
+        document.getElementById(`tvScore${i}`).textContent = p.score;
+        document.getElementById(`tvHighBreak${i}`).textContent = p.highBreak;
+        document.getElementById(`tvFouls${i}`).textContent = p.fouls;
+
+        const card = document.getElementById(`cardPlayer${i}`);
+        const arrow = document.getElementById(`turnArrow${i}`);
+        const lbl = document.getElementById(`turnLabel${i}`);
+        if (state.activePlayer === i) {
+          card.classList.add('player-card-active'); card.classList.remove('player-card-idle');
+          arrow.classList.remove('hidden');
+          lbl.textContent = 'À la table';
+          lbl.className = i === 0
+            ? 'mt-2 px-3 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-amber-500/25 text-amber-200 border border-amber-400/40'
+            : 'mt-2 px-3 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-cyan-500/25 text-cyan-200 border border-cyan-400/40';
+        } else {
+          card.classList.remove('player-card-active'); card.classList.add('player-card-idle');
+          arrow.classList.add('hidden');
+          lbl.textContent = 'En attente';
+          lbl.className = 'mt-2 px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-widest bg-slate-800 text-slate-400';
+        }
+      }
+
+      const breakBox = document.getElementById('tvBreakBox');
+      document.getElementById('tvBreakValue').textContent = state.currentBreak;
+      breakBox.classList.toggle('break-box-active', state.currentBreak > 0);
+      document.getElementById('tvBreakBalls').innerHTML = state.breakBalls.length
+        ? state.breakBalls.map(k => `<span class="mini-ball ${BALLS[k].cls}">${BALLS[k].label}</span>`).join('')
+        : '<span class="text-[11px] text-slate-500 italic">En attente</span>';
+
+      const diff = state.players[0].score - state.players[1].score;
+      const absDiff = Math.abs(diff);
+      const remaining = getRemainingPoints();
+      document.getElementById('tvAheadValue').textContent = absDiff;
+      document.getElementById('tvAheadText').textContent = diff === 0 ? 'Égalité' : `${state.players[diff > 0 ? 0 : 1].name} mène`;
+      document.getElementById('tvRemainingValue').textContent = remaining;
+
+      const snookerAlert = document.getElementById('tvSnookerAlert');
+      const phaseBanner = document.getElementById('tvPhaseBanner');
+      if (absDiff > remaining && remaining > 0) {
+        snookerAlert.classList.remove('hidden');
+        phaseBanner.classList.add('hidden');
+        document.getElementById('tvSnookerAlertText').textContent = `SNOOKERS REQUIS : ${Math.ceil((absDiff - remaining) / 4)}`;
+      } else {
+        snookerAlert.classList.add('hidden');
+        phaseBanner.classList.remove('hidden');
+        let txt = 'Rouge à jouer';
+        if (state.freeBallActive) txt = 'FREE BALL ACTIVÉE';
+        else if (state.inFinalColours) txt = `Couleur : ${BALLS[COLOUR_ORDER[Math.min(state.finalColourIndex, 5)]].name}`;
+        else if (state.expectingColourAfterRed) txt = 'Couleur au choix (2–7)';
+        document.getElementById('tvPhaseText').textContent = txt;
+      }
+
+      document.getElementById('trayRedsCount').textContent = `×${state.redsRemaining}`;
+      document.getElementById('trayBallRed').classList.toggle('tray-ball-cleared', state.redsRemaining <= 0);
+      COLOUR_ORDER.forEach((k, idx) => {
+        const el = document.getElementById(`trayBall${k.charAt(0).toUpperCase() + k.slice(1)}`);
+        el.classList.toggle('tray-ball-cleared', state.inFinalColours && idx < state.finalColourIndex);
+      });
+
+      document.getElementById('remotePlayerBadge').textContent = `${state.players[state.activePlayer].name} à la table`;
+      const btnRed = document.getElementById('btnBallRed');
+      const btnCols = Object.fromEntries(COLOUR_ORDER.map(k => [k, document.getElementById(`btnBall${k.charAt(0).toUpperCase() + k.slice(1)}`)]));
+      btnRed.classList.remove('ball-legal-ring');
+      COLOUR_ORDER.forEach(k => btnCols[k].classList.remove('ball-legal-ring'));
+
+      if (state.freeBallActive) {
+        btnRed.disabled = false; btnRed.classList.add('ball-legal-ring');
+        COLOUR_ORDER.forEach(k => { btnCols[k].disabled = false; btnCols[k].classList.add('ball-legal-ring'); });
+      } else if (state.inFinalColours) {
+        btnRed.disabled = true;
+        COLOUR_ORDER.forEach((k, idx) => {
+          const ok = idx === state.finalColourIndex;
+          btnCols[k].disabled = !ok;
+          if (ok) btnCols[k].classList.add('ball-legal-ring');
+        });
+      } else if (state.expectingColourAfterRed) {
+        btnRed.disabled = true;
+        COLOUR_ORDER.forEach(k => { btnCols[k].disabled = false; btnCols[k].classList.add('ball-legal-ring'); });
+      } else {
+        const hasReds = state.redsRemaining > 0;
+        btnRed.disabled = !hasReds;
+        if (hasReds) btnRed.classList.add('ball-legal-ring');
+        COLOUR_ORDER.forEach(k => btnCols[k].disabled = true);
+      }
+
+      const canUndo = state.undoStack.length > 0;
+      document.getElementById('btnUndo').disabled = !canUndo;
+      document.getElementById('btnTopUndo').disabled = !canUndo;
+      document.getElementById('undoSubLabel').textContent = `${state.undoStack.length} coup${state.undoStack.length > 1 ? 's' : ''}`;
+      document.getElementById('remoteFreeBallPill').classList.toggle('hidden', !state.freeBallActive);
+      document.getElementById('btnFreeBallSub').textContent = state.freeBallActive ? 'Désactiver' : 'Activer';
+    }
+
+    populateSlotSelects();
+    render();
+  </script>
+</body>
+</html>
