@@ -839,6 +839,19 @@
     <div id="toastText" class="px-4 py-2 rounded-full bg-gold-500 text-slateclub-950 font-extrabold text-xs sm:text-sm shadow-2xl border border-gold-300"></div>
   </div>
 
+  <!-- Bandeau Victoire de Match -->
+  <div id="matchWinnerOverlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-2xl rounded-3xl bg-gradient-to-b from-slateclub-900 to-slateclub-950 border-4 border-gold-400 shadow-[0_0_80px_rgba(250,204,21,0.45)] p-6 sm:p-10 flex flex-col items-center text-center gap-5">
+      <div class="px-4 py-1 rounded-full bg-gold-500/20 border border-gold-400/60 text-gold-300 text-xs sm:text-sm font-black uppercase tracking-[0.25em]">Fin du match</div>
+      <div id="matchWinnerText" class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight">Joueur 1 gagne le match</div>
+      <div id="matchWinnerScore" class="px-6 py-2.5 rounded-2xl bg-black/60 border border-gold-400/50 text-4xl sm:text-6xl font-black text-gold-400 tabular-nums tracking-wider">5 – 0</div>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button onclick="dismissMatchWinnerOverlay()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm sm:text-base transition-all">Fermer</button>
+        <button onclick="resetMatch()" class="px-6 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slateclub-950 font-black text-sm sm:text-base shadow-lg transition-all">Nouveau match</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Vue TV -->
   <main id="tvSection" class="w-full flex-1 flex flex-col items-center justify-center p-2 sm:p-4 lg:p-6">
     <div class="tv-stage-wrapper">
@@ -1172,6 +1185,7 @@
         freeBallActive: false,
         currentBreak: 0,
         breakBalls: [],
+        matchWinner: null,
         undoStack: [],
       };
     }
@@ -1277,6 +1291,7 @@
         freeBallActive: state.freeBallActive,
         currentBreak: state.currentBreak,
         breakBalls: state.breakBalls,
+        matchWinner: state.matchWinner,
       });
       state.undoStack.push(snap);
       if (state.undoStack.length > 60) state.undoStack.shift();
@@ -1328,26 +1343,7 @@
         state.finalColourIndex += 1;
 
         if (state.finalColourIndex >= COLOUR_ORDER.length) {
-          const winner = state.players[0].score >= state.players[1].score ? 0 : 1;
-          state.players[winner].frames += 1;
-          state.frameWinners.push(winner);
-          state.frameNumber += 1;
-          state.players[0].score = 0;
-          state.players[1].score = 0;
-          state.players[0].fouls = 0;
-          state.players[0].foulPoints = 0;
-          state.players[1].fouls = 0;
-          state.players[1].foulPoints = 0;
-          state.redsRemaining = state.startingReds || 15;
-          state.expectingColourAfterRed = false;
-          state.inFinalColours = false;
-          state.finalColourIndex = 0;
-          state.freeBallActive = false;
-          state.currentBreak = 0;
-          state.breakBalls = [];
-          state.activePlayer = (state.frameNumber - 1) % 2;
-          saveState(); render();
-          showToast(`Fin de frame — ${state.players[winner].name}`);
+          completeCurrentFrame();
           return;
         }
       } else if (state.expectingColourAfterRed) {
@@ -1410,11 +1406,28 @@
       showToast(`Faute +${points} (${state.players[opponent].name})`);
     }
 
-    function finishFrameAuto() {
-      pushUndo();
+    function getFramesToWin() {
+      return Math.floor((parseInt(state.bestOf, 10) || 5) / 2) + 1;
+    }
+
+    function completeCurrentFrame() {
       const winner = state.players[0].score >= state.players[1].score ? 0 : 1;
       state.players[winner].frames += 1;
       state.frameWinners.push(winner);
+      const target = getFramesToWin();
+
+      if (state.players[winner].frames >= target) {
+        state.matchWinner = winner;
+        state.expectingColourAfterRed = false;
+        state.freeBallActive = false;
+        state.currentBreak = 0;
+        state.breakBalls = [];
+        saveState();
+        render();
+        showMatchWinnerOverlay(winner);
+        return;
+      }
+
       state.frameNumber += 1;
       state.players[0].score = 0;
       state.players[1].score = 0;
@@ -1430,8 +1443,33 @@
       state.currentBreak = 0;
       state.breakBalls = [];
       state.activePlayer = (state.frameNumber - 1) % 2;
-      saveState(); render();
-      showToast(`Frame — ${state.players[winner].name}`);
+      saveState();
+      render();
+      showToast(`Fin de frame — ${state.players[winner].name}`);
+    }
+
+    function showMatchWinnerOverlay(winnerIdx) {
+      const overlay = document.getElementById('matchWinnerOverlay');
+      const textEl = document.getElementById('matchWinnerText');
+      const scoreEl = document.getElementById('matchWinnerScore');
+      if (!overlay || !textEl || !scoreEl) return;
+      const wName = state.players[winnerIdx].name;
+      textEl.textContent = `${wName} gagne le match`;
+      scoreEl.textContent = `${state.players[0].frames} – ${state.players[1].frames}`;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function dismissMatchWinnerOverlay() {
+      const overlay = document.getElementById('matchWinnerOverlay');
+      if (!overlay) return;
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function finishFrameAuto() {
+      pushUndo();
+      completeCurrentFrame();
     }
 
     function openSettingsModal() {
@@ -1526,6 +1564,7 @@
       state.players[0].name = p0; state.players[1].name = p1;
       state.bestOf = bo; state.startingReds = sr; state.redsRemaining = sr;
       multiStore.matches[slot] = state;
+      dismissMatchWinnerOverlay();
       saveState(); render(); closeModal('settingsModal');
       showToast(`Table ${slot + 1} réinitialisée`);
     }
