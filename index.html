@@ -426,8 +426,8 @@
     }
 
     .tv-break-pill.break-active {
-      border-color: #facc15 !important;
-      box-shadow: 0 0 28px rgba(250, 204, 21, 0.45) !important;
+      border-color: rgba(16, 185, 129, 0.8) !important;
+      box-shadow: none !important;
     }
 
     /* ============================================================
@@ -800,14 +800,14 @@
         <div class="tv-top-bar relative flex items-center justify-between gap-2 pb-2 min-h-[48px]">
           <div class="flex items-center gap-2 min-w-0 z-10">
             <span id="tvFrameBadge" class="px-3.5 py-1.5 rounded-xl bg-gold-400 text-slate-950 font-black text-sm sm:text-base tracking-wide shrink-0 shadow">Frame 1</span>
-            <span id="tvTableBadge" class="px-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 text-white font-bold text-sm sm:text-base tracking-wide shrink-0">Table 1</span>
+            <span id="tvTableBadge" class="px-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 text-white font-bold text-sm sm:text-base tracking-wide shrink-0">Match 1</span>
 
           </div>
 
           <!-- Pilule centrale : score en frames (match) bien visible -->
-          <div id="tvFramesPill" class="flex items-center gap-3 px-5 sm:px-7 py-1.5 rounded-full bg-black/85 border-2 border-gold-400/85 shadow-[0_0_26px_rgba(250,204,21,0.32)] shrink-0 md:absolute md:left-1/2 md:-translate-x-1/2 z-20">
-            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-gold-300 whitespace-nowrap">Frames</span>
-            <span class="flex items-center gap-2 font-black text-2xl sm:text-3xl tabular-nums leading-none">
+          <div id="tvFramesPill" class="flex flex-col items-center justify-center gap-0.5 px-6 sm:px-8 py-1.5 rounded-2xl bg-black/85 border-2 border-gold-400/85 shadow-[0_0_26px_rgba(250,204,21,0.32)] shrink-0 md:absolute md:left-1/2 md:-translate-x-1/2 z-20">
+            <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.2em] text-gold-300 whitespace-nowrap leading-none">FRAMES</span>
+            <span class="flex items-center justify-center gap-2 font-black text-2xl sm:text-3xl tabular-nums leading-none">
               <span id="tvFrames0" class="text-emerald-400">0</span>
               <span class="text-slate-400">–</span>
               <span id="tvFrames1" class="text-sky-300">0</span>
@@ -817,10 +817,10 @@
           <div class="flex items-center gap-2 shrink-0 z-10 pr-20 sm:pr-28">
             <select id="tvBestOfSelect" onchange="updateBestOf(this.value)" class="bg-slate-900/90 border border-white/15 text-white text-xs sm:text-sm font-bold rounded-xl px-3 py-1.5 focus:outline-none">
               <option value="1">1 frame gagnante</option>
-              <option value="3">Au meilleur des 3</option>
-              <option value="5">Au meilleur des 5</option>
-              <option value="7">Au meilleur des 7</option>
-              <option value="9">Au meilleur des 9</option>
+              <option value="3">Au meilleur des 3 frames</option>
+              <option value="5">Au meilleur des 5 frames</option>
+              <option value="7">Au meilleur des 7 frames</option>
+              <option value="9">Au meilleur des 9 frames</option>
             </select>
             <button type="button" onclick="openSettingsModal()" title="Réglages" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/90 border border-white/20 hover:border-gold-400 text-slate-200 flex items-center justify-center text-lg transition-colors">⚙</button>
           </div>
@@ -849,8 +849,7 @@
             <div class="flex flex-col items-center">
               <span class="text-sm sm:text-lg font-extrabold tracking-wide text-white/95">Écart</span>
               <span id="tvAheadValue" class="font-black text-6xl sm:text-7xl lg:text-8xl text-amber-400 tabular-nums leading-none mt-1 drop-shadow-[0_4px_18px_rgba(251,191,36,0.35)]">0</span>
-              <div class="w-24 sm:w-28 h-[2px] my-2.5 bg-gradient-to-r from-transparent via-amber-300 to-transparent"></div>
-              <span id="tvAheadText" class="text-xs sm:text-sm font-bold text-slate-200">Égalité</span>
+              <div class="w-24 sm:w-28 h-[2px] mt-2.5 bg-gradient-to-r from-transparent via-amber-300 to-transparent"></div>
             </div>
 
             <div class="flex flex-col items-center pt-1">
@@ -888,8 +887,8 @@
             </div>
           </div>
 
-          <div class="md:col-span-6 flex flex-col items-center justify-center gap-2">
-            <div id="tvBreakPill" class="tv-break-pill inline-flex items-center gap-2.5 px-4 sm:px-5 py-1 rounded-full bg-black/80 border-2 border-emerald-400/80 shadow-[0_0_20px_rgba(16,185,129,0.3)]">
+          <div class="md:col-span-6 flex flex-col items-center justify-start -mt-2 sm:-mt-3 gap-2">
+            <div id="tvBreakPill" class="tv-break-pill inline-flex items-center gap-2.5 px-4 sm:px-5 py-1 rounded-full bg-black/80 border border-white/15">
               <span class="inline-grid grid-cols-3 gap-0.5 w-3.5 h-3.5 place-items-center shrink-0" aria-hidden="true">
                 <span class="w-1.5 h-1.5 rounded-full bg-red-500 col-span-3"></span>
                 <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
@@ -1196,7 +1195,7 @@
       if (cfg) {
         cfg.innerHTML = Array.from({ length: MAX_MATCHES }, (_, i) => {
           const m = multiStore.matches[i];
-          return `<option value="${i}">Table ${i + 1} — ${m.players[0].name} ${m.players[0].frames}–${m.players[1].frames} ${m.players[1].name}</option>`;
+          return `<option value="${i}">Match ${i + 1} — ${m.players[0].name} ${m.players[0].frames}–${m.players[1].frames} ${m.players[1].name}</option>`;
         }).join('');
         cfg.value = String(multiStore.activeSlot);
       }
@@ -1529,7 +1528,7 @@
       }
 
       document.getElementById('tvFrameBadge').textContent = `Frame ${state.frameNumber}`;
-      document.getElementById('tvTableBadge').textContent = `Table ${multiStore.activeSlot + 1}`;
+      document.getElementById('tvTableBadge').textContent = `Match ${multiStore.activeSlot + 1}`;
       document.getElementById('tvFrames0').textContent = state.players[0].frames;
       document.getElementById('tvFrames1').textContent = state.players[1].frames;
       document.getElementById('tvBestOfSelect').value = String(state.bestOf);
@@ -1595,8 +1594,7 @@
       const absDiff = Math.abs(diff);
       const remaining = getRemainingPoints();
       document.getElementById('tvAheadValue').textContent = absDiff;
-      document.getElementById('tvAheadText').textContent = diff === 0 ? 'Égalité' : `${state.players[diff > 0 ? 0 : 1].name} mène`;
-      document.getElementById('tvRemainingValue').textContent = remaining;
+            document.getElementById('tvRemainingValue').textContent = remaining;
 
       const snookerAlert = document.getElementById('tvSnookerAlert');
       if (absDiff > remaining && remaining > 0) {
