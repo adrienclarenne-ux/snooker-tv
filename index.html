@@ -797,8 +797,8 @@
       <div class="tv-board-16x9 tv-broadcast-board rounded-2xl p-3 sm:p-5 lg:p-6 gap-3 sm:gap-4">
 
         <!-- Barre supérieure broadcast -->
-        <div class="tv-top-bar grid grid-cols-[1fr_auto_1fr] items-center gap-2 pb-2 pr-16 sm:pr-24">
-          <div class="flex items-center gap-2 min-w-0 justify-self-start">
+        <div class="tv-top-bar relative flex items-center justify-between gap-2 pb-2 min-h-[48px]">
+          <div class="flex items-center gap-2 min-w-0 z-10">
             <span id="tvFrameBadge" class="px-3.5 py-1.5 rounded-xl bg-gold-400 text-slate-950 font-black text-sm sm:text-base tracking-wide shrink-0 shadow">Frame 1</span>
             <span id="tvTableBadge" class="px-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 text-white font-bold text-sm sm:text-base tracking-wide shrink-0">Table 1</span>
             <span id="tvFramesScorePill" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/55 border border-white/15 text-xs sm:text-sm font-extrabold text-slate-200 tabular-nums">
@@ -808,8 +808,8 @@
             </span>
           </div>
 
-          <!-- Pilule centrale Break en cours + valeur live -->
-          <div id="tvBreakPill" class="tv-break-pill flex items-center gap-2.5 px-4 sm:px-6 py-1.5 rounded-full bg-black/75 border-2 border-emerald-400/80 shadow-[0_0_24px_rgba(16,185,129,0.35)] shrink-0 justify-self-center">
+          <!-- Pilule centrale Break en cours + valeur live (centrée sur la largeur totale du plateau) -->
+          <div id="tvBreakPill" class="tv-break-pill flex items-center gap-2.5 px-4 sm:px-6 py-1.5 rounded-full bg-black/80 border-2 border-emerald-400/80 shadow-[0_0_24px_rgba(16,185,129,0.35)] shrink-0 md:absolute md:left-1/2 md:-translate-x-1/2 z-20">
             <span class="inline-grid grid-cols-3 gap-0.5 w-4 h-4 place-items-center shrink-0" aria-hidden="true">
               <span class="w-1.5 h-1.5 rounded-full bg-red-500 col-span-3"></span>
               <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
@@ -820,7 +820,7 @@
             <span id="tvBreakValue" class="px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 font-black text-sm sm:text-base tabular-nums">0</span>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0 justify-self-end">
+          <div class="flex items-center gap-2 shrink-0 z-10 pr-20 sm:pr-28">
             <select id="tvBestOfSelect" onchange="updateBestOf(this.value)" class="bg-slate-900/90 border border-white/15 text-white text-xs sm:text-sm font-bold rounded-xl px-3 py-1.5 focus:outline-none">
               <option value="1">1 frame gagnante</option>
               <option value="3">Au meilleur des 3</option>
@@ -1144,9 +1144,9 @@
 
     // --- Thème Clair / Sombre global (TV, Télécommande et Combiné) ---
     function applyTheme() {
-      document.body.classList.add('theme-light');
+      document.body.classList.remove('theme-light');
       try {
-        localStorage.setItem(THEME_KEY, 'light');
+        localStorage.setItem(THEME_KEY, 'dark');
       } catch (e) {}
     }
 
