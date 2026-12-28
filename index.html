@@ -169,15 +169,15 @@
     }
 
     body.mode-remote .remote-card-header.remote-p0 {
-      background: linear-gradient(90deg, rgba(245, 158, 11, 0.32), rgba(251, 191, 36, 0.14));
-      border-color: #f59e0b !important;
-      box-shadow: 0 0 24px rgba(245, 158, 11, 0.3);
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.38), rgba(4, 120, 87, 0.24));
+      border-color: #34d399 !important;
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.28);
     }
 
     body.mode-remote .remote-card-header.remote-p1 {
-      background: linear-gradient(90deg, rgba(6, 182, 212, 0.32), rgba(34, 211, 238, 0.14));
-      border-color: #06b6d4 !important;
-      box-shadow: 0 0 24px rgba(6, 182, 212, 0.3);
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.38), rgba(29, 78, 216, 0.24));
+      border-color: #60a5fa !important;
+      box-shadow: 0 0 22px rgba(59, 130, 246, 0.28);
     }
 
     body.mode-remote.theme-light .remote-card-header.remote-p0 {
@@ -1680,14 +1680,14 @@
         remoteHdr.classList.add(activeIdx === 0 ? 'remote-p0' : 'remote-p1');
       }
       if (remoteDot) {
-        remoteDot.className = `w-3.5 h-3.5 rounded-full animate-pulse shrink-0 ${activeIdx === 0 ? 'bg-amber-400' : 'bg-cyan-400'}`;
+        remoteDot.className = `w-3.5 h-3.5 rounded-full animate-pulse shrink-0 ${activeIdx === 0 ? 'bg-emerald-400' : 'bg-blue-400'}`;
       }
       if (remoteBadge) {
         remoteBadge.textContent = state.players[activeIdx].name;
         remoteBadge.className = `font-black text-lg sm:text-2xl uppercase tracking-wide truncate leading-tight ${
           isLight
-            ? (activeIdx === 0 ? 'text-amber-900' : 'text-sky-900')
-            : (activeIdx === 0 ? 'text-amber-300' : 'text-cyan-300')
+            ? (activeIdx === 0 ? 'text-emerald-900' : 'text-blue-900')
+            : (activeIdx === 0 ? 'text-emerald-200' : 'text-blue-200')
         }`;
       }
       if (remoteScore) {
