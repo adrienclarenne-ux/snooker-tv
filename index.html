@@ -840,7 +840,7 @@
   </div>
 
   <!-- Bandeau Victoire de Match -->
-  <div id="matchWinnerOverlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+  <div id="matchWinnerOverlay" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 modal-backdrop">
     <div class="w-full max-w-2xl rounded-3xl bg-gradient-to-b from-slateclub-900 to-slateclub-950 border-4 border-gold-400 shadow-[0_0_80px_rgba(250,204,21,0.45)] p-6 sm:p-10 flex flex-col items-center text-center gap-5">
       <div class="px-4 py-1 rounded-full bg-gold-500/20 border border-gold-400/60 text-gold-300 text-xs sm:text-sm font-black uppercase tracking-[0.25em]">Fin du match</div>
       <div id="matchWinnerText" class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight">Joueur 1 gagne le match</div>
@@ -866,7 +866,7 @@
           </div>
 
           <!-- Pilule centrale : dots des frames au-dessus + score en frames (match) -->
-          <div class="flex flex-col items-center justify-center gap-1 shrink-0 md:absolute md:top-1 md:left-1/2 md:-translate-x-1/2 z-20">
+          <div class="flex flex-col items-center justify-center gap-1 shrink-0 md:absolute md:top-3 md:left-1/2 md:-translate-x-1/2 z-20">
             <div id="tvFrameDots" class="flex items-center gap-1.5"></div>
             <div id="tvFramesPill" class="flex flex-col items-center justify-center gap-0.5 px-6 sm:px-8 py-1.5 rounded-2xl bg-black/85 border-2 border-gold-400/85 shadow-[0_0_26px_rgba(250,204,21,0.32)]">
             <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.2em] text-gold-300 whitespace-nowrap leading-none">FRAMES</span>
@@ -896,7 +896,7 @@
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-center min-h-0 my-auto py-1">
 
           <!-- Joueur 1 (Vert broadcast quand actif) -->
-          <div id="cardPlayer0" class="tv-card-p0 md:col-span-5 rounded-3xl px-4 py-3 sm:px-5 sm:py-4 min-h-[250px] sm:min-h-[300px] lg:min-h-[340px] max-h-[430px] flex flex-col items-center justify-between gap-2 text-center relative overflow-hidden transition-all duration-200">
+          <div id="cardPlayer0" class="tv-card-p0 md:col-span-5 rounded-3xl px-4 py-4 sm:px-6 sm:py-5 min-h-[300px] sm:min-h-[360px] lg:min-h-[420px] max-h-[520px] flex flex-col items-center justify-between gap-2 text-center relative overflow-hidden transition-all duration-200">
             <div class="flex flex-col items-center gap-1.5 w-full">
               <span id="turnLabel0" class="px-3.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">À la table</span>
               <div class="relative flex items-center justify-center w-full">
@@ -932,7 +932,7 @@
           </div>
 
           <!-- Joueur 2 (Ardoise / Bleu-gris broadcast) -->
-          <div id="cardPlayer1" class="tv-card-p1 md:col-span-5 rounded-3xl px-4 py-3 sm:px-5 sm:py-4 min-h-[250px] sm:min-h-[300px] lg:min-h-[340px] max-h-[430px] flex flex-col items-center justify-between gap-2 text-center relative overflow-hidden transition-all duration-200">
+          <div id="cardPlayer1" class="tv-card-p1 md:col-span-5 rounded-3xl px-4 py-4 sm:px-6 sm:py-5 min-h-[300px] sm:min-h-[360px] lg:min-h-[420px] max-h-[520px] flex flex-col items-center justify-between gap-2 text-center relative overflow-hidden transition-all duration-200">
             <div class="flex flex-col items-center gap-1.5 w-full">
               <span id="turnLabel1" class="px-3.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-slate-800/90 text-slate-300 border border-white/10">En attente</span>
               <div class="relative flex items-center justify-center w-full">
@@ -1468,6 +1468,9 @@
     function dismissMatchWinnerOverlay() {
       const overlay = document.getElementById('matchWinnerOverlay');
       if (!overlay) return;
+      if (state.matchWinner !== null && state.matchWinner !== undefined) {
+        overlay.dataset.dismissedForWinner = '1';
+      }
       overlay.classList.add('hidden');
       overlay.classList.remove('flex');
     }
@@ -1790,6 +1793,14 @@
         : `${state.undoStack.length} coup${state.undoStack.length > 1 ? 's' : ''}`;
       document.getElementById('remoteFreeBallPill').classList.toggle('hidden', isMatchOver || !state.freeBallActive);
       document.getElementById('btnFreeBallSub').textContent = state.freeBallActive ? 'Désactiver' : 'Activer';
+
+      const winnerOverlay = document.getElementById('matchWinnerOverlay');
+      if (winnerOverlay && isMatchOver && winnerOverlay.classList.contains('hidden') && !winnerOverlay.dataset.dismissedForWinner) {
+        showMatchWinnerOverlay(state.matchWinner);
+      } else if (winnerOverlay && !isMatchOver) {
+        delete winnerOverlay.dataset.dismissedForWinner;
+        dismissMatchWinnerOverlay();
+      }
     }
 
     document.addEventListener('keydown', (e) => {
