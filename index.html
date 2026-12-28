@@ -1113,8 +1113,8 @@
         frameWinners: [],
         activePlayer: 0,
         players: [
-          { name: 'Joueur 1', frames: 0, score: 0, highBreak: 0, fouls: 0 },
-          { name: 'Joueur 2', frames: 0, score: 0, highBreak: 0, fouls: 0 },
+          { name: 'Joueur 1', frames: 0, score: 0, highBreak: 0, fouls: 0, foulPoints: 0 },
+          { name: 'Joueur 2', frames: 0, score: 0, highBreak: 0, fouls: 0, foulPoints: 0 },
         ],
         redsRemaining: 15,
         expectingColourAfterRed: false,
@@ -1285,6 +1285,10 @@
           state.frameNumber += 1;
           state.players[0].score = 0;
           state.players[1].score = 0;
+          state.players[0].fouls = 0;
+          state.players[0].foulPoints = 0;
+          state.players[1].fouls = 0;
+          state.players[1].foulPoints = 0;
           state.redsRemaining = state.startingReds || 15;
           state.expectingColourAfterRed = false;
           state.inFinalColours = false;
@@ -1345,6 +1349,7 @@
       const offender = state.activePlayer;
       const opponent = offender === 0 ? 1 : 0;
       state.players[offender].fouls += 1;
+      state.players[offender].foulPoints = (state.players[offender].foulPoints || 0) + points;
       state.players[opponent].score += points;
       state.expectingColourAfterRed = false;
       state.freeBallActive = false;
@@ -1363,6 +1368,10 @@
       state.frameNumber += 1;
       state.players[0].score = 0;
       state.players[1].score = 0;
+      state.players[0].fouls = 0;
+      state.players[0].foulPoints = 0;
+      state.players[1].fouls = 0;
+      state.players[1].foulPoints = 0;
       state.redsRemaining = state.startingReds || 15;
       state.expectingColourAfterRed = false;
       state.inFinalColours = false;
@@ -1438,6 +1447,10 @@
       if (resetFrame || frameNotStarted) {
         state.players[0].score = 0;
         state.players[1].score = 0;
+        state.players[0].fouls = 0;
+        state.players[0].foulPoints = 0;
+        state.players[1].fouls = 0;
+        state.players[1].foulPoints = 0;
         state.redsRemaining = reds;
         state.expectingColourAfterRed = false;
         state.inFinalColours = false;
@@ -1543,7 +1556,7 @@
         if (hbLbl) hbLbl.textContent = p.name;
         document.getElementById(`tvHighBreak${i}`).textContent = p.highBreak;
         const fCount = p.fouls || 0;
-        const fPts = fCount * 4;
+        const fPts = p.foulPoints || 0;
         const fMot = fCount > 1 ? 'fautes' : 'faute';
         const pMot = fPts > 1 ? 'points' : 'point';
         document.getElementById(`tvFoulsLine${i}`).innerHTML =
