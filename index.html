@@ -701,8 +701,6 @@
 
     .ball-legal-ring {
       box-shadow:
-        0 0 0 3px rgba(250, 204, 21, 0.92),
-        0 0 18px rgba(250, 204, 21, 0.5),
         inset -6px -8px 16px rgba(0, 0, 0, 0.62),
         inset 4px 5px 11px rgba(255, 255, 255, 0.38);
     }
@@ -804,14 +802,17 @@
 
           </div>
 
-          <!-- Pilule centrale : score en frames (match) bien visible -->
-          <div id="tvFramesPill" class="flex flex-col items-center justify-center gap-0.5 px-6 sm:px-8 py-1.5 mt-3 sm:mt-4 mb-2 sm:mb-3 rounded-2xl bg-black/85 border-2 border-gold-400/85 shadow-[0_0_26px_rgba(250,204,21,0.32)] shrink-0 md:absolute md:top-2 md:left-1/2 md:-translate-x-1/2 z-20">
+          <!-- Pilule centrale : dots des frames au-dessus + score en frames (match) -->
+          <div class="flex flex-col items-center justify-center gap-1 shrink-0 md:absolute md:top-1 md:left-1/2 md:-translate-x-1/2 z-20">
+            <div id="tvFrameDots" class="flex items-center gap-1.5"></div>
+            <div id="tvFramesPill" class="flex flex-col items-center justify-center gap-0.5 px-6 sm:px-8 py-1.5 rounded-2xl bg-black/85 border-2 border-gold-400/85 shadow-[0_0_26px_rgba(250,204,21,0.32)]">
             <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.2em] text-gold-300 whitespace-nowrap leading-none">FRAMES</span>
             <span class="flex items-center justify-center gap-2 font-black text-2xl sm:text-3xl tabular-nums leading-none">
               <span id="tvFrames0" class="text-emerald-400">0</span>
               <span class="text-slate-400">–</span>
               <span id="tvFrames1" class="text-sky-300">0</span>
             </span>
+            </div>
           </div>
 
           <div class="flex items-center gap-2 shrink-0 z-10 pr-20 sm:pr-28">
@@ -826,10 +827,7 @@
           </div>
         </div>
 
-        <!-- Ligne de dots de frames discrète -->
-        <div class="flex items-center justify-center mt-5 sm:mt-7 mb-2 sm:mb-3">
-          <div id="tvFrameDots" class="flex items-center gap-2"></div>
-        </div>
+
 
         <!-- Corps principal : Joueur 1 | Écart & Restants | Joueur 2 -->
         <div class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-stretch min-h-0 -mt-1">
@@ -1586,15 +1584,9 @@
       }
 
       const breakPillHtml = `
-        <div id="tvBreakPill" class="tv-break-pill inline-flex items-center gap-2.5 px-4 py-1 rounded-full bg-black/80 border border-white/15 ${state.currentBreak > 0 ? 'break-active' : ''}">
-          <span class="inline-grid grid-cols-3 gap-0.5 w-3.5 h-3.5 place-items-center shrink-0" aria-hidden="true">
-            <span class="w-1.5 h-1.5 rounded-full bg-red-500 col-span-3"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
-          </span>
-          <span class="text-xs sm:text-sm font-extrabold tracking-wide text-white whitespace-nowrap">Break en cours</span>
-          <span id="tvBreakValue" class="px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 font-black text-sm sm:text-base tabular-nums">${state.currentBreak}</span>
+        <div id="tvBreakPill" class="tv-break-pill inline-flex items-center gap-2 px-2 py-1">
+          <span class="text-xs sm:text-sm font-extrabold tracking-wide text-white/95 whitespace-nowrap">Break en cours</span>
+          <span id="tvBreakValue" class="font-black text-lg sm:text-xl text-white tabular-nums">${state.currentBreak}</span>
         </div>`;
       const slot0 = document.getElementById('playerBottomSlot0');
       const slot1 = document.getElementById('playerBottomSlot1');
