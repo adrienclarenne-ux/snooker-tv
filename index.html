@@ -699,13 +699,7 @@
     .ball-pink   { background: radial-gradient(circle at 35% 30%, #fbcfe8 0%, #ec4899 55%, #831843 100%); color: #fff; }
     .ball-black  { background: radial-gradient(circle at 35% 30%, #64748b 0%, #1e293b 48%, #020617 100%); color: #f8fafc; border: 1px solid rgba(255,255,255,0.18); }
 
-    .ball-legal-ring {
-      box-shadow:
-        0 0 0 3px rgba(250, 204, 21, 0.92),
-        0 0 18px rgba(250, 204, 21, 0.5),
-        inset -6px -8px 16px rgba(0, 0, 0, 0.62),
-        inset 4px 5px 11px rgba(255, 255, 255, 0.38);
-    }
+    .ball-legal-ring { box-shadow: inset -6px -8px 16px rgba(0, 0, 0, 0.62), inset 4px 5px 11px rgba(255, 255, 255, 0.38); }
 
     .mini-ball {
       width: 22px;
@@ -827,7 +821,7 @@
         </div>
 
         <!-- Ligne de dots de frames discrète -->
-        <div class="flex items-center justify-center mt-5 sm:mt-7 mb-2 sm:mb-3">
+        <div class="flex items-center justify-center mt-2 sm:mt-3 mb-0">
           <div id="tvFrameDots" class="flex items-center gap-2"></div>
         </div>
 
@@ -848,8 +842,8 @@
             <div id="playerBottomSlot0" class="min-h-[34px] flex items-center justify-center w-full"></div>
           </div>
 
-          <!-- Colonne centrale : Écart + Points restants + Alerte Snookers -->
-          <div class="md:col-span-2 flex flex-col items-center justify-center pt-10 sm:pt-16 lg:pt-20 gap-3 sm:gap-4 text-center">
+          <!-- Colonne centrale : Écart + Points restants + Espace réservé Snookers (jamais de décalage) -->
+          <div class="md:col-span-2 flex flex-col items-center justify-start pt-4 sm:pt-6 lg:pt-8 gap-3 sm:gap-4 text-center">
             <div class="flex flex-col items-center">
               <span class="text-sm sm:text-lg font-extrabold tracking-wide text-white/95">Écart</span>
               <span id="tvAheadValue" class="font-black text-6xl sm:text-7xl lg:text-8xl text-amber-400 tabular-nums leading-none mt-1 drop-shadow-[0_4px_18px_rgba(251,191,36,0.35)]">0</span>
@@ -861,8 +855,10 @@
               <span id="tvRemainingValue" class="font-black text-4xl sm:text-5xl lg:text-6xl text-white tabular-nums leading-tight mt-0.5">147</span>
             </div>
 
-            <div id="tvSnookerAlert" class="hidden w-full rounded-2xl bg-red-600/30 border-2 border-red-500 px-3 py-2 text-center animate-pulse shadow-[0_0_24px_rgba(239,68,68,0.45)]">
-              <span id="tvSnookerAlertText" class="text-xs sm:text-sm font-black uppercase tracking-wider text-red-200">SNOOKERS REQUIS</span>
+            <div class="w-full min-h-[58px] flex items-center justify-center">
+              <div id="tvSnookerAlert" class="invisible w-full rounded-2xl bg-red-600/30 border-2 border-red-500 px-3 py-2 text-center animate-pulse shadow-[0_0_24px_rgba(239,68,68,0.45)]">
+                <span id="tvSnookerAlertText" class="text-xs sm:text-sm font-black uppercase tracking-wider text-red-200">1 snooker nécessaire</span>
+              </div>
             </div>
           </div>
 
@@ -1610,11 +1606,11 @@
 
       const snookerAlert = document.getElementById('tvSnookerAlert');
       if (absDiff > remaining && remaining > 0) {
-        snookerAlert.classList.remove('hidden');
+        snookerAlert.classList.remove('invisible');
         const needed = Math.ceil((absDiff - remaining) / 4);
         document.getElementById('tvSnookerAlertText').textContent = `${needed} snooker${needed > 1 ? 's' : ''} nécessaire${needed > 1 ? 's' : ''}`;
       } else {
-        snookerAlert.classList.add('hidden');
+        snookerAlert.classList.add('invisible');
       }
 
       document.getElementById('trayRedsCount').textContent = `${state.redsRemaining}x`;
@@ -1653,22 +1649,22 @@
       COLOUR_ORDER.forEach(k => btnCols[k].classList.remove('ball-legal-ring'));
 
       if (state.freeBallActive) {
-        btnRed.disabled = false; btnRed.classList.add('ball-legal-ring');
-        COLOUR_ORDER.forEach(k => { btnCols[k].disabled = false; btnCols[k].classList.add('ball-legal-ring'); });
+        btnRed.disabled = false; 
+        COLOUR_ORDER.forEach(k => { btnCols[k].disabled = false;  });
       } else if (state.inFinalColours) {
         btnRed.disabled = true;
         COLOUR_ORDER.forEach((k, idx) => {
           const ok = idx === state.finalColourIndex;
           btnCols[k].disabled = !ok;
-          if (ok) btnCols[k].classList.add('ball-legal-ring');
+          if (ok) 
         });
       } else if (state.expectingColourAfterRed) {
         btnRed.disabled = true;
-        COLOUR_ORDER.forEach(k => { btnCols[k].disabled = false; btnCols[k].classList.add('ball-legal-ring'); });
+        COLOUR_ORDER.forEach(k => { btnCols[k].disabled = false;  });
       } else {
         const hasReds = state.redsRemaining > 0;
         btnRed.disabled = !hasReds;
-        if (hasReds) btnRed.classList.add('ball-legal-ring');
+        if (hasReds) 
         COLOUR_ORDER.forEach(k => btnCols[k].disabled = true);
       }
 
