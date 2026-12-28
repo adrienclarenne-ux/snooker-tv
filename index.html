@@ -180,14 +180,12 @@
       box-shadow: 0 0 24px rgba(6, 182, 212, 0.3);
     }
 
-    body.theme-light body.mode-remote .remote-card-header.remote-p0,
     body.mode-remote.theme-light .remote-card-header.remote-p0 {
       background: linear-gradient(90deg, #fef3c7, #fde68a) !important;
       border-color: #d97706 !important;
       color: #78350f !important;
     }
 
-    body.theme-light body.mode-remote .remote-card-header.remote-p1,
     body.mode-remote.theme-light .remote-card-header.remote-p1 {
       background: linear-gradient(90deg, #cffafe, #a5f3fc) !important;
       border-color: #0284c7 !important;
@@ -801,23 +799,17 @@
           <div class="flex items-center gap-2 min-w-0 z-10">
             <span id="tvFrameBadge" class="px-3.5 py-1.5 rounded-xl bg-gold-400 text-slate-950 font-black text-sm sm:text-base tracking-wide shrink-0 shadow">Frame 1</span>
             <span id="tvTableBadge" class="px-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 text-white font-bold text-sm sm:text-base tracking-wide shrink-0">Table 1</span>
-            <span id="tvFramesScorePill" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/55 border border-white/15 text-xs sm:text-sm font-extrabold text-slate-200 tabular-nums">
-              <span id="tvFrames0" class="text-emerald-400">0</span>
-              <span class="text-slate-500">–</span>
-              <span id="tvFrames1" class="text-slate-200">0</span>
-            </span>
+
           </div>
 
-          <!-- Pilule centrale Break en cours + valeur live (centrée sur la largeur totale du plateau) -->
-          <div id="tvBreakPill" class="tv-break-pill flex items-center gap-2.5 px-4 sm:px-6 py-1.5 rounded-full bg-black/80 border-2 border-emerald-400/80 shadow-[0_0_24px_rgba(16,185,129,0.35)] shrink-0 md:absolute md:left-1/2 md:-translate-x-1/2 z-20">
-            <span class="inline-grid grid-cols-3 gap-0.5 w-4 h-4 place-items-center shrink-0" aria-hidden="true">
-              <span class="w-1.5 h-1.5 rounded-full bg-red-500 col-span-3"></span>
-              <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
-              <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
-              <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+          <!-- Pilule centrale : score en frames (match) bien visible -->
+          <div id="tvFramesPill" class="flex items-center gap-3 px-5 sm:px-7 py-1.5 rounded-full bg-black/85 border-2 border-gold-400/85 shadow-[0_0_26px_rgba(250,204,21,0.32)] shrink-0 md:absolute md:left-1/2 md:-translate-x-1/2 z-20">
+            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-gold-300 whitespace-nowrap">Frames</span>
+            <span class="flex items-center gap-2 font-black text-2xl sm:text-3xl tabular-nums leading-none">
+              <span id="tvFrames0" class="text-emerald-400">0</span>
+              <span class="text-slate-400">–</span>
+              <span id="tvFrames1" class="text-sky-300">0</span>
             </span>
-            <span class="text-xs sm:text-sm font-extrabold tracking-wide text-white whitespace-nowrap">Break en cours</span>
-            <span id="tvBreakValue" class="px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 font-black text-sm sm:text-base tabular-nums">0</span>
           </div>
 
           <div class="flex items-center gap-2 shrink-0 z-10 pr-20 sm:pr-28">
@@ -891,7 +883,17 @@
             </div>
           </div>
 
-          <div class="md:col-span-6 flex flex-col items-center justify-center gap-1.5">
+          <div class="md:col-span-6 flex flex-col items-center justify-center gap-2">
+            <div id="tvBreakPill" class="tv-break-pill inline-flex items-center gap-2.5 px-4 sm:px-5 py-1 rounded-full bg-black/80 border-2 border-emerald-400/80 shadow-[0_0_20px_rgba(16,185,129,0.3)]">
+              <span class="inline-grid grid-cols-3 gap-0.5 w-3.5 h-3.5 place-items-center shrink-0" aria-hidden="true">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-500 col-span-3"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+              </span>
+              <span class="text-xs sm:text-sm font-extrabold tracking-wide text-white whitespace-nowrap">Break en cours</span>
+              <span id="tvBreakValue" class="px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 font-black text-sm sm:text-base tabular-nums">0</span>
+            </div>
             <div class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
               <div id="trayBallRed"    class="tray-ball snooker-ball ball-red    w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">1</div>
               <div id="trayBallYellow" class="tray-ball snooker-ball ball-yellow w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base">2</div>
