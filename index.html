@@ -1112,10 +1112,17 @@
         <h3 class="text-lg font-extrabold text-red-400 uppercase tracking-wider">Faute commise</h3>
         <button onclick="closeModal('foulModal')" class="text-slate-400 hover:text-white text-2xl leading-none px-1">&times;</button>
       </div>
-      <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-orange-500/15 border border-orange-400/40 text-xs sm:text-sm font-bold text-orange-200 cursor-pointer">
-        <input id="foulMissToggle" type="checkbox" class="w-4 h-4 accent-orange-400" />
-        <span>Foul and a Miss (remise en place)</span>
-      </label>
+      <div class="flex flex-col gap-2">
+        <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-orange-500/15 border border-orange-400/40 text-xs sm:text-sm font-bold text-orange-200 cursor-pointer">
+          <input id="foulMissToggle" type="checkbox" onchange="updateFoulModalRules()" class="w-4 h-4 accent-orange-400" />
+          <span>Foul and a Miss (remise en place)</span>
+        </label>
+        <label id="foulReplayWrapper" class="hidden flex items-center gap-2.5 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs sm:text-sm font-bold text-amber-200 cursor-pointer">
+          <input id="foulReplayToggle" type="checkbox" class="w-4 h-4 accent-amber-400" />
+          <span>Faire rejouer le fautif (même joueur reste à la table)</span>
+        </label>
+        <p id="foulMissRuleNote" class="hidden text-[11px] leading-snug text-amber-300/90 bg-amber-950/50 border border-amber-500/30 rounded-xl px-3 py-2"></p>
+      </div>
       <div class="grid grid-cols-4 gap-2.5">
         <button onclick="applyFoul(4)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+4</button>
         <button onclick="applyFoul(5)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+5</button>
@@ -1500,8 +1507,46 @@
       saveState(); render();
     }
 
+    function isSnookersRequiredState() {
+      const diff = Math.abs(state.players[0].score - state.players[1].score);
+      const remaining = getRemainingPoints();
+      return diff > remaining;
+    }
+
+    function updateFoulModalRules() {
+      const missEl = document.getElementById('foulMissToggle');
+      const replayWrap = document.getElementById('foulReplayWrapper');
+      const replayEl = document.getElementById('foulReplayToggle');
+      const noteEl = document.getElementById('foulMissRuleNote');
+      if (!missEl || !replayWrap || !replayEl || !noteEl) return;
+
+      const snookersNeeded = isSnookersRequiredState();
+      if (!missEl.checked) {
+        replayWrap.classList.add('hidden');
+        replayEl.checked = false;
+        noteEl.classList.add('hidden');
+        return;
+      }
+
+      if (snookersNeeded) {
+        replayWrap.classList.add('hidden');
+        replayEl.checked = false;
+        noteEl.textContent = 'Snookers nécessaires (hors score) : la règle officielle interdit le "miss" — l’adversaire ne peut pas demander de remettre les billes pour faire rejouer le fautif.';
+        noteEl.classList.remove('hidden');
+      } else {
+        replayWrap.classList.remove('hidden');
+        noteEl.textContent = 'L’adversaire peut jouer lui-même (case décochée) ou remettre les billes en place et faire rejouer le fautif (case cochée).';
+        noteEl.classList.remove('hidden');
+      }
+    }
+
     function openFoulModal() {
       if (state.matchWinner !== null && state.matchWinner !== undefined) return;
+      const missEl = document.getElementById('foulMissToggle');
+      const replayEl = document.getElementById('foulReplayToggle');
+      if (missEl) missEl.checked = false;
+      if (replayEl) replayEl.checked = false;
+      updateFoulModalRules();
       const el = document.getElementById('foulModal');
       el.classList.remove('hidden'); el.classList.add('flex');
     }
@@ -1515,8 +1560,12 @@
       if (state.matchWinner !== null && state.matchWinner !== undefined) return;
       const pts = parseInt(points, 10) || 4;
       const missEl = document.getElementById('foulMissToggle');
-      const isMiss = Boolean(missEl && missEl.checked);
+      const replayEl = document.getElementById('foulReplayToggle');
+      const snookersNeeded = isSnookersRequiredState();
+      const isMiss = Boolean(missEl && missEl.checked && !snookersNeeded);
+      const offenderReplays = Boolean(isMiss && replayEl && replayEl.checked);
       if (missEl) missEl.checked = false;
+      if (replayEl) replayEl.checked = false;
       closeModal('foulModal');
       pushUndo();
       const offender = state.activePlayer;
@@ -1528,10 +1577,19 @@
       state.freeBallActive = false;
       state.currentBreak = 0;
       state.breakBalls = [];
-      state.activePlayer = opponent;
-      addFrameLog(isMiss ? `Faute & Miss +${pts}` : `Faute +${pts}`, isMiss ? 'miss' : 'foul');
+      state.activePlayer = offenderReplays ? offender : opponent;
+      const logLabel = offenderReplays
+        ? `Miss — ${state.players[offender].name} rejoue (+${pts})`
+        : isMiss
+          ? `Faute & Miss +${pts}`
+          : `Faute +${pts}`;
+      addFrameLog(logLabel, isMiss ? 'miss' : 'foul');
       saveState(); render();
-      showToast(isMiss ? `Foul & Miss +${pts} (${state.players[opponent].name})` : `Faute +${points} (${state.players[opponent].name})`);
+      showToast(offenderReplays
+        ? `Miss +${pts} — ${state.players[offender].name} rejoue`
+        : isMiss
+          ? `Foul & Miss +${pts} (${state.players[opponent].name})`
+          : `Faute +${points} (${state.players[opponent].name})`);
     }
 
     function getFramesToWin() {
