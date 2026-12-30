@@ -1346,7 +1346,14 @@
       display: none !important;
     }
 
-    body.mode-combined .tv-board-16x9 > .grid:last-of-type {
+    body.mode-combined .tv-board-16x9 > .grid:not(:last-of-type) {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       display: flex !important;
       justify-content: center !important;
       padding-top: 2px !important;
