@@ -922,21 +922,33 @@
       letter-spacing: 0.02em;
     }
 
-    body.device-desktop .md\:col-span-3 > div {
+    body.device-desktop .md\:col-span-3 > div:not(.tv-fouls-box) {
       max-width: 560px;
       padding: 0.95rem 1.25rem;
       gap: 0.4rem;
     }
 
+    body.device-desktop .tv-fouls-box {
+      max-width: 440px;
+      padding: 0.85rem 1.1rem;
+      gap: 0.35rem;
+    }
+
     body.device-desktop #tvHighBreakLabel0,
     body.device-desktop #tvHighBreakLabel1,
+    body.device-desktop #tvHighBreak0,
+    body.device-desktop #tvHighBreak1 {
+      font-size: clamp(1.25rem, 1.55vw, 1.75rem);
+      line-height: 1.25;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
     body.device-desktop #tvFoulsLine0,
     body.device-desktop #tvFoulsLine1,
-    body.device-desktop #tvHighBreak0,
-    body.device-desktop #tvHighBreak1,
     body.device-desktop #tvFouls0,
     body.device-desktop #tvFouls1 {
-      font-size: clamp(1.25rem, 1.55vw, 1.75rem);
+      font-size: clamp(1.02rem, 1.22vw, 1.32rem);
       line-height: 1.25;
       font-weight: 800;
       white-space: nowrap;
@@ -1250,12 +1262,12 @@
             <div id="tvBreakBalls" class="flex flex-wrap items-center justify-center gap-1 min-h-[20px]"></div>
           </div>
 
-          <div class="md:col-span-3 flex justify-center md:justify-end">
-            <div class="w-full max-w-[340px] rounded-2xl bg-black/75 border border-white/15 px-4 py-2.5 text-left shadow-lg flex flex-col gap-1">
-              <div id="tvFoulsLine0" class="text-xs sm:text-sm font-bold text-emerald-300 truncate">
+          <div class="md:col-span-3 flex justify-center md:justify-end md:-translate-x-4 lg:-translate-x-6">
+            <div id="tvFoulsBox" class="tv-fouls-box w-full max-w-[385px] rounded-2xl bg-black/75 border border-white/15 px-3.5 py-2.5 text-left shadow-lg flex flex-col gap-1">
+              <div id="tvFoulsLine0" class="tv-fouls-line text-[11px] sm:text-[13px] font-bold text-emerald-300 truncate">
                 Joueur 1 : <span id="tvFouls0" class="font-black text-red-400 tabular-nums">0 faute (0 point)</span>
               </div>
-              <div id="tvFoulsLine1" class="text-xs sm:text-sm font-bold text-blue-300 truncate">
+              <div id="tvFoulsLine1" class="tv-fouls-line text-[11px] sm:text-[13px] font-bold text-blue-300 truncate">
                 Joueur 2 : <span id="tvFouls1" class="font-black text-red-400 tabular-nums">0 faute (0 point)</span>
               </div>
             </div>
