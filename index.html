@@ -1081,7 +1081,7 @@
 
 
     /* ============================================================
-       MODE COMBINÉ (v17 : scores + pastille frames + écart/restants côte à côte + télécommande)
+       MODE COMBINÉ (v19 : 2 encarts côte à côte ~50% + Écart & Restants côte à côte dessous)
        ============================================================ */
     body.mode-combined {
       min-height: 100vh;
@@ -1099,7 +1099,7 @@
     body.mode-combined #tvSection {
       flex: 0 0 auto !important;
       width: 100% !important;
-      padding: 4px 8px 2px !important;
+      padding: 4px 6px 2px !important;
       margin: 0 !important;
       justify-content: flex-start !important;
     }
@@ -1111,9 +1111,10 @@
     body.mode-combined .tv-board-16x9 {
       min-height: 0 !important;
       max-width: 100% !important;
+      width: 100% !important;
       border-radius: 14px !important;
-      padding: 5px 8px !important;
-      gap: 4px !important;
+      padding: 6px 6px 8px !important;
+      gap: 6px !important;
       overflow: visible !important;
     }
 
@@ -1121,7 +1122,7 @@
       display: none !important;
     }
 
-    /* 1. Pastille de frames en haut */
+    /* Pastille frames en haut */
     body.mode-combined .tv-top-bar {
       min-height: 0 !important;
       padding-bottom: 0 !important;
@@ -1139,7 +1140,7 @@
       position: static !important;
       transform: none !important;
       margin: 0 !important;
-      padding: 2px 12px !important;
+      padding: 3px 14px !important;
       border-radius: 9999px !important;
       flex-direction: row !important;
       gap: 6px !important;
@@ -1151,21 +1152,22 @@
     }
 
     body.mode-combined #tvFramesPill > span:nth-child(2) {
-      font-size: 0.85rem !important;
+      font-size: 0.92rem !important;
       gap: 4px !important;
     }
 
-    /* 2. Encarts de score côte à côte, puis Écart & Points restants côte à côte */
-    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(1) {
+    /* Grille principale : 2 colonnes ~50% chacune, puis centre (Écart + Points restants) pleine largeur dessous */
+    body.mode-combined .tv-board-16x9 > .grid:first-of-type {
       display: grid !important;
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
       grid-template-areas:
         "p0 p1"
         "center center" !important;
-      gap: 4px !important;
+      gap: 6px !important;
       align-items: stretch !important;
       padding: 0 !important;
       margin: 0 !important;
+      width: 100% !important;
     }
 
     body.mode-combined #cardPlayer0,
@@ -1174,13 +1176,15 @@
       visibility: visible !important;
       opacity: 1 !important;
       grid-column: auto !important;
+      width: 100% !important;
+      min-width: 0 !important;
       min-height: 0 !important;
       max-height: none !important;
-      padding: 4px 6px !important;
-      border-radius: 12px !important;
-      gap: 1px !important;
+      padding: 8px 6px !important;
+      border-radius: 14px !important;
+      gap: 4px !important;
       justify-content: space-between !important;
-      overflow: visible !important;
+      overflow: hidden !important;
     }
 
     body.mode-combined #cardPlayer0 { grid-area: p0; }
@@ -1193,9 +1197,10 @@
 
     body.mode-combined #tvName0,
     body.mode-combined #tvName1 {
-      font-size: clamp(0.84rem, 3.4vw, 1.15rem) !important;
-      padding: 0 16px !important;
+      font-size: clamp(0.9rem, 3.8vw, 1.3rem) !important;
+      padding: 0 18px !important;
       min-height: 0 !important;
+      line-height: 1.15 !important;
     }
 
     body.mode-combined #cardPlayer0 .relative,
@@ -1205,8 +1210,8 @@
 
     body.mode-combined #turnArrow0,
     body.mode-combined #turnArrow1 {
-      width: 14px !important;
-      font-size: 0.72rem !important;
+      width: 16px !important;
+      font-size: 0.78rem !important;
     }
 
     body.mode-combined .tv-player-score,
@@ -1215,9 +1220,9 @@
       display: block !important;
       visibility: visible !important;
       opacity: 1 !important;
-      font-size: clamp(1.8rem, 7.6vw, 2.8rem) !important;
+      font-size: clamp(2.1rem, 9.2vw, 3.4rem) !important;
       line-height: 1 !important;
-      margin: 1px 0 !important;
+      margin: 2px 0 !important;
       color: #ffffff !important;
     }
 
@@ -1227,105 +1232,106 @@
     }
 
     body.mode-combined #tvBreakPill {
-      padding: 1px 7px !important;
-      gap: 4px !important;
-    }
-
-    body.mode-combined #tvBreakPill span:first-child {
-      font-size: 0.6rem !important;
-    }
-
-    body.mode-combined #tvBreakValue {
-      font-size: 0.76rem !important;
-    }
-
-    /* Écart et Points restants sur une seule ligne côte à côte, espace minimal */
-    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(1) > .md\:col-span-2 {
-      grid-area: center;
-      grid-column: auto !important;
-      display: flex !important;
-      flex-direction: row !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      padding: 2px 8px !important;
-      gap: 8px !important;
-      min-height: 0 !important;
-      border-radius: 10px !important;
-      background: rgba(0, 0, 0, 0.38) !important;
-      border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    }
-
-    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(1) > .md\:col-span-2 > div:first-child {
-      flex-direction: row !important;
-      align-items: center !important;
-      justify-content: space-around !important;
-      width: 100% !important;
-      padding-top: 0 !important;
-      gap: 8px !important;
-    }
-
-    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(1) > .md\:col-span-2 > div:first-child > div {
-      flex-direction: row !important;
-      align-items: baseline !important;
+      padding: 2px 9px !important;
       gap: 5px !important;
     }
 
-    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(1) > .md\:col-span-2 .text-xs {
+    body.mode-combined #tvBreakPill span:first-child {
       font-size: 0.68rem !important;
+    }
+
+    body.mode-combined #tvBreakValue {
+      font-size: 0.88rem !important;
+    }
+
+    /* Écart & Points restants côte à côte juste sous les deux encarts de score */
+    body.mode-combined .tv-board-16x9 > .grid:first-of-type > .md\:col-span-2 {
+      grid-area: center;
+      grid-column: auto !important;
+      width: 100% !important;
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+      gap: 6px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      min-height: 0 !important;
+      background: transparent !important;
+      border: 0 !important;
+    }
+
+    body.mode-combined .tv-board-16x9 > .grid:first-of-type > .md\:col-span-2 > div:first-child {
+      display: contents !important;
+    }
+
+    body.mode-combined .tv-board-16x9 > .grid:first-of-type > .md\:col-span-2 > div:first-child > div {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 2px !important;
+      padding: 6px 8px !important;
+      border-radius: 12px !important;
+      background: rgba(3, 10, 8, 0.78) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      min-width: 0 !important;
+    }
+
+    body.mode-combined .tv-board-16x9 > .grid:first-of-type > .md\:col-span-2 .text-xs {
+      font-size: 0.72rem !important;
       white-space: nowrap !important;
     }
 
     body.mode-combined #tvAheadValue,
     body.mode-combined #tvRemainingValue {
-      font-size: clamp(0.95rem, 3.6vw, 1.3rem) !important;
-      line-height: 1 !important;
+      font-size: clamp(1.25rem, 5vw, 1.8rem) !important;
+      line-height: 1.05 !important;
       margin-top: 0 !important;
     }
 
-    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(1) > .md\:col-span-2 .w-20,
-    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(1) > .md\:col-span-2 > div:last-child {
+    body.mode-combined .tv-board-16x9 > .grid:first-of-type > .md\:col-span-2 .w-20,
+    body.mode-combined .tv-board-16x9 > .grid:first-of-type > .md\:col-span-2 > div:last-child {
       display: none !important;
     }
 
-    /* 3. Pied TV : supprimer Break max et Fautes, garder uniquement les billes */
+    /* Pied TV : masquer Break max et Fautes, garder uniquement les billes */
     body.mode-combined #tvBreakBalls,
     body.mode-combined #tvFoulsBox,
     body.mode-combined #tvHighBreak0,
     body.mode-combined #tvHighBreak1,
     body.mode-combined #tvHighBreakLabel0,
     body.mode-combined #tvHighBreakLabel1,
-    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(2) > div:first-child,
-    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(2) > div:last-child {
+    body.mode-combined .tv-board-16x9 > .grid:last-of-type > div:first-child,
+    body.mode-combined .tv-board-16x9 > .grid:last-of-type > div:last-child {
       display: none !important;
     }
 
-    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(2) {
+    body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       display: flex !important;
       justify-content: center !important;
       padding-top: 2px !important;
     }
 
-    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(2) > div:nth-child(2) {
+    body.mode-combined .tv-board-16x9 > .grid:last-of-type > div:nth-child(2) {
       width: 100% !important;
     }
 
     body.mode-combined .tv-board-16x9 .tray-ball.snooker-ball {
-      width: 22px !important;
-      height: 22px !important;
-      font-size: 0.62rem !important;
+      width: 24px !important;
+      height: 24px !important;
+      font-size: 0.66rem !important;
     }
 
     body.mode-combined #trayRedsCount {
-      font-size: 0.75rem !important;
+      font-size: 0.8rem !important;
     }
 
-    /* 4. Télécommande accessible en dessous (sans verrouillage overflow: hidden) */
+    /* Télécommande compacte en dessous */
     body.mode-combined #remoteSection {
       flex: 0 0 auto !important;
       min-height: auto !important;
       width: 100% !important;
       max-width: 100% !important;
-      padding: 6px 8px 16px !important;
+      padding: 6px 6px 16px !important;
       display: flex !important;
       flex-direction: column !important;
       overflow: visible !important;
@@ -1341,7 +1347,7 @@
     }
 
     body.mode-combined .remote-card-header {
-      padding: 4px 8px !important;
+      padding: 5px 10px !important;
       border-radius: 10px !important;
       flex-wrap: nowrap !important;
     }
@@ -1353,13 +1359,13 @@
     }
 
     body.mode-combined .remote-card-header .flex.flex-col > span:first-child {
-      font-size: 0.62rem !important;
+      font-size: 0.64rem !important;
       letter-spacing: 0.06em !important;
       white-space: nowrap !important;
     }
 
     body.mode-combined #remotePlayerBadge {
-      font-size: 0.88rem !important;
+      font-size: 0.92rem !important;
       white-space: nowrap !important;
     }
 
@@ -1370,7 +1376,7 @@
     body.mode-combined .balls-grid {
       display: grid !important;
       grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-      gap: 4px !important;
+      gap: 5px !important;
       padding: 0 !important;
       justify-items: center !important;
     }
@@ -1385,40 +1391,30 @@
     body.mode-combined .balls-grid #btnBallWhite  { grid-column: 4; grid-row: 2; }
 
     body.mode-combined .balls-grid .snooker-ball-btn {
-      width: clamp(36px, 9.8vw, 46px) !important;
-      height: clamp(36px, 9.8vw, 46px) !important;
-      font-size: 0.82rem !important;
+      width: clamp(38px, 10vw, 48px) !important;
+      height: clamp(38px, 10vw, 48px) !important;
+      font-size: 0.85rem !important;
     }
 
     body.mode-combined .remote-actions-grid {
       display: grid !important;
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      gap: 4px !important;
+      gap: 5px !important;
       padding-top: 0 !important;
     }
 
     body.mode-combined .remote-actions-grid > button {
-      min-height: 36px !important;
+      min-height: 38px !important;
       height: auto !important;
-      padding: 5px 6px !important;
+      padding: 6px 8px !important;
       border-radius: 10px !important;
-      font-size: 0.72rem !important;
+      font-size: 0.74rem !important;
       line-height: 1.1 !important;
     }
 
     body.mode-combined .remote-actions-grid > button:last-child {
       grid-column: span 2 / span 2 !important;
-      font-size: 0.8rem !important;
-    }
-
-
-    body.mode-combined #tvHighBreak0,
-    body.mode-combined #tvHighBreak1,
-    body.mode-combined #tvHighBreakLabel0,
-    body.mode-combined #tvHighBreakLabel1,
-    body.mode-combined .tv-board-16x9 > .grid:last-of-type > div:first-child,
-    body.mode-combined .tv-board-16x9 > .grid:last-of-type > div:last-child {
-      display: none !important;
+      font-size: 0.82rem !important;
     }
 
   </style>
