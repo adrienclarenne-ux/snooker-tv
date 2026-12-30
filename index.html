@@ -1079,6 +1079,304 @@
       padding: 0.3rem 0.95rem !important;
     }
 
+
+    /* ============================================================
+       MODE COMBINÉ (ISOLÉ : PAS D'IMPACT SUR MODE TV / TÉLÉCOMMANDE)
+       ============================================================ */
+    body.mode-combined {
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden !important;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.mode-combined header {
+      flex: 0 0 auto;
+    }
+
+    body.mode-combined #tvSection {
+      flex: 0 0 auto !important;
+      width: 100% !important;
+      padding: 6px 8px 4px !important;
+      margin: 0 !important;
+      justify-content: flex-start !important;
+    }
+
+    body.mode-combined .tv-stage-wrapper {
+      width: 100%;
+    }
+
+    body.mode-combined .tv-board-16x9 {
+      min-height: 0 !important;
+      max-width: 100% !important;
+      border-radius: 16px !important;
+      padding: 8px 10px !important;
+      gap: 6px !important;
+    }
+
+    body.mode-combined .tv-board-16x9::after {
+      display: none !important;
+    }
+
+    body.mode-combined .tv-top-bar {
+      min-height: 0 !important;
+      padding-bottom: 2px !important;
+      justify-content: center !important;
+    }
+
+    body.mode-combined #tvFrameBadge,
+    body.mode-combined #tvFrameDots,
+    body.mode-combined .tv-top-bar > div:first-child,
+    body.mode-combined .tv-top-bar > div:last-child {
+      display: none !important;
+    }
+
+    body.mode-combined #tvFramesPill {
+      position: static !important;
+      transform: none !important;
+      margin: 0 !important;
+      padding: 3px 12px !important;
+      border-radius: 9999px !important;
+      flex-direction: row !important;
+      gap: 8px !important;
+    }
+
+    body.mode-combined #tvFramesPill > span:first-child,
+    body.mode-combined #tvBestOfBadge {
+      display: none !important;
+    }
+
+    body.mode-combined #tvFramesPill > span:nth-child(2) {
+      font-size: 0.9rem !important;
+      gap: 5px !important;
+    }
+
+    /* Scores côte à côte en mode combiné */
+    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(1) {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+      gap: 6px !important;
+      align-items: stretch !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    body.mode-combined #cardPlayer0,
+    body.mode-combined #cardPlayer1 {
+      grid-column: span 1 / span 1 !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      padding: 6px 6px !important;
+      border-radius: 14px !important;
+      gap: 2px !important;
+      justify-content: space-between !important;
+    }
+
+    body.mode-combined #cardPlayer0 { order: 1; }
+    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(1) > .md\:col-span-2 {
+      order: 2;
+      grid-column: span 1 / span 1 !important;
+      padding: 2px 4px !important;
+      gap: 2px !important;
+      justify-content: center !important;
+    }
+    body.mode-combined #cardPlayer1 { order: 3; }
+
+    body.mode-combined #turnLabel0,
+    body.mode-combined #turnLabel1 {
+      display: none !important;
+    }
+
+    body.mode-combined #tvName0,
+    body.mode-combined #tvName1 {
+      font-size: clamp(0.85rem, 3.6vw, 1.25rem) !important;
+      padding: 0 18px !important;
+      min-height: 0 !important;
+    }
+
+    body.mode-combined #cardPlayer0 .relative,
+    body.mode-combined #cardPlayer1 .relative {
+      min-height: 0 !important;
+    }
+
+    body.mode-combined #turnArrow0,
+    body.mode-combined #turnArrow1 {
+      width: 16px !important;
+      font-size: 0.75rem !important;
+    }
+
+    body.mode-combined .tv-player-score {
+      font-size: clamp(2.1rem, 9.5vw, 3.4rem) !important;
+      line-height: 1 !important;
+      margin: 0 !important;
+    }
+
+    body.mode-combined #playerBottomSlot0,
+    body.mode-combined #playerBottomSlot1 {
+      min-height: 0 !important;
+    }
+
+    body.mode-combined #tvBreakPill {
+      padding: 1px 8px !important;
+      gap: 4px !important;
+    }
+
+    body.mode-combined #tvBreakPill span:first-child {
+      font-size: 0.65rem !important;
+    }
+
+    body.mode-combined #tvBreakValue {
+      font-size: 0.82rem !important;
+    }
+
+    /* Colonne centrale compacte */
+    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(1) > .md\:col-span-2 > div:first-child {
+      padding-top: 0 !important;
+      gap: 4px !important;
+    }
+
+    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(1) > .md\:col-span-2 .text-xs {
+      font-size: 0.62rem !important;
+    }
+
+    body.mode-combined #tvAheadValue,
+    body.mode-combined #tvRemainingValue {
+      font-size: clamp(1.15rem, 4.6vw, 1.65rem) !important;
+      line-height: 1 !important;
+    }
+
+    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(1) > .md\:col-span-2 .w-20 {
+      width: 36px !important;
+      margin-top: 1px !important;
+    }
+
+    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(1) > .md\:col-span-2 > div:last-child {
+      min-height: 0 !important;
+    }
+
+    body.mode-combined #tvSnookerAlert {
+      padding: 2px 5px !important;
+      border-radius: 8px !important;
+    }
+
+    body.mode-combined #tvSnookerAlertText {
+      font-size: 0.6rem !important;
+    }
+
+    /* Pied TV compact : masquer breaks max & fautes pour libérer la hauteur */
+    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(2) {
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 2px !important;
+      padding-top: 2px !important;
+    }
+
+    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(2) > div:first-child,
+    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(2) > div:last-child {
+      display: none !important;
+    }
+
+    body.mode-combined .tv-board-16x9 .tray-ball.snooker-ball {
+      width: 24px !important;
+      height: 24px !important;
+      font-size: 0.65rem !important;
+    }
+
+    body.mode-combined #trayRedsCount {
+      font-size: 0.8rem !important;
+    }
+
+    body.mode-combined #tvBreakBalls {
+      min-height: 0 !important;
+      gap: 2px !important;
+    }
+
+    body.mode-combined .mini-ball {
+      width: 14px !important;
+      height: 14px !important;
+      font-size: 7px !important;
+    }
+
+    /* Télécommande compacte en dessous sans scroll */
+    body.mode-combined #remoteSection {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 2px 8px 8px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+
+    body.mode-combined .remote-card {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      padding: 8px 10px !important;
+      gap: 6px !important;
+      border-radius: 16px !important;
+      justify-content: space-between !important;
+    }
+
+    body.mode-combined .remote-card-header {
+      padding: 6px 10px !important;
+      border-radius: 12px !important;
+    }
+
+    body.mode-combined #remotePlayerBadge {
+      font-size: 1rem !important;
+    }
+
+    body.mode-combined #remoteLogBar {
+      display: none !important;
+    }
+
+    body.mode-combined .balls-grid {
+      display: grid !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+      padding: 0 !important;
+      justify-items: center !important;
+    }
+
+    body.mode-combined .balls-grid #btnBallRed    { grid-column: 1; grid-row: 1; }
+    body.mode-combined .balls-grid #btnBallYellow { grid-column: 2; grid-row: 1; }
+    body.mode-combined .balls-grid #btnBallGreen  { grid-column: 3; grid-row: 1; }
+    body.mode-combined .balls-grid #btnBallBrown  { grid-column: 4; grid-row: 1; }
+    body.mode-combined .balls-grid #btnBallBlue   { grid-column: 1; grid-row: 2; }
+    body.mode-combined .balls-grid #btnBallPink   { grid-column: 2; grid-row: 2; }
+    body.mode-combined .balls-grid #btnBallBlack  { grid-column: 3; grid-row: 2; }
+    body.mode-combined .balls-grid #btnBallWhite  { grid-column: 4; grid-row: 2; }
+
+    body.mode-combined .balls-grid .snooker-ball-btn {
+      width: clamp(40px, 11.5vw, 54px) !important;
+      height: clamp(40px, 11.5vw, 54px) !important;
+      font-size: 0.9rem !important;
+    }
+
+    body.mode-combined .remote-actions-grid {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      grid-auto-rows: 1fr !important;
+      gap: 6px !important;
+      padding-top: 0 !important;
+    }
+
+    body.mode-combined .remote-actions-grid > button {
+      min-height: 0 !important;
+      height: 100% !important;
+      padding: 6px 8px !important;
+      border-radius: 12px !important;
+      font-size: 0.78rem !important;
+    }
+
+    body.mode-combined .remote-actions-grid > button:last-child {
+      grid-column: span 2 / span 2 !important;
+      font-size: 0.88rem !important;
+    }
+
   </style>
 </head>
 <body class="baize-bg flex flex-col">
@@ -2136,7 +2434,7 @@
         const el = document.getElementById(id);
         if (el) el.className = baseTab + 'header-tab-inactive text-slate-300 hover:text-white';
       });
-      document.body.classList.remove('mode-tv', 'mode-remote');
+      document.body.classList.remove('mode-tv', 'mode-remote', 'mode-combined');
       if (state.viewMode === 'tv') {
         document.body.classList.add('mode-tv');
         tvSec.classList.remove('hidden'); remSec.classList.add('hidden');
@@ -2146,6 +2444,7 @@
         tvSec.classList.add('hidden'); remSec.classList.remove('hidden');
         document.getElementById('btnModeRemote').className = baseTab + 'bg-gold-500 text-slateclub-950 shadow';
       } else {
+        document.body.classList.add('mode-combined');
         tvSec.classList.remove('hidden'); remSec.classList.remove('hidden');
         document.getElementById('btnModeCombined').className = baseTab + 'bg-gold-500 text-slateclub-950 shadow';
       }
