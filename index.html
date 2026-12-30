@@ -2825,7 +2825,7 @@
 
     async function pushCloudSnapshot() {
       if (!syncConfig.enabled || !syncConfig.dbUrl) return;
-      localRev = Math.max(localRev, Date.now());
+      localRev = Math.max(localRev + 1, Date.now());
       const payload = {
         rev: localRev,
         sender: syncClientId,
@@ -2854,7 +2854,8 @@
     function applyRemoteSnapshot(data, fromLocalBus = false) {
       if (!data || !data.match || typeof data.rev !== 'number') return;
       if (fromLocalBus && data.sender === syncClientId) return;
-      if (!fromLocalBus && (data.rev <= lastRemoteRev || data.rev <= localRev)) return;
+      if (data.sender && data.sender === syncClientId) return;
+      if (!fromLocalBus && data.rev <= lastRemoteRev) return;
       lastRemoteRev = Math.max(lastRemoteRev, data.rev);
       localRev = Math.max(localRev, data.rev);
       lastSyncAt = Date.now();
@@ -3011,8 +3012,10 @@
     window.addEventListener('pageshow', reconnectIfIdle);
     // Filet de sécurité : léger rattrapage toutes les 20 s si l'onglet est visible
     syncWatchdogTimer = setInterval(() => {
-      if (document.visibilityState === 'visible') reconnectIfIdle();
-    }, 5000);
+      if (document.visibilityState === 'visible' && (!syncSource || syncSource.readyState === EventSource.CLOSED)) {
+        connectCloudSync(true);
+      }
+    }, 15000);
   </script>
 
   <script>
@@ -3378,11 +3381,16 @@ body.mode-combined #remoteScoreSummary {
   } else {
     arrangeCombinedLayout();
   }
+  var lastModeClass = null;
   var origRender = window.render;
   if (typeof origRender === 'function') {
     window.render = function() {
       var res = origRender.apply(this, arguments);
-      arrangeCombinedLayout();
+      var isCombined = document.body.classList.contains('mode-combined');
+      if (isCombined !== lastModeClass) {
+        lastModeClass = isCombined;
+        arrangeCombinedLayout();
+      }
       return res;
     };
   }
