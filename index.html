@@ -3227,12 +3227,21 @@ body.mode-combined .tv-board-16x9 {
   min-height: 0 !important;
   height: auto !important;
 }
+body.mode-combined .tv-top-bar {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
 body.mode-combined #combinedMainStack {
   display: flex !important;
   flex-direction: column !important;
+  flex: 0 0 auto !important;
   gap: 6px !important;
   width: 100% !important;
-  margin-top: 2px !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 body.mode-combined #combinedPlayersRow {
   display: flex !important;
@@ -3462,10 +3471,19 @@ body.mode-combined #remoteScoreSummary {
     requestAnimationFrame(function() {
       arrangeCombinedLayout();
       var board = document.querySelector('#tvSection .tv-board-16x9');
+      var stack = document.getElementById('combinedMainStack');
       if (board && document.body.classList.contains('mode-combined')) {
+        if (stack) {
+          stack.style.marginTop = '0px';
+        }
         void board.offsetHeight;
       }
     });
+    setTimeout(function() {
+      if (document.body.classList.contains('mode-combined')) {
+        arrangeCombinedLayout();
+      }
+    }, 80);
   }
 
   if (document.readyState === 'loading') {
