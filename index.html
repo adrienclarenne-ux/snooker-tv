@@ -869,13 +869,14 @@
     }
 
     body.device-desktop #tvFramesPill {
-      transform: scale(1.65);
+      transform: scale(2.15);
       transform-origin: top center;
-      margin-top: 1.5rem;
+      margin-top: 1.75rem;
+      padding: 0.65rem 2.25rem;
     }
 
     body.device-desktop .tv-top-bar {
-      min-height: 58px;
+      min-height: 64px;
     }
 
     body.device-desktop #tvFrameBadge,
@@ -922,32 +923,40 @@
     }
 
     body.device-desktop .md\:col-span-3 > div {
-      max-width: 470px;
-      padding: 0.9rem 1.25rem;
-      gap: 0.35rem;
+      max-width: 640px;
+      padding: 1.1rem 1.45rem;
+      gap: 0.5rem;
     }
 
     body.device-desktop #tvHighBreakLabel0,
     body.device-desktop #tvHighBreakLabel1,
     body.device-desktop #tvFoulsLine0,
-    body.device-desktop #tvFoulsLine1 {
-      font-size: 1.15rem;
-      line-height: 1.35;
+    body.device-desktop #tvFoulsLine1,
+    body.device-desktop #tvHighBreak0,
+    body.device-desktop #tvHighBreak1,
+    body.device-desktop #tvFouls0,
+    body.device-desktop #tvFouls1 {
+      font-size: clamp(1.65rem, 2.2vw, 2.35rem);
+      line-height: 1.25;
+      font-weight: 900;
     }
 
-    body.device-desktop #tvHighBreak0,
-    body.device-desktop #tvHighBreak1 {
-      font-size: 1.45rem;
+    body.device-desktop .md\:col-span-3 .text-xs.sm\:text-sm.font-bold {
+      font-size: clamp(1.65rem, 2.2vw, 2.35rem);
+      line-height: 1.25;
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
     }
 
     body.device-desktop #trayRedsCount {
-      font-size: 1.75rem;
+      font-size: 2rem;
     }
 
     body.device-desktop .tv-board-16x9 .tray-ball.snooker-ball {
-      width: 3.75rem;
-      height: 3.75rem;
-      font-size: 1.25rem;
+      width: 4rem;
+      height: 4rem;
+      font-size: 1.35rem;
     }
 
     .modal-backdrop {
