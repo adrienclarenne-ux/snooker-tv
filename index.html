@@ -1154,10 +1154,17 @@
       display: none !important;
     }
 
+    body.mode-combined .tv-top-bar > div:nth-child(2) {
+      position: static !important;
+      transform: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
     body.mode-combined #tvFramesPill {
       position: static !important;
       transform: none !important;
       margin: 0 !important;
+      margin-top: 0 !important;
       padding: 3px 14px !important;
       border-radius: 9999px !important;
       flex-direction: row !important;
@@ -3450,10 +3457,21 @@ body.mode-combined #remoteScoreSummary {
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', arrangeCombinedLayout);
-  } else {
+  function scheduleCombinedReflow() {
     arrangeCombinedLayout();
+    requestAnimationFrame(function() {
+      arrangeCombinedLayout();
+      var board = document.querySelector('#tvSection .tv-board-16x9');
+      if (board && document.body.classList.contains('mode-combined')) {
+        void board.offsetHeight;
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scheduleCombinedReflow);
+  } else {
+    scheduleCombinedReflow();
   }
   var lastModeClass = null;
   var origRender = window.render;
@@ -3461,8 +3479,10 @@ body.mode-combined #remoteScoreSummary {
     window.render = function() {
       var res = origRender.apply(this, arguments);
       var isCombined = document.body.classList.contains('mode-combined');
-      if (isCombined !== lastModeClass || isCombined) {
+      if (isCombined !== lastModeClass) {
         lastModeClass = isCombined;
+        scheduleCombinedReflow();
+      } else if (isCombined) {
         arrangeCombinedLayout();
       }
       return res;
