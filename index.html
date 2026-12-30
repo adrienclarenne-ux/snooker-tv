@@ -2650,6 +2650,7 @@
       }
       if (remoteScore) {
         remoteScore.textContent = `${state.players[0].score} – ${state.players[1].score}`;
+        remoteScore.classList.toggle('hidden', state.viewMode === 'combined');
       }
       const btnRed = document.getElementById('btnBallRed');
       const btnCols = Object.fromEntries(COLOUR_ORDER.map(k => [k, document.getElementById(`btnBall${k.charAt(0).toUpperCase() + k.slice(1)}`)]));
@@ -3242,6 +3243,11 @@ body.mode-combined #combinedStatsRow > div {
 body.mode-combined #remoteSection {
   padding-bottom: 84px !important;
 }
+
+body.mode-combined #remoteScoreSummary {
+  display: none !important;
+}
+
 </style>
 
 <script id="combinedLayoutHook">
