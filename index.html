@@ -334,7 +334,7 @@
       overflow: hidden;
       border: 2px solid rgba(148, 163, 184, 0.16);
       background: linear-gradient(180deg, rgba(10, 24, 20, 0.88) 0%, rgba(4, 11, 9, 0.96) 100%);
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease, background 0.25s ease;
+      transition: none;
     }
 
     .player-card-idle { opacity: 0.72; }
@@ -382,7 +382,7 @@
       font-variant-numeric: tabular-nums lining-nums;
       font-feature-settings: "zero" 0, "tnum" 1, "lnum" 1;
       line-height: 0.92;
-      transition: font-size 0.2s ease, color 0.2s ease, text-shadow 0.2s ease;
+      transition: none;
     }
     .score-glow-1 {
       color: #cffafe;
@@ -391,7 +391,7 @@
       font-variant-numeric: tabular-nums lining-nums;
       font-feature-settings: "zero" 0, "tnum" 1, "lnum" 1;
       line-height: 0.92;
-      transition: font-size 0.2s ease, color 0.2s ease, text-shadow 0.2s ease;
+      transition: none;
     }
 
     /* Échelles fluides de la police du score joueur (uniquement TV) */
@@ -734,7 +734,7 @@
         inset -6px -8px 16px rgba(0, 0, 0, 0.62),
         inset 4px 5px 11px rgba(255, 255, 255, 0.38),
         0 8px 18px rgba(0, 0, 0, 0.45);
-      transition: transform 0.12s ease, opacity 0.2s ease, filter 0.2s ease, box-shadow 0.15s ease;
+      transition: none;
       user-select: none;
     }
 
@@ -958,7 +958,7 @@
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-center min-h-0 my-auto py-1">
 
           <!-- Joueur 1 (Vert broadcast quand actif) -->
-          <div id="cardPlayer0" class="tv-card-p0 md:col-span-5 rounded-3xl px-4 py-4 sm:px-6 sm:py-5 min-h-[300px] sm:min-h-[360px] lg:min-h-[420px] max-h-[520px] flex flex-col items-center justify-between gap-2 text-center relative overflow-hidden transition-all duration-200">
+          <div id="cardPlayer0" class="tv-card-p0 md:col-span-5 rounded-3xl px-4 py-4 sm:px-6 sm:py-5 min-h-[300px] sm:min-h-[360px] lg:min-h-[420px] max-h-[520px] flex flex-col items-center justify-between gap-2 text-center relative overflow-hidden ">
             <div class="flex flex-col items-center gap-1.5 w-full">
               <span id="turnLabel0" class="px-3.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">À la table</span>
               <div class="relative flex items-center justify-center w-full">
@@ -994,7 +994,7 @@
           </div>
 
           <!-- Joueur 2 (Ardoise / Bleu-gris broadcast) -->
-          <div id="cardPlayer1" class="tv-card-p1 md:col-span-5 rounded-3xl px-4 py-4 sm:px-6 sm:py-5 min-h-[300px] sm:min-h-[360px] lg:min-h-[420px] max-h-[520px] flex flex-col items-center justify-between gap-2 text-center relative overflow-hidden transition-all duration-200">
+          <div id="cardPlayer1" class="tv-card-p1 md:col-span-5 rounded-3xl px-4 py-4 sm:px-6 sm:py-5 min-h-[300px] sm:min-h-[360px] lg:min-h-[420px] max-h-[520px] flex flex-col items-center justify-between gap-2 text-center relative overflow-hidden ">
             <div class="flex flex-col items-center gap-1.5 w-full">
               <span id="turnLabel1" class="px-3.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-slate-800/90 text-slate-300 border border-white/10">En attente</span>
               <div class="relative flex items-center justify-center w-full">
@@ -1333,7 +1333,11 @@
       scheduleCloudPush();
     }
 
-    function populateSlotSelects() {
+    let lastSlotSig = '';
+    function populateSlotSelects(force = false) {
+      const sig = multiStore.activeSlot + '|' + multiStore.matches.map(m => `${m.players[0].frames}-${m.players[1].frames}-${m.players[0].name}-${m.players[1].name}`).join(',');
+      if (!force && sig === lastSlotSig) return;
+      lastSlotSig = sig;
       const top = document.getElementById('matchSlotSelect');
       const cfg = document.getElementById('cfgMatchSlot');
       if (top) {
@@ -1343,7 +1347,7 @@
         }).join('');
         top.value = String(multiStore.activeSlot);
       }
-      if (cfg) {
+      if (cfg && cfg.closest('.fixed')?.classList.contains('flex')) {
         cfg.innerHTML = Array.from({ length: MAX_MATCHES }, (_, i) => {
           const m = multiStore.matches[i];
           return `<option value="${i}">Match ${i + 1} — ${m.players[0].name} ${m.players[0].frames}–${m.players[1].frames} ${m.players[1].name}</option>`;
@@ -2150,7 +2154,7 @@
     function scheduleCloudPush() {
       if (!syncConfig.enabled || !syncConfig.dbUrl) return;
       clearTimeout(syncPushTimer);
-      syncPushTimer = setTimeout(pushCloudSnapshot, 120);
+      pushCloudSnapshot();
     }
 
     function applyRemoteSnapshot(data) {
