@@ -3252,6 +3252,77 @@ body.mode-combined #remoteScoreSummary {
 
 <script id="combinedLayoutHook">
 (function() {
+  var originalParents = null;
+
+  function captureOriginalStructure(board) {
+    if (originalParents) return;
+    var p0 = document.getElementById('cardPlayer0');
+    var p1 = document.getElementById('cardPlayer1');
+    var aheadVal = document.getElementById('tvAheadValue');
+    var remVal = document.getElementById('tvRemainingValue');
+    if (!board || !p0 || !p1 || !aheadVal || !remVal) return;
+
+    var mainGrid = p0.parentElement;
+    var centerCol = aheadVal.closest('.md\\:col-span-2') || aheadVal.parentElement.parentElement.parentElement;
+    var aheadCard = aheadVal.closest('div.flex.flex-col.items-center') || aheadVal.parentElement;
+    var remCard = remVal.closest('div.flex.flex-col.items-center') || remVal.parentElement;
+    var centerTopStack = aheadCard ? aheadCard.parentElement : null;
+
+    originalParents = {
+      mainGrid: mainGrid,
+      p0: p0,
+      p1: p1,
+      centerCol: centerCol,
+      centerTopStack: centerTopStack,
+      aheadCard: aheadCard,
+      remCard: remCard,
+      aheadNext: aheadCard ? aheadCard.nextSibling : null,
+      remNext: remCard ? remCard.nextSibling : null
+    };
+  }
+
+  function restoreTvLayout() {
+    var board = document.querySelector('#tvSection .tv-board-16x9');
+    if (!board || !originalParents) return;
+
+    var mainStack = document.getElementById('combinedMainStack');
+    var playersRow = document.getElementById('combinedPlayersRow');
+    var statsRow = document.getElementById('combinedStatsRow');
+
+    var mainGrid = originalParents.mainGrid;
+    if (mainGrid && !mainGrid.parentElement) {
+      var footerGrid = board.querySelector(':scope > .grid:last-of-type');
+      board.insertBefore(mainGrid, footerGrid || null);
+    }
+
+    if (mainGrid && originalParents.p0 && originalParents.p0.parentElement !== mainGrid) {
+      mainGrid.insertBefore(originalParents.p0, originalParents.centerCol || null);
+    }
+    if (mainGrid && originalParents.centerCol && originalParents.centerCol.parentElement !== mainGrid) {
+      mainGrid.appendChild(originalParents.centerCol);
+    }
+    if (mainGrid && originalParents.p1 && originalParents.p1.parentElement !== mainGrid) {
+      mainGrid.appendChild(originalParents.p1);
+    }
+
+    if (originalParents.centerTopStack) {
+      if (originalParents.aheadCard && originalParents.aheadCard.parentElement !== originalParents.centerTopStack) {
+        originalParents.centerTopStack.insertBefore(originalParents.aheadCard, originalParents.centerTopStack.firstChild || null);
+      }
+      if (originalParents.remCard && originalParents.remCard.parentElement !== originalParents.centerTopStack) {
+        if (originalParents.aheadCard && originalParents.aheadCard.nextSibling) {
+          originalParents.centerTopStack.insertBefore(originalParents.remCard, originalParents.aheadCard.nextSibling);
+        } else {
+          originalParents.centerTopStack.appendChild(originalParents.remCard);
+        }
+      }
+    }
+
+    if (statsRow) statsRow.remove();
+    if (playersRow) playersRow.remove();
+    if (mainStack) mainStack.remove();
+  }
+
   function arrangeCombinedLayout() {
     var board = document.querySelector('#tvSection .tv-board-16x9');
     var p0 = document.getElementById('cardPlayer0');
@@ -3259,6 +3330,13 @@ body.mode-combined #remoteScoreSummary {
     var aheadVal = document.getElementById('tvAheadValue');
     var remVal = document.getElementById('tvRemainingValue');
     if (!board || !p0 || !p1 || !aheadVal || !remVal) return;
+
+    captureOriginalStructure(board);
+
+    if (!document.body.classList.contains('mode-combined')) {
+      restoreTvLayout();
+      return;
+    }
 
     var mainStack = document.getElementById('combinedMainStack');
     if (!mainStack) {
@@ -3288,7 +3366,6 @@ body.mode-combined #remoteScoreSummary {
     if (aheadCard && aheadCard.parentElement !== statsRow) statsRow.appendChild(aheadCard);
     if (remCard && remCard.parentElement !== statsRow) statsRow.appendChild(remCard);
 
-    // Nettoyer l'ancien conteneur md:col-span-2 vide s'il existe
     board.querySelectorAll(':scope > .grid').forEach(function(g) {
       if (g !== board.querySelector(':scope > .grid:last-of-type') && g.children.length === 0) {
         g.remove();
