@@ -1411,6 +1411,16 @@
       font-size: 0.8rem !important;
     }
 
+
+    body.mode-combined #tvHighBreak0,
+    body.mode-combined #tvHighBreak1,
+    body.mode-combined #tvHighBreakLabel0,
+    body.mode-combined #tvHighBreakLabel1,
+    body.mode-combined .tv-board-16x9 > .grid:last-of-type > div:first-child,
+    body.mode-combined .tv-board-16x9 > .grid:last-of-type > div:last-child {
+      display: none !important;
+    }
+
   </style>
 </head>
 <body class="baize-bg flex flex-col">
@@ -2615,6 +2625,12 @@
       const btnCols = Object.fromEntries(COLOUR_ORDER.map(k => [k, document.getElementById(`btnBall${k.charAt(0).toUpperCase() + k.slice(1)}`)]));
       btnRed.classList.remove('ball-legal-ring');
       COLOUR_ORDER.forEach(k => btnCols[k].classList.remove('ball-legal-ring'));
+
+      const isCombined = state.viewMode === 'combined';
+      const highBreakCard = document.querySelector('#tvSection .tv-board-16x9 > .grid:nth-of-type(2) > div:first-child');
+      if (highBreakCard) highBreakCard.style.display = isCombined ? 'none' : '';
+      const foulsCard = document.getElementById('tvFoulsBox');
+      if (foulsCard && foulsCard.parentElement) foulsCard.parentElement.style.display = isCombined ? 'none' : '';
 
       const isMatchOver = state.matchWinner !== null && state.matchWinner !== undefined;
 
