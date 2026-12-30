@@ -2823,24 +2823,35 @@
       showToast('Synchro auto désactivée');
     }
 
+    let syncPushController = null;
     async function pushCloudSnapshot() {
       if (!syncConfig.enabled || !syncConfig.dbUrl) return;
+      if (syncPushController) {
+        try { syncPushController.abort(); } catch (e) {}
+      }
+      syncPushController = new AbortController();
       localRev = Math.max(localRev + 1, Date.now());
+      const slimMatch = {
+        ...state,
+        undoStack: Array.isArray(state.undoStack) ? state.undoStack.slice(-12) : [],
+      };
       const payload = {
         rev: localRev,
         sender: syncClientId,
         activeSlot: multiStore.activeSlot,
-        match: state,
+        match: slimMatch,
       };
       try {
         const res = await fetch(getRoomEndpoint(), {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
+          signal: syncPushController.signal,
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         lastSyncAt = Date.now();
       } catch (e) {
+        if (e && e.name === 'AbortError') return;
         updateSyncBadge('error', `Erreur d'envoi (${e.message}). Vérifie les règles Firebase.`);
       }
     }
@@ -3011,11 +3022,26 @@
     window.addEventListener('online', reconnectIfIdle);
     window.addEventListener('pageshow', reconnectIfIdle);
     // Filet de sécurité : léger rattrapage toutes les 20 s si l'onglet est visible
+    let fastPollInFlight = false;
     syncWatchdogTimer = setInterval(() => {
-      if (document.visibilityState === 'visible' && (!syncSource || syncSource.readyState === EventSource.CLOSED)) {
+      if (document.visibilityState !== 'visible') return;
+      if (!syncSource || syncSource.readyState === EventSource.CLOSED) {
         connectCloudSync(true);
+        return;
       }
-    }, 15000);
+      if (!syncConfig.enabled || !syncConfig.dbUrl || fastPollInFlight) return;
+      if (Date.now() - lastSyncAt < 1100) return;
+      fastPollInFlight = true;
+      fetch(getRoomEndpoint(), { cache: 'no-store' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(data => {
+          if (data && data.match && typeof data.rev === 'number' && data.rev > lastRemoteRev) {
+            applyRemoteSnapshot(data);
+          }
+        })
+        .catch(() => {})
+        .finally(() => { fastPollInFlight = false; });
+    }, 1200);
   </script>
 
   <script>
