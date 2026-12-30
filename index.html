@@ -3181,7 +3181,7 @@
   </script>
 
 <style id="combinedOverride">
-/* v22 — Override final mode combiné (priorité absolue) */
+/* v23 — Encarts joueurs 100% côte à côte en mode combiné (CSS + JS) */
 body.mode-combined .tv-board-16x9 {
   display: flex !important;
   flex-direction: column !important;
@@ -3190,53 +3190,52 @@ body.mode-combined .tv-board-16x9 {
   min-height: 0 !important;
   height: auto !important;
 }
-body.mode-combined .tv-board-16x9 > div.grid:nth-of-type(1) {
+body.mode-combined [data-combined-row="players"] {
   display: flex !important;
-  flex-wrap: wrap !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
   gap: 6px !important;
   width: 100% !important;
   align-items: stretch !important;
 }
 body.mode-combined #cardPlayer0,
 body.mode-combined #cardPlayer1 {
-  order: 1;
-  flex: 0 0 calc(50% - 3px) !important;
-  width: calc(50% - 3px) !important;
-  max-width: calc(50% - 3px) !important;
+  flex: 1 1 0 !important;
+  width: 50% !important;
+  max-width: 50% !important;
   min-width: 0 !important;
-  min-height: 112px !important;
+  min-height: 104px !important;
   height: auto !important;
   max-height: none !important;
   margin: 0 !important;
+  padding: 8px 6px !important;
 }
-body.mode-combined #cardPlayer0 ~ div:not(#cardPlayer1) {
-  order: 2;
-  flex: 0 0 100% !important;
-  width: 100% !important;
+body.mode-combined [data-combined-row="center"] {
   display: flex !important;
   flex-direction: row !important;
   gap: 6px !important;
+  width: 100% !important;
   padding-top: 0 !important;
   margin-top: 0 !important;
   min-height: 0 !important;
 }
-body.mode-combined #cardPlayer0 ~ div:not(#cardPlayer1) > div:first-child {
+body.mode-combined [data-combined-row="center"] > div:first-child {
   display: flex !important;
   flex-direction: row !important;
   gap: 6px !important;
   width: 100% !important;
   padding-top: 0 !important;
 }
-body.mode-combined #cardPlayer0 ~ div:not(#cardPlayer1) > div:first-child > div {
+body.mode-combined [data-combined-row="center"] > div:first-child > div {
   flex: 1 1 0 !important;
   padding: 6px 8px !important;
   border-radius: 12px !important;
   background: rgba(3, 10, 8, 0.82) !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
 }
-body.mode-combined #cardPlayer0 ~ div:not(#cardPlayer1) > div:last-child,
-body.mode-combined #cardPlayer0 ~ div:not(#cardPlayer1) .w-20,
-body.mode-combined #cardPlayer0 ~ div:not(#cardPlayer1) .w-24 {
+body.mode-combined [data-combined-row="center"] > div:last-child,
+body.mode-combined [data-combined-row="center"] .w-20,
+body.mode-combined [data-combined-row="center"] .w-24 {
   display: none !important;
 }
 body.mode-combined #remoteSection {
@@ -3244,5 +3243,36 @@ body.mode-combined #remoteSection {
 }
 </style>
 
+<script id="combinedLayoutHook">
+(function() {
+  function tagCombinedRows() {
+    var p0 = document.getElementById('cardPlayer0');
+    var centerVal = document.getElementById('tvAheadValue');
+    if (p0 && p0.parentElement) {
+      p0.parentElement.setAttribute('data-combined-row', 'players');
+    }
+    if (centerVal) {
+      var cur = centerVal.parentElement;
+      while (cur && cur.parentElement && cur.parentElement !== (p0 && p0.parentElement)) {
+        cur = cur.parentElement;
+      }
+      if (cur) cur.setAttribute('data-combined-row', 'center');
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', tagCombinedRows);
+  } else {
+    tagCombinedRows();
+  }
+  var origRender = window.render;
+  if (typeof origRender === 'function') {
+    window.render = function() {
+      var res = origRender.apply(this, arguments);
+      tagCombinedRows();
+      return res;
+    };
+  }
+})();
+</script>
 </body>
 </html>
