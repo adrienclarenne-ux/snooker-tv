@@ -3181,7 +3181,7 @@
   </script>
 
 <style id="combinedOverride">
-/* v23 — Encarts joueurs 100% côte à côte en mode combiné (CSS + JS) */
+/* v24 — Ligne 1 : Joueurs 50/50 côte à côte | Ligne 2 : Écart & Points restants 50/50 en dessous */
 body.mode-combined .tv-board-16x9 {
   display: flex !important;
   flex-direction: column !important;
@@ -3190,7 +3190,13 @@ body.mode-combined .tv-board-16x9 {
   min-height: 0 !important;
   height: auto !important;
 }
-body.mode-combined [data-combined-row="players"] {
+body.mode-combined #combinedMainStack {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  width: 100% !important;
+}
+body.mode-combined #combinedPlayersRow {
   display: flex !important;
   flex-direction: row !important;
   flex-wrap: nowrap !important;
@@ -3210,33 +3216,28 @@ body.mode-combined #cardPlayer1 {
   margin: 0 !important;
   padding: 8px 6px !important;
 }
-body.mode-combined [data-combined-row="center"] {
+body.mode-combined #combinedStatsRow {
   display: flex !important;
   flex-direction: row !important;
+  flex-wrap: nowrap !important;
   gap: 6px !important;
   width: 100% !important;
   padding-top: 0 !important;
   margin-top: 0 !important;
   min-height: 0 !important;
 }
-body.mode-combined [data-combined-row="center"] > div:first-child {
-  display: flex !important;
-  flex-direction: row !important;
-  gap: 6px !important;
-  width: 100% !important;
-  padding-top: 0 !important;
-}
-body.mode-combined [data-combined-row="center"] > div:first-child > div {
+body.mode-combined #combinedStatsRow > div {
   flex: 1 1 0 !important;
+  width: 50% !important;
+  min-width: 0 !important;
   padding: 6px 8px !important;
   border-radius: 12px !important;
   background: rgba(3, 10, 8, 0.82) !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
-}
-body.mode-combined [data-combined-row="center"] > div:last-child,
-body.mode-combined [data-combined-row="center"] .w-20,
-body.mode-combined [data-combined-row="center"] .w-24 {
-  display: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 body.mode-combined #remoteSection {
   padding-bottom: 84px !important;
@@ -3245,30 +3246,60 @@ body.mode-combined #remoteSection {
 
 <script id="combinedLayoutHook">
 (function() {
-  function tagCombinedRows() {
+  function arrangeCombinedLayout() {
+    var board = document.querySelector('#tvSection .tv-board-16x9');
     var p0 = document.getElementById('cardPlayer0');
-    var centerVal = document.getElementById('tvAheadValue');
-    if (p0 && p0.parentElement) {
-      p0.parentElement.setAttribute('data-combined-row', 'players');
+    var p1 = document.getElementById('cardPlayer1');
+    var aheadVal = document.getElementById('tvAheadValue');
+    var remVal = document.getElementById('tvRemainingValue');
+    if (!board || !p0 || !p1 || !aheadVal || !remVal) return;
+
+    var mainStack = document.getElementById('combinedMainStack');
+    if (!mainStack) {
+      mainStack = document.createElement('div');
+      mainStack.id = 'combinedMainStack';
+      var footerGrid = board.querySelector(':scope > .grid:last-of-type');
+      board.insertBefore(mainStack, footerGrid || null);
     }
-    if (centerVal) {
-      var cur = centerVal.parentElement;
-      while (cur && cur.parentElement && cur.parentElement !== (p0 && p0.parentElement)) {
-        cur = cur.parentElement;
+
+    var playersRow = document.getElementById('combinedPlayersRow');
+    if (!playersRow) {
+      playersRow = document.createElement('div');
+      playersRow.id = 'combinedPlayersRow';
+      mainStack.appendChild(playersRow);
+    }
+    if (p0.parentElement !== playersRow) playersRow.appendChild(p0);
+    if (p1.parentElement !== playersRow) playersRow.appendChild(p1);
+
+    var statsRow = document.getElementById('combinedStatsRow');
+    if (!statsRow) {
+      statsRow = document.createElement('div');
+      statsRow.id = 'combinedStatsRow';
+      mainStack.appendChild(statsRow);
+    }
+    var aheadCard = aheadVal.closest('div.flex.flex-col.items-center') || aheadVal.parentElement;
+    var remCard = remVal.closest('div.flex.flex-col.items-center') || remVal.parentElement;
+    if (aheadCard && aheadCard.parentElement !== statsRow) statsRow.appendChild(aheadCard);
+    if (remCard && remCard.parentElement !== statsRow) statsRow.appendChild(remCard);
+
+    // Nettoyer l'ancien conteneur md:col-span-2 vide s'il existe
+    board.querySelectorAll(':scope > .grid').forEach(function(g) {
+      if (g !== board.querySelector(':scope > .grid:last-of-type') && g.children.length === 0) {
+        g.remove();
       }
-      if (cur) cur.setAttribute('data-combined-row', 'center');
-    }
+    });
   }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', tagCombinedRows);
+    document.addEventListener('DOMContentLoaded', arrangeCombinedLayout);
   } else {
-    tagCombinedRows();
+    arrangeCombinedLayout();
   }
   var origRender = window.render;
   if (typeof origRender === 'function') {
     window.render = function() {
       var res = origRender.apply(this, arguments);
-      tagCombinedRows();
+      arrangeCombinedLayout();
       return res;
     };
   }
