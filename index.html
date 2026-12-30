@@ -1081,7 +1081,7 @@
 
 
     /* ============================================================
-       MODE COMBINÉ (v19 : 2 encarts côte à côte ~50% + Écart & Restants côte à côte dessous)
+       MODE COMBINÉ (v20 : 2 encarts strictement 50/50 + Écart & Restants côte à côte dessous)
        ============================================================ */
     body.mode-combined {
       min-height: 100vh;
@@ -1156,7 +1156,7 @@
       gap: 4px !important;
     }
 
-    /* Grille principale : 2 colonnes ~50% chacune, puis centre (Écart + Points restants) pleine largeur dessous */
+    /* Grille principale : 2 colonnes strictement identiques (50% / 50%), puis centre dessous */
     body.mode-combined .tv-board-16x9 > .grid:first-of-type {
       display: grid !important;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
@@ -1168,23 +1168,32 @@
       padding: 0 !important;
       margin: 0 !important;
       width: 100% !important;
+      box-sizing: border-box !important;
     }
 
     body.mode-combined #cardPlayer0,
-    body.mode-combined #cardPlayer1 {
+    body.mode-combined #cardPlayer1,
+    body.mode-combined #cardPlayer0.tv-card-active,
+    body.mode-combined #cardPlayer1.tv-card-active,
+    body.mode-combined #cardPlayer0:not(.tv-card-active),
+    body.mode-combined #cardPlayer1:not(.tv-card-active) {
       display: flex !important;
       visibility: visible !important;
       opacity: 1 !important;
       grid-column: auto !important;
       width: 100% !important;
+      max-width: 100% !important;
       min-width: 0 !important;
       min-height: 0 !important;
       max-height: none !important;
       padding: 8px 6px !important;
       border-radius: 14px !important;
+      border-width: 2px !important;
+      transform: none !important;
       gap: 4px !important;
       justify-content: space-between !important;
       overflow: hidden !important;
+      box-sizing: border-box !important;
     }
 
     body.mode-combined #cardPlayer0 { grid-area: p0; }
@@ -1198,14 +1207,18 @@
     body.mode-combined #tvName0,
     body.mode-combined #tvName1 {
       font-size: clamp(0.9rem, 3.8vw, 1.3rem) !important;
-      padding: 0 18px !important;
+      padding: 0 16px !important;
       min-height: 0 !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
       line-height: 1.15 !important;
     }
 
     body.mode-combined #cardPlayer0 .relative,
     body.mode-combined #cardPlayer1 .relative {
       min-height: 0 !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
     }
 
     body.mode-combined #turnArrow0,
@@ -1229,22 +1242,25 @@
     body.mode-combined #playerBottomSlot0,
     body.mode-combined #playerBottomSlot1 {
       min-height: 0 !important;
+      max-width: 100% !important;
     }
 
     body.mode-combined #tvBreakPill {
-      padding: 2px 9px !important;
-      gap: 5px !important;
+      padding: 2px 8px !important;
+      gap: 4px !important;
+      max-width: 100% !important;
     }
 
     body.mode-combined #tvBreakPill span:first-child {
-      font-size: 0.68rem !important;
+      font-size: 0.66rem !important;
+      white-space: nowrap !important;
     }
 
     body.mode-combined #tvBreakValue {
-      font-size: 0.88rem !important;
+      font-size: 0.86rem !important;
     }
 
-    /* Écart & Points restants côte à côte juste sous les deux encarts de score */
+    /* Écart & Points restants côte à côte (50% / 50%) juste sous les deux encarts de score */
     body.mode-combined .tv-board-16x9 > .grid:first-of-type > .md\:col-span-2 {
       grid-area: center;
       grid-column: auto !important;
@@ -1257,6 +1273,7 @@
       min-height: 0 !important;
       background: transparent !important;
       border: 0 !important;
+      box-sizing: border-box !important;
     }
 
     body.mode-combined .tv-board-16x9 > .grid:first-of-type > .md\:col-span-2 > div:first-child {
@@ -1274,6 +1291,8 @@
       background: rgba(3, 10, 8, 0.78) !important;
       border: 1px solid rgba(255, 255, 255, 0.14) !important;
       min-width: 0 !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
     }
 
     body.mode-combined .tv-board-16x9 > .grid:first-of-type > .md\:col-span-2 .text-xs {
