@@ -1119,7 +1119,7 @@
         </label>
         <label id="foulReplayWrapper" class="hidden flex items-center gap-2.5 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs sm:text-sm font-bold text-amber-200 cursor-pointer">
           <input id="foulReplayToggle" type="checkbox" class="w-4 h-4 accent-amber-400" />
-          <span>Faire rejouer le fautif (même joueur reste à la table)</span>
+          <span id="foulReplayLabel">Faire rejouer le fautif (même joueur reste à la table)</span>
         </label>
         <p id="foulMissRuleNote" class="hidden text-[11px] leading-snug text-amber-300/90 bg-amber-950/50 border border-amber-500/30 rounded-xl px-3 py-2"></p>
       </div>
@@ -1521,8 +1521,12 @@
       const missEl = document.getElementById('foulMissToggle');
       const replayWrap = document.getElementById('foulReplayWrapper');
       const replayEl = document.getElementById('foulReplayToggle');
+      const replayLbl = document.getElementById('foulReplayLabel');
       const noteEl = document.getElementById('foulMissRuleNote');
       if (!missEl || !replayWrap || !replayEl || !noteEl) return;
+
+      const offender = state.players[state.activePlayer]?.name || 'Joueur 1';
+      const opponent = state.players[state.activePlayer === 0 ? 1 : 0]?.name || 'Joueur 2';
 
       const snookersNeeded = isSnookersRequiredState();
       if (!missEl.checked) {
@@ -1532,14 +1536,18 @@
         return;
       }
 
+      if (replayLbl) {
+        replayLbl.textContent = `Faire rejouer ${offender} (fautif — reste à la table)`;
+      }
+
       if (snookersNeeded) {
         replayWrap.classList.add('hidden');
         replayEl.checked = false;
-        noteEl.textContent = 'Snookers nécessaires (hors score) : la règle officielle interdit le "miss" — l’adversaire ne peut pas demander de remettre les billes pour faire rejouer le fautif.';
+        noteEl.textContent = `Snookers nécessaires (hors score) : la règle officielle interdit le "miss" — ${opponent} (adversaire) ne peut pas demander de remettre les billes pour faire rejouer ${offender} (fautif).`;
         noteEl.classList.remove('hidden');
       } else {
         replayWrap.classList.remove('hidden');
-        noteEl.textContent = 'L’adversaire peut jouer lui-même (case décochée) ou remettre les billes en place et faire rejouer le fautif (case cochée).';
+        noteEl.textContent = `${opponent} (adversaire) peut jouer lui-même (case décochée) ou remettre les billes en place et faire rejouer ${offender} (fautif, case cochée).`;
         noteEl.classList.remove('hidden');
       }
     }
