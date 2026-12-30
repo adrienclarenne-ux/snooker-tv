@@ -3225,6 +3225,7 @@ body.mode-combined #combinedMainStack {
   flex-direction: column !important;
   gap: 6px !important;
   width: 100% !important;
+  margin-top: 2px !important;
 }
 body.mode-combined #combinedPlayersRow {
   display: flex !important;
@@ -3255,6 +3256,35 @@ body.mode-combined #combinedStatsRow {
   padding-top: 0 !important;
   margin-top: 0 !important;
   min-height: 0 !important;
+}
+body.mode-combined #combinedSnookerSlot {
+  width: 100% !important;
+  min-height: 34px !important;
+  height: 34px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body.mode-combined #combinedSnookerSlot #tvSnookerAlert {
+  width: 100% !important;
+  height: 32px !important;
+  padding: 2px 10px !important;
+  border-radius: 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  animation: none !important;
+  box-shadow: none !important;
+}
+body.mode-combined #combinedSnookerSlot #tvSnookerAlert.invisible {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+body.mode-combined #combinedSnookerSlot #tvSnookerAlertText {
+  font-size: 0.72rem !important;
+  line-height: 1 !important;
 }
 body.mode-combined #combinedStatsRow > div {
   flex: 1 1 0 !important;
@@ -3306,7 +3336,8 @@ body.mode-combined #remoteScoreSummary {
       aheadCard: aheadCard,
       remCard: remCard,
       aheadNext: aheadCard ? aheadCard.nextSibling : null,
-      remNext: remCard ? remCard.nextSibling : null
+      remNext: remCard ? remCard.nextSibling : null,
+      alertParent: (document.getElementById('tvSnookerAlert') && document.getElementById('tvSnookerAlert').parentElement) || null
     };
   }
 
@@ -3347,6 +3378,12 @@ body.mode-combined #remoteScoreSummary {
       }
     }
 
+    var snookerSlot = document.getElementById('combinedSnookerSlot');
+    var alertEl = document.getElementById('tvSnookerAlert');
+    if (alertEl && originalParents.alertParent && alertEl.parentElement !== originalParents.alertParent) {
+      originalParents.alertParent.appendChild(alertEl);
+    }
+    if (snookerSlot) snookerSlot.remove();
     if (statsRow) statsRow.remove();
     if (playersRow) playersRow.remove();
     if (mainStack) mainStack.remove();
@@ -3395,6 +3432,17 @@ body.mode-combined #remoteScoreSummary {
     if (aheadCard && aheadCard.parentElement !== statsRow) statsRow.appendChild(aheadCard);
     if (remCard && remCard.parentElement !== statsRow) statsRow.appendChild(remCard);
 
+    var snookerSlot = document.getElementById('combinedSnookerSlot');
+    if (!snookerSlot) {
+      snookerSlot = document.createElement('div');
+      snookerSlot.id = 'combinedSnookerSlot';
+      mainStack.appendChild(snookerSlot);
+    }
+    var alertEl = document.getElementById('tvSnookerAlert');
+    if (alertEl && alertEl.parentElement !== snookerSlot) {
+      snookerSlot.appendChild(alertEl);
+    }
+
     board.querySelectorAll(':scope > .grid').forEach(function(g) {
       if (g !== board.querySelector(':scope > .grid:last-of-type') && g.children.length === 0) {
         g.remove();
@@ -3413,7 +3461,7 @@ body.mode-combined #remoteScoreSummary {
     window.render = function() {
       var res = origRender.apply(this, arguments);
       var isCombined = document.body.classList.contains('mode-combined');
-      if (isCombined !== lastModeClass) {
+      if (isCombined !== lastModeClass || isCombined) {
         lastModeClass = isCombined;
         arrangeCombinedLayout();
       }
