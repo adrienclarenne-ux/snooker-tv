@@ -886,6 +886,11 @@
     <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 max-w-full">
       <select id="matchSlotSelect" onchange="switchMatchSlot(this.value)" title="Table en mémoire" class="bg-slateclub-900 border border-gold-500/35 text-gold-300 text-[11px] sm:text-xs font-bold rounded-lg px-1.5 py-1 max-w-[92px] sm:max-w-[170px] truncate focus:outline-none"></select>
 
+      <span id="wakeLockBadge" title="Anti-veille écran" class="px-2 py-1 rounded-lg bg-slateclub-900/90 border border-slate-600/60 text-slate-300 text-[10px] sm:text-[11px] font-bold flex items-center gap-1 whitespace-nowrap">
+        <span id="wakeLockDot" class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+        <span id="wakeLockLabel">Écran: auto</span>
+      </span>
+
       <button id="btnSyncOpen" onclick="openSyncModal()" class="px-2 py-1 rounded-lg bg-emerald-900/80 border border-emerald-400/50 text-emerald-200 text-[11px] sm:text-xs font-bold transition-colors flex items-center gap-1 whitespace-nowrap">
         <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
         <span id="syncLabel" class="hidden sm:inline">Sync</span>
@@ -2284,6 +2289,152 @@
     syncWatchdogTimer = setInterval(() => {
       if (document.visibilityState === 'visible') reconnectIfIdle();
     }, 20000);
+  </script>
+
+  <script>
+    // --- Anti-veille intégré au HTML (Wake Lock API + repli silencieux iOS/iPadOS) ---
+    const WakeLockManager = (() => {
+      let sentinel = null;
+      let audioCtx = null;
+      let silentSource = null;
+      let fallbackActive = false;
+      let requesting = false;
+      let lastMode = 'auto'; // 'wakelock' | 'fallback' | 'auto'
+
+      function setBadge(mode) {
+        lastMode = mode;
+        const badge = document.getElementById('wakeLockBadge');
+        const dot = document.getElementById('wakeLockDot');
+        const label = document.getElementById('wakeLockLabel');
+        if (!badge || !dot || !label) return;
+
+        if (mode === 'wakelock') {
+          badge.className = 'px-2 py-1 rounded-lg bg-emerald-950/90 border border-emerald-400/60 text-emerald-200 text-[10px] sm:text-[11px] font-bold flex items-center gap-1 whitespace-nowrap';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0';
+          label.textContent = 'Veille: ON';
+        } else if (mode === 'fallback') {
+          badge.className = 'px-2 py-1 rounded-lg bg-sky-950/90 border border-sky-400/60 text-sky-200 text-[10px] sm:text-[11px] font-bold flex items-center gap-1 whitespace-nowrap';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0';
+          label.textContent = 'Veille: actif';
+        } else {
+          badge.className = 'px-2 py-1 rounded-lg bg-slateclub-900/90 border border-slate-600/60 text-slate-300 text-[10px] sm:text-[11px] font-bold flex items-center gap-1 whitespace-nowrap';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0';
+          label.textContent = 'Écran: auto';
+        }
+      }
+
+      function armSilentAudioFallback() {
+        if (fallbackActive) return true;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return false;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          const buffer = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
+          const source = audioCtx.createBufferSource();
+          source.buffer = buffer;
+          source.loop = true;
+
+          const gain = audioCtx.createGain();
+          gain.gain.value = 0.00001; // inaudible
+
+          source.connect(gain);
+          gain.connect(audioCtx.destination);
+          source.start(0);
+          silentSource = source;
+          fallbackActive = true;
+          if (!sentinel) setBadge('fallback');
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function disarmSilentAudioFallback() {
+        try {
+          if (silentSource) {
+            silentSource.stop();
+            silentSource.disconnect();
+            silentSource = null;
+          }
+        } catch (e) {}
+        fallbackActive = false;
+      }
+
+      async function requestWakeLock() {
+        if (document.visibilityState !== 'visible') return;
+        if (requesting) return;
+
+        if ('wakeLock' in navigator && typeof navigator.wakeLock.request === 'function') {
+          if (sentinel && !sentinel.released) {
+            setBadge('wakelock');
+            return;
+          }
+          requesting = true;
+          try {
+            sentinel = await navigator.wakeLock.request('screen');
+            disarmSilentAudioFallback();
+            setBadge('wakelock');
+            sentinel.addEventListener('release', () => {
+              sentinel = null;
+              if (document.visibilityState === 'visible') {
+                setBadge(fallbackActive ? 'fallback' : 'auto');
+                setTimeout(() => requestWakeLock(), 350);
+              }
+            });
+          } catch (e) {
+            if (fallbackActive) setBadge('fallback');
+            else setBadge('auto');
+          } finally {
+            requesting = false;
+          }
+        } else if (fallbackActive) {
+          setBadge('fallback');
+        } else {
+          setBadge('auto');
+        }
+      }
+
+      function onUserGesture() {
+        requestWakeLock();
+        if (!sentinel) {
+          armSilentAudioFallback();
+        }
+      }
+
+      function init() {
+        setBadge('auto');
+        requestWakeLock();
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            requestWakeLock();
+            if (audioCtx && audioCtx.state === 'suspended' && fallbackActive) {
+              audioCtx.resume().catch(() => {});
+            }
+          }
+        });
+
+        window.addEventListener('pageshow', () => requestWakeLock());
+        window.addEventListener('focus', () => requestWakeLock());
+        document.addEventListener('pointerdown', onUserGesture, { passive: true });
+        document.addEventListener('touchstart', onUserGesture, { passive: true });
+        document.addEventListener('keydown', onUserGesture, { passive: true });
+
+        // Vérification périodique légère pour réarmer si nécessaire
+        setInterval(() => {
+          if (document.visibilityState === 'visible' && (!sentinel || sentinel.released)) {
+            requestWakeLock();
+          }
+        }, 25000);
+      }
+
+      return { init, requestWakeLock, getMode: () => lastMode };
+    })();
+
+    WakeLockManager.init();
   </script>
 </body>
 </html>
