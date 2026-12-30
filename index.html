@@ -1098,24 +1098,24 @@
 
     <nav class="header-nav flex items-center gap-0.5 sm:gap-1 bg-slateclub-900 p-0.5 sm:p-1 rounded-xl border border-gold-500/25 shrink-0">
       <button onclick="setViewMode('tv')" id="btnModeTv" class="px-2 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap">TV</button>
-      <button onclick="setViewMode('remote')" id="btnModeRemote" class="px-2 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap">Tél.</button>
+      <button onclick="setViewMode('remote')" id="btnModeRemote" class="px-2 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap">Télécommande</button>
       <button onclick="setViewMode('combined')" id="btnModeCombined" class="px-2 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap">Combiné</button>
     </nav>
 
     <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 max-w-full">
       <select id="matchSlotSelect" onchange="switchMatchSlot(this.value)" title="Table en mémoire" class="bg-slateclub-900 border border-gold-500/35 text-gold-300 text-[11px] sm:text-xs font-bold rounded-lg px-1.5 py-1 max-w-[92px] sm:max-w-[170px] truncate focus:outline-none"></select>
 
-      <span id="wakeLockBadge" title="Anti-veille écran" class="px-2 py-1 rounded-lg bg-slateclub-900/90 border border-slate-600/60 text-slate-300 text-[10px] sm:text-[11px] font-bold flex items-center gap-1 whitespace-nowrap">
-        <span id="wakeLockDot" class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
-        <span id="wakeLockLabel">Écran: auto</span>
+      <span id="wakeLockBadge" title="Anti-veille écran (reste allumé)" class="px-2 py-1 rounded-lg bg-emerald-950/90 border border-emerald-400/60 text-emerald-200 text-[10px] sm:text-[11px] font-bold flex items-center gap-1 whitespace-nowrap">
+        <span id="wakeLockDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="wakeLockLabel">Veille: ON</span>
       </span>
 
-      <button id="btnSyncOpen" onclick="openSyncModal()" class="px-2 py-1 rounded-lg bg-emerald-900/80 border border-emerald-400/50 text-emerald-200 text-[11px] sm:text-xs font-bold transition-colors flex items-center gap-1 whitespace-nowrap">
+      <button id="btnSyncOpen" onclick="openSyncModal()" title="Synchronisation automatique multi-appareils" class="px-2.5 py-1 rounded-lg bg-emerald-900/80 border border-emerald-400/50 text-emerald-200 text-[10px] sm:text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap">
         <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-        <span id="syncLabel" class="hidden sm:inline">Sync</span>
+        <span id="syncLabel">Synchro: Local</span>
       </button>
       <button id="btnTopUndo" onclick="undo()" disabled class="hidden sm:inline-block px-2 py-1 rounded-lg bg-slateclub-900 border border-slate-700/80 disabled:opacity-40 hover:border-gold-400 text-slate-200 text-xs font-bold transition-colors">Annuler</button>
-      <button id="btnSettingsOpen" onclick="openSettingsModal()" class="px-2 py-1 rounded-lg bg-gold-500/20 border border-gold-500/50 hover:bg-gold-500/35 text-gold-300 text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap">Régl.</button>
+      <button id="btnSettingsOpen" onclick="openSettingsModal()" class="px-2 py-1 rounded-lg bg-gold-500/20 border border-gold-500/50 hover:bg-gold-500/35 text-gold-300 text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap">Réglages</button>
     </div>
   </header>
 
@@ -1319,6 +1319,26 @@
     </div>
   </section>
 
+  <!-- Modale Clore Frame (personnalisée & élégante) -->
+  <div id="closeFrameModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-md rounded-3xl bg-gradient-to-b from-slateclub-900 to-slateclub-950 border-2 border-gold-400/75 shadow-[0_24px_70px_rgba(0,0,0,0.8)] p-6 flex flex-col gap-5 text-center">
+      <div class="flex flex-col items-center gap-1.5">
+        <span id="closeFrameTag" class="px-3.5 py-1 rounded-full bg-gold-500/20 border border-gold-400/50 text-gold-300 text-[11px] font-black uppercase tracking-[0.2em]">Confirmation</span>
+        <h3 id="closeFrameTitle" class="text-2xl font-black text-white tracking-tight">Clore la Frame 1</h3>
+      </div>
+
+      <div id="closeFrameBody" class="rounded-2xl bg-black/50 border border-white/10 px-4 py-4 flex flex-col gap-2">
+        <div id="closeFrameScore" class="text-3xl font-black text-gold-400 tabular-nums tracking-wider">0 – 0</div>
+        <div id="closeFrameMessage" class="text-sm text-slate-200 leading-relaxed"></div>
+      </div>
+
+      <div id="closeFrameActions" class="flex items-center justify-center gap-3 pt-1">
+        <button type="button" onclick="closeModal('closeFrameModal')" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 font-bold text-sm transition-all">Annuler</button>
+        <button id="closeFrameConfirmBtn" type="button" class="flex-1 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slateclub-950 font-black text-sm shadow-lg transition-all">Valider</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modale Faute -->
   <div id="foulModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="w-full max-w-sm rounded-2xl bg-slateclub-900 border border-red-500/55 shadow-2xl p-6 flex flex-col gap-4">
@@ -1392,15 +1412,6 @@
           <option value="7">Au meilleur des 7</option>
           <option value="9">Au meilleur des 9</option>
         </select>
-      </div>
-
-      <div class="flex flex-col gap-2">
-        <label class="text-xs font-bold uppercase tracking-wider text-gold-300">Taille du score</label>
-        <div class="grid grid-cols-3 gap-2">
-          <button type="button" onclick="selectScoreSize('normal')" class="score-size-btn py-2 rounded-xl border border-slate-700 bg-slateclub-950 text-xs sm:text-sm font-bold text-slate-200" data-size="normal">Normal</button>
-          <button type="button" onclick="selectScoreSize('large')"  class="score-size-btn py-2 rounded-xl border border-slate-700 bg-slateclub-950 text-xs sm:text-sm font-bold text-slate-200" data-size="large">Grand</button>
-          <button type="button" onclick="selectScoreSize('xxl')"    class="score-size-btn py-2 rounded-xl border border-slate-700 bg-slateclub-950 text-xs sm:text-sm font-bold text-slate-200" data-size="xxl">XXL</button>
-        </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
@@ -1912,8 +1923,29 @@
         confirmResetMatch();
         return;
       }
-      if (state.players[0].score === state.players[1].score && !state.respottedBlack) {
-        if (confirm('Score à égalité ! OK = remettre la noire en jeu, Annuler = ne rien faire.')) {
+      const modal = document.getElementById('closeFrameModal');
+      const tagEl = document.getElementById('closeFrameTag');
+      const titleEl = document.getElementById('closeFrameTitle');
+      const scoreEl = document.getElementById('closeFrameScore');
+      const msgEl = document.getElementById('closeFrameMessage');
+      const confirmBtn = document.getElementById('closeFrameConfirmBtn');
+
+      const s0 = state.players[0].score;
+      const s1 = state.players[1].score;
+      const n0 = state.players[0].name;
+      const n1 = state.players[1].name;
+
+      scoreEl.textContent = `${s0} – ${s1}`;
+
+      if (s0 === s1 && !state.respottedBlack) {
+        tagEl.textContent = 'Égalité';
+        tagEl.className = 'px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/60 text-amber-300 text-[11px] font-black uppercase tracking-[0.2em]';
+        titleEl.textContent = `Frame ${state.frameNumber} à égalité`;
+        msgEl.innerHTML = `<span class="font-bold text-white">${n0}</span> et <span class="font-bold text-white">${n1}</span> sont à égalité.<br><span class="text-slate-300">Voulez-vous remettre la <strong class="text-white">bille noire</strong> en jeu pour les départager ?</span>`;
+        confirmBtn.textContent = 'Remettre la noire';
+        confirmBtn.className = 'flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slateclub-950 font-black text-sm shadow-lg transition-all';
+        confirmBtn.onclick = () => {
+          closeModal('closeFrameModal');
           pushUndo();
           state.inFinalColours = true;
           state.finalColourIndex = COLOUR_ORDER.length - 1;
@@ -1923,12 +1955,26 @@
           addFrameLog('Égalité — Noire remise', 'free');
           saveState(); render();
           showToast('Noire remise en jeu');
-        }
-        return;
+        };
+      } else {
+        const winnerIdx = s0 >= s1 ? 0 : 1;
+        const winnerName = state.players[winnerIdx].name;
+        const winnerColor = winnerIdx === 0 ? 'text-emerald-400' : 'text-sky-300';
+        tagEl.textContent = 'Fin de frame';
+        tagEl.className = 'px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 text-[11px] font-black uppercase tracking-[0.2em]';
+        titleEl.textContent = `Clore la Frame ${state.frameNumber} ?`;
+        msgEl.innerHTML = `Vainqueur de la frame : <strong class="${winnerColor} text-base font-black">${winnerName}</strong><br><span class="text-slate-400 text-xs">${n0} vs ${n1}</span>`;
+        confirmBtn.textContent = 'Clore la frame';
+        confirmBtn.className = 'flex-1 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slateclub-950 font-black text-sm shadow-lg transition-all';
+        confirmBtn.onclick = () => {
+          closeModal('closeFrameModal');
+          pushUndo();
+          completeCurrentFrame();
+        };
       }
-      if (!confirm(`Clore la Frame ${state.frameNumber} (${state.players[0].score} – ${state.players[1].score}) ?`)) return;
-      pushUndo();
-      completeCurrentFrame();
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
     function confirmResetMatch() {
@@ -2358,7 +2404,13 @@
           status === 'error' ? 'bg-red-400' : 'bg-amber-400'
         );
       }
-      if (lbl) lbl.textContent = status === 'live' ? `Live · ${syncConfig.room}` : 'Sync';
+      if (lbl) {
+        lbl.textContent = status === 'live'
+          ? `Synchro ON · ${syncConfig.room}`
+          : status === 'error'
+            ? 'Synchro: Erreur'
+            : 'Synchro: Local';
+      }
       if (statusEl && text) statusEl.textContent = text;
     }
 
@@ -2693,7 +2745,8 @@
       }
 
       function init() {
-        setBadge('auto');
+        armSilentAudioFallback();
+        setBadge('wakelock');
         requestWakeLock();
 
         document.addEventListener('visibilitychange', () => {
