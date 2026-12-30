@@ -879,10 +879,9 @@
       min-height: 64px;
     }
 
-    body.device-desktop #tvFrameBadge,
-    body.device-desktop #tvTableBadge {
-      font-size: 1.15rem;
-      padding: 0.55rem 1.1rem;
+    body.device-desktop #tvFrameBadge {
+      font-size: 1.65rem;
+      padding: 0.7rem 1.5rem;
     }
 
     body.device-desktop #tvBestOfSelect {
@@ -944,6 +943,8 @@
       white-space: nowrap;
     }
 
+    body.device-desktop #tvFoulsName0,
+    body.device-desktop #tvFoulsName1,
     body.device-desktop #tvFoulsLine0,
     body.device-desktop #tvFoulsLine1,
     body.device-desktop #tvFouls0,
@@ -1146,8 +1147,7 @@
         <!-- Barre supérieure broadcast -->
         <div class="tv-top-bar relative flex items-center justify-between gap-2 pb-0.5 min-h-[40px]">
           <div class="flex items-center gap-2 min-w-0 z-10">
-            <span id="tvFrameBadge" class="px-3.5 py-1.5 rounded-xl bg-gold-400 text-slate-950 font-black text-sm sm:text-base tracking-wide shrink-0 shadow">Frame 1</span>
-            <span id="tvTableBadge" class="px-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 text-white font-bold text-sm sm:text-base tracking-wide shrink-0">Match 1</span>
+            <span id="tvFrameBadge" class="px-5 py-2 sm:px-6 sm:py-2.5 rounded-2xl bg-gold-400 text-slate-950 font-black text-lg sm:text-2xl tracking-wide shrink-0 shadow-lg">Frame 1</span>
 
           </div>
 
@@ -1226,13 +1226,14 @@
         <!-- Pied de page : Break maximal | 7 billes | Fautes -->
         <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-3 pt-2">
           <div class="md:col-span-3 flex justify-center md:justify-start">
-            <div class="w-full max-w-[340px] rounded-2xl bg-black/75 border border-white/15 px-4 py-2.5 text-left shadow-lg flex flex-col gap-1">
-              <div class="text-xs sm:text-sm font-bold text-emerald-300 truncate">
-                Break maximal <span id="tvHighBreakLabel0">Joueur 1</span> : <span id="tvHighBreak0" class="font-black text-base sm:text-lg text-white tabular-nums">0</span>
-              </div>
-              <div class="text-xs sm:text-sm font-bold text-blue-300 truncate">
-                Break maximal <span id="tvHighBreakLabel1">Joueur 2</span> : <span id="tvHighBreak1" class="font-black text-base sm:text-lg text-white tabular-nums">0</span>
-              </div>
+            <div class="w-full max-w-[360px] rounded-2xl bg-black/75 border border-white/15 px-4 py-2.5 text-left shadow-lg grid grid-cols-[minmax(0,auto)_auto_1fr] items-baseline gap-x-2 gap-y-1">
+              <span class="text-xs sm:text-sm font-bold text-emerald-300 truncate">Break max <span id="tvHighBreakLabel0">Joueur 1</span></span>
+              <span class="text-xs sm:text-sm font-bold text-emerald-300">:</span>
+              <span id="tvHighBreak0" class="font-black text-base sm:text-lg text-white tabular-nums">0</span>
+
+              <span class="text-xs sm:text-sm font-bold text-blue-300 truncate">Break max <span id="tvHighBreakLabel1">Joueur 2</span></span>
+              <span class="text-xs sm:text-sm font-bold text-blue-300">:</span>
+              <span id="tvHighBreak1" class="font-black text-base sm:text-lg text-white tabular-nums">0</span>
             </div>
           </div>
 
@@ -1255,13 +1256,14 @@
           </div>
 
           <div class="md:col-span-3 flex justify-center md:justify-end md:-translate-x-4 lg:-translate-x-6">
-            <div id="tvFoulsBox" class="tv-fouls-box w-full max-w-[385px] rounded-2xl bg-black/75 border border-white/15 px-3.5 py-2.5 text-left shadow-lg flex flex-col gap-1">
-              <div id="tvFoulsLine0" class="tv-fouls-line text-[11px] sm:text-[13px] font-bold text-emerald-300 truncate">
-                Joueur 1 : <span id="tvFouls0" class="font-black text-red-400 tabular-nums">0 faute (0 point)</span>
-              </div>
-              <div id="tvFoulsLine1" class="tv-fouls-line text-[11px] sm:text-[13px] font-bold text-blue-300 truncate">
-                Joueur 2 : <span id="tvFouls1" class="font-black text-red-400 tabular-nums">0 faute (0 point)</span>
-              </div>
+            <div id="tvFoulsBox" class="tv-fouls-box w-full max-w-[400px] rounded-2xl bg-black/75 border border-white/15 px-3.5 py-2.5 text-left shadow-lg grid grid-cols-[minmax(0,auto)_auto_1fr] items-baseline gap-x-2 gap-y-1">
+              <span id="tvFoulsName0" class="tv-fouls-line text-[11px] sm:text-[13px] font-bold text-emerald-300 truncate">Joueur 1</span>
+              <span class="tv-fouls-line text-[11px] sm:text-[13px] font-bold text-emerald-300">:</span>
+              <span id="tvFouls0" class="tv-fouls-line text-[11px] sm:text-[13px] font-black text-red-400 tabular-nums truncate">0 faute (0 point)</span>
+
+              <span id="tvFoulsName1" class="tv-fouls-line text-[11px] sm:text-[13px] font-bold text-blue-300 truncate">Joueur 2</span>
+              <span class="tv-fouls-line text-[11px] sm:text-[13px] font-bold text-blue-300">:</span>
+              <span id="tvFouls1" class="tv-fouls-line text-[11px] sm:text-[13px] font-black text-red-400 tabular-nums truncate">0 faute (0 point)</span>
             </div>
           </div>
         </div>
@@ -2146,7 +2148,8 @@
       }
 
       document.getElementById('tvFrameBadge').textContent = `Frame ${state.frameNumber}`;
-      document.getElementById('tvTableBadge').textContent = `Match ${multiStore.activeSlot + 1}`;
+      const tableBadgeEl = document.getElementById('tvTableBadge');
+      if (tableBadgeEl) tableBadgeEl.textContent = `Match ${multiStore.activeSlot + 1}`;
       document.getElementById('tvFrames0').textContent = state.players[0].frames;
       document.getElementById('tvFrames1').textContent = state.players[1].frames;
       const bestOfEl = document.getElementById('tvBestOfSelect');
@@ -2182,11 +2185,10 @@
         const fPts = parseInt(p.foulPoints, 10) || 0;
         const fMot = fCount > 1 ? 'fautes' : 'faute';
         const pMot = fPts > 1 ? 'points' : 'point';
-        const lineEl = document.getElementById(`tvFoulsLine${i}`);
-        if (lineEl) {
-          lineEl.innerHTML =
-            `${p.name} : <span class="font-black text-red-400 tabular-nums">${fCount} ${fMot} (${fPts} ${pMot})</span>`;
-        }
+        const foulsNameEl = document.getElementById(`tvFoulsName${i}`);
+        const foulsValEl = document.getElementById(`tvFouls${i}`);
+        if (foulsNameEl) foulsNameEl.textContent = p.name;
+        if (foulsValEl) foulsValEl.textContent = `${fCount} ${fMot} (${fPts} ${pMot})`;
 
         const card = document.getElementById(`cardPlayer${i}`);
         const arrow = document.getElementById(`turnArrow${i}`);
