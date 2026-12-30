@@ -1964,9 +1964,15 @@
       render();
     }
 
-    function connectCloudSync() {
-      const room = (document.getElementById('syncRoomCode').value || 'TABLE-1').trim().toUpperCase();
-      const dbUrl = (document.getElementById('syncDbUrl').value || '').trim().replace(/\/+$/, '');
+    function connectCloudSync(isAuto = false) {
+      const roomInput = document.getElementById('syncRoomCode');
+      const dbInput = document.getElementById('syncDbUrl');
+      const room = (
+        isAuto ? (syncConfig.room || 'TABLE-1') : (roomInput?.value || syncConfig.room || 'TABLE-1')
+      ).trim().toUpperCase();
+      const dbUrl = (
+        isAuto ? (syncConfig.dbUrl || '') : (dbInput?.value || syncConfig.dbUrl || '')
+      ).trim().replace(/\/+$/, '');
       if (!dbUrl.startsWith('https://')) {
         updateSyncBadge('error', 'Entre une URL Firebase valide (https://...firebasedatabase.app).');
         return;
@@ -2012,18 +2018,41 @@
           updateSyncBadge('error', 'Flux interrompu — vérifie l’URL et les règles Firebase.');
         };
         updateSyncBadge('live', `Synchronisé sur le salon ${room}.`);
-        closeModal('syncModal');
-        showToast(`Synchro active (${room})`);
+        if (!isAuto) {
+          closeModal('syncModal');
+          showToast(`Synchro active (${room})`);
+        }
       } catch (e) {
         updateSyncBadge('error', `Impossible d'ouvrir le flux : ${e.message}`);
       }
     }
 
     if (syncConfig.enabled && syncConfig.dbUrl) {
-      connectCloudSync();
+      connectCloudSync(true);
     } else {
       updateSyncBadge('idle', 'Déconnecté — mode local actif.');
     }
+
+    // Reconnexion automatique quand l'onglet redevient visible ou que le réseau revient
+    function reconnectIfIdle() {
+      if (!syncConfig.enabled || !syncConfig.dbUrl) return;
+      if (!syncSource || syncSource.readyState === EventSource.CLOSED) {
+        connectCloudSync(true);
+      } else {
+        fetch(getRoomEndpoint())
+          .then(r => (r.ok ? r.json() : null))
+          .then(data => {
+            if (data && data.match) applyRemoteSnapshot(data);
+          })
+          .catch(() => {});
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reconnectIfIdle();
+    });
+    window.addEventListener('online', reconnectIfIdle);
+    window.addEventListener('pageshow', reconnectIfIdle);
   </script>
 </body>
 </html>
