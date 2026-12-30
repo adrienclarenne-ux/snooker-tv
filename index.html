@@ -1016,12 +1016,17 @@
       transform: scale(1.008) !important;
     }
 
-    .tv-player-score {
-      padding: 0;
-      border-radius: 0;
+    .tv-player-score,
+    body:not(.device-desktop) .tv-player-score,
+    body.mode-tv .tv-player-score {
+      padding: 0 !important;
+      border-radius: 0 !important;
       background: transparent !important;
+      background-color: transparent !important;
       backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
       border: none !important;
+      box-shadow: none !important;
       letter-spacing: -0.04em;
     }
 
@@ -1173,7 +1178,7 @@
                 <span id="turnArrow0" class="absolute left-0 sm:left-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-8 sm:w-10 text-emerald-300 text-xl sm:text-2xl pointer-events-none invisible">▶</span>
               </div>
             </div>
-            <span id="tvScore0" class="tv-player-score font-black tracking-tighter text-white tabular-nums leading-none my-auto">0</span>
+            <span id="tvScore0" class="tv-player-score font-black tracking-tighter text-white tabular-nums leading-none my-auto border-0 bg-transparent shadow-none">0</span>
             <div id="playerBottomSlot0" class="min-h-[34px] flex items-center justify-center w-full"></div>
           </div>
 
@@ -1208,7 +1213,7 @@
                 <span id="turnArrow1" class="absolute left-0 sm:left-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-8 sm:w-10 text-sky-200 text-xl sm:text-2xl pointer-events-none invisible">▶</span>
               </div>
             </div>
-            <span id="tvScore1" class="tv-player-score font-black tracking-tighter text-white tabular-nums leading-none my-auto">0</span>
+            <span id="tvScore1" class="tv-player-score font-black tracking-tighter text-white tabular-nums leading-none my-auto border-0 bg-transparent shadow-none">0</span>
             <div id="playerBottomSlot1" class="min-h-[34px] flex items-center justify-center w-full"></div>
           </div>
 
