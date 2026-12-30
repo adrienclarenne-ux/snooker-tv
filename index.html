@@ -1084,9 +1084,10 @@
        MODE COMBINÉ (ISOLÉ : PAS D'IMPACT SUR MODE TV / TÉLÉCOMMANDE)
        ============================================================ */
     body.mode-combined {
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden !important;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
       display: flex;
       flex-direction: column;
     }
@@ -1360,24 +1361,31 @@
       font-size: 0.72rem !important;
     }
 
+
+    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(2) > div:first-child,
+    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(2) > div:last-child,
+    body.mode-combined #tvFoulsBox {
+      display: none !important;
+    }
+
     /* Télécommande compacte en dessous */
     body.mode-combined #remoteSection {
-      flex: 1 1 auto !important;
-      min-height: 0 !important;
+      flex: 0 0 auto !important;
+      min-height: auto !important;
       width: 100% !important;
       max-width: 100% !important;
-      padding: 2px 8px 6px !important;
+      padding: 6px 8px 14px !important;
       display: flex !important;
       flex-direction: column !important;
-      overflow: hidden !important;
+      overflow: visible !important;
     }
 
     body.mode-combined .remote-card {
-      flex: 1 1 auto !important;
-      min-height: 0 !important;
-      justify-content: space-between !important;
-      padding: 6px 8px !important;
-      gap: 4px !important;
+      flex: 0 0 auto !important;
+      min-height: auto !important;
+      justify-content: flex-start !important;
+      padding: 8px 10px !important;
+      gap: 6px !important;
       border-radius: 14px !important;
     }
 
@@ -2520,7 +2528,7 @@
         document.getElementById('btnModeRemote').className = baseTab + 'bg-gold-500 text-slateclub-950 shadow';
       } else {
         document.body.classList.add('mode-combined');
-        tvSec.classList.remove('hidden'); remSec.classList.remove('hidden');
+        tvSec.classList.remove('hidden'); remSec.classList.remove('hidden'); remSec.style.display = '';
         document.getElementById('btnModeCombined').className = baseTab + 'bg-gold-500 text-slateclub-950 shadow';
       }
 
