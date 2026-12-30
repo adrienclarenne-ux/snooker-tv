@@ -1161,19 +1161,11 @@
               <span class="text-slate-400">–</span>
               <span id="tvFrames1" class="text-sky-300">0</span>
             </span>
+            <span id="tvBestOfBadge" class="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.14em] text-slate-300/90 whitespace-nowrap leading-none mt-0.5">Au meilleur des 5</span>
             </div>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0 z-10 pr-20 sm:pr-28">
-            <select id="tvBestOfSelect" onchange="updateBestOf(this.value)" class="bg-slate-900/90 border border-white/15 text-white text-xs sm:text-sm font-bold rounded-xl px-3 py-1.5 focus:outline-none">
-              <option value="1">1 frame gagnante</option>
-              <option value="3">Au meilleur des 3 frames</option>
-              <option value="5">Au meilleur des 5 frames</option>
-              <option value="7">Au meilleur des 7 frames</option>
-              <option value="9">Au meilleur des 9 frames</option>
-            </select>
-            <button type="button" onclick="openSettingsModal()" title="Réglages" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/90 border border-white/20 hover:border-gold-400 text-slate-200 flex items-center justify-center text-lg transition-colors">⚙</button>
-          </div>
+          <div class="flex items-center gap-2 shrink-0 z-10 pr-20 sm:pr-28"></div>
         </div>
 
 
@@ -2112,7 +2104,12 @@
       document.getElementById('tvTableBadge').textContent = `Match ${multiStore.activeSlot + 1}`;
       document.getElementById('tvFrames0').textContent = state.players[0].frames;
       document.getElementById('tvFrames1').textContent = state.players[1].frames;
-      document.getElementById('tvBestOfSelect').value = String(state.bestOf);
+      const bestOfEl = document.getElementById('tvBestOfSelect');
+      if (bestOfEl) bestOfEl.value = String(state.bestOf);
+      const bestOfBadge = document.getElementById('tvBestOfBadge');
+      if (bestOfBadge) {
+        bestOfBadge.textContent = state.bestOf === 1 ? '1 frame gagnante' : `Au meilleur des ${state.bestOf}`;
+      }
       populateSlotSelects();
 
       let dots = '';
