@@ -3424,6 +3424,11 @@ body.mode-combined #remoteScoreSummary {
     if (!mainStack) {
       mainStack = document.createElement('div');
       mainStack.id = 'combinedMainStack';
+    }
+    var topBar = board.querySelector(':scope > .tv-top-bar');
+    if (topBar && topBar.nextElementSibling !== mainStack) {
+      topBar.insertAdjacentElement('afterend', mainStack);
+    } else if (!mainStack.parentElement) {
       var footerGrid = board.querySelector(':scope > .grid:last-of-type');
       board.insertBefore(mainStack, footerGrid || null);
     }
