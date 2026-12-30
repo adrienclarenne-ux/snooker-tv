@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
-  <title>Snooker Club Pro v49 — Broadcast TV</title>
+  <title>Snooker Club Pro v49 — Broadcast TV (Sync instantanée)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -1529,11 +1529,34 @@
       state.viewMode = paramView;
     }
 
+    let syncChannel = null;
+    const syncClientId = 'tab-' + Math.random().toString(36).slice(2, 10);
+    let lastLocalBroadcastTs = 0;
+
+    function broadcastLocalSync(revTs) {
+      const payload = {
+        sender: syncClientId,
+        rev: revTs || Date.now(),
+        activeSlot: multiStore.activeSlot,
+        match: state,
+      };
+      try {
+        if (syncChannel) syncChannel.postMessage(payload);
+      } catch (e) {}
+      try {
+        localStorage.setItem(STORAGE_KEY + '_live', JSON.stringify(payload));
+      } catch (e) {}
+    }
+
     function saveState() {
+      const nowRev = Date.now();
+      localRev = Math.max(localRev + 1, nowRev);
+      lastLocalBroadcastTs = localRev;
       try {
         multiStore.matches[multiStore.activeSlot] = state;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(multiStore));
       } catch (e) {}
+      broadcastLocalSync(localRev);
       scheduleCloudPush();
     }
 
@@ -2351,9 +2374,10 @@
 
     async function pushCloudSnapshot() {
       if (!syncConfig.enabled || !syncConfig.dbUrl) return;
-      localRev = Date.now();
+      localRev = Math.max(localRev, Date.now());
       const payload = {
         rev: localRev,
+        sender: syncClientId,
         activeSlot: multiStore.activeSlot,
         match: state,
       };
@@ -2376,10 +2400,12 @@
       pushCloudSnapshot();
     }
 
-    function applyRemoteSnapshot(data) {
+    function applyRemoteSnapshot(data, fromLocalBus = false) {
       if (!data || !data.match || typeof data.rev !== 'number') return;
-      if (data.rev <= lastRemoteRev || data.rev <= localRev) return;
-      lastRemoteRev = data.rev;
+      if (fromLocalBus && data.sender === syncClientId) return;
+      if (!fromLocalBus && (data.rev <= lastRemoteRev || data.rev <= localRev)) return;
+      lastRemoteRev = Math.max(lastRemoteRev, data.rev);
+      localRev = Math.max(localRev, data.rev);
       lastSyncAt = Date.now();
 
       const slot = Math.max(0, Math.min(MAX_MATCHES - 1, parseInt(data.activeSlot, 10) || 0));
@@ -2449,7 +2475,17 @@
         syncSource.addEventListener('patch', evt => {
           try {
             const msg = JSON.parse(evt.data);
-            if (msg && msg.data) applyRemoteSnapshot(msg.data);
+            if (msg && msg.data) {
+              if (msg.path === '/' || !msg.path) {
+                applyRemoteSnapshot(msg.data);
+              } else {
+                const current = { rev: Math.max(localRev, lastRemoteRev) + 1, activeSlot: multiStore.activeSlot, match: state };
+                if (msg.path === '/rev' && typeof msg.data === 'number') current.rev = msg.data;
+                if (msg.path === '/activeSlot') current.activeSlot = msg.data;
+                if (msg.path === '/match') current.match = { ...state, ...msg.data };
+                applyRemoteSnapshot(current);
+              }
+            }
           } catch (e) {}
         });
         syncSource.onerror = () => {
@@ -2465,10 +2501,41 @@
       }
     }
 
+    try {
+      if ('BroadcastChannel' in window) {
+        syncChannel = new BroadcastChannel('snooker_club_pro_live_v1');
+        syncChannel.onmessage = (evt) => {
+          if (evt && evt.data) applyRemoteSnapshot(evt.data, true);
+        };
+      }
+    } catch (e) {}
+
+    window.addEventListener('storage', (evt) => {
+      if (!evt || !evt.newValue) return;
+      if (evt.key === STORAGE_KEY + '_live') {
+        try {
+          const payload = JSON.parse(evt.newValue);
+          applyRemoteSnapshot(payload, true);
+        } catch (e) {}
+      } else if (evt.key === STORAGE_KEY) {
+        try {
+          const parsed = JSON.parse(evt.newValue);
+          const slot = Math.max(0, Math.min(MAX_MATCHES - 1, parseInt(parsed.activeSlot, 10) || 0));
+          const m = parsed.matches && parsed.matches[slot];
+          if (m) {
+            multiStore = parsed;
+            multiStore.activeSlot = slot;
+            state = { ...m, viewMode: state.viewMode };
+            render();
+          }
+        } catch (e) {}
+      }
+    });
+
     if (syncConfig.enabled && syncConfig.dbUrl) {
       connectCloudSync(true);
     } else {
-      updateSyncBadge('idle', 'Déconnecté — mode local actif.');
+      updateSyncBadge('idle', 'Local instantané (BroadcastChannel)');
     }
 
     // Reconnexion automatique quand l'onglet redevient visible ou que le réseau revient
@@ -2494,7 +2561,7 @@
     // Filet de sécurité : léger rattrapage toutes les 20 s si l'onglet est visible
     syncWatchdogTimer = setInterval(() => {
       if (document.visibilityState === 'visible') reconnectIfIdle();
-    }, 20000);
+    }, 5000);
   </script>
 
   <script>
