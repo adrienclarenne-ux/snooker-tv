@@ -814,6 +814,47 @@
     }
     .animate-pulse-soft { animation: pulse-soft 1.8s infinite ease-in-out; }
 
+    
+    /* Repli CSS minimal si le CDN Tailwind ne charge pas */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .text-center { text-align: center; }
+    .font-black { font-weight: 900; }
+    .font-bold { font-weight: 700; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+    .frame-log-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding: 4px 2px;
+      scrollbar-width: none;
+    }
+    .frame-log-strip::-webkit-scrollbar { display: none; }
+    .log-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #e2e8f0;
+      flex-shrink: 0;
+    }
+    .log-chip-foul { border-color: rgba(248, 113, 113, 0.65); color: #fecaca; background: rgba(127, 29, 29, 0.45); }
+    .log-chip-free { border-color: rgba(251, 191, 36, 0.65); color: #fef08a; background: rgba(120, 53, 15, 0.45); }
+    .log-chip-switch { border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
+    .log-chip-miss { border-color: rgba(251, 146, 60, 0.65); color: #fed7aa; background: rgba(124, 45, 18, 0.45); }
+
     .modal-backdrop {
       background: rgba(2, 7, 5, 0.82);
       backdrop-filter: blur(6px);
@@ -866,8 +907,9 @@
       <div id="matchWinnerText" class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight">Joueur 1 gagne le match</div>
       <div id="matchWinnerScore" class="px-6 py-2.5 rounded-2xl bg-black/60 border border-gold-400/50 text-4xl sm:text-6xl font-black text-gold-400 tabular-nums tracking-wider">5 – 0</div>
       <div id="matchWinnerActions" class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button onclick="copyMatchSummary()" class="px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 border border-emerald-400/50 text-white font-bold text-sm sm:text-base transition-all">Copier le résumé</button>
         <button onclick="dismissMatchWinnerOverlay()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm sm:text-base transition-all">Fermer</button>
-        <button onclick="resetMatch()" class="px-6 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slateclub-950 font-black text-sm sm:text-base shadow-lg transition-all">Nouveau match</button>
+        <button onclick="confirmResetMatch()" class="px-6 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slateclub-950 font-black text-sm sm:text-base shadow-lg transition-all">Nouveau match</button>
       </div>
     </div>
   </div>
@@ -1042,6 +1084,11 @@
         <button id="btnBallWhite"  onclick="potBallFoulMinus4()" title="Faute classique -4" class="snooker-ball snooker-ball-btn ball-white  w-14 h-14 sm:w-[70px] sm:h-[70px] text-sm sm:text-base font-black"><span>-4</span></button>
       </div>
 
+      <div id="remoteLogBar" class="flex items-center gap-2 px-1 min-h-[24px]">
+        <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 shrink-0">Journal</span>
+        <div id="remoteFrameLog" class="frame-log-strip flex-1"><span class="text-[11px] text-slate-500">Aucun coup</span></div>
+      </div>
+
       <div class="remote-actions-grid grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
         <button id="btnSwitchPlayer" onclick="switchPlayer()" class="py-2.5 px-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed border border-emerald-500/40 text-white font-bold text-xs sm:text-sm transition-all">Changement de joueur</button>
         <button id="btnFoulModal" onclick="openFoulModal()" class="py-2.5 px-2 rounded-xl bg-red-800/80 hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed border border-red-500/40 text-white font-bold text-xs sm:text-sm transition-all">Faute (4–7)</button>
@@ -1065,6 +1112,10 @@
         <h3 class="text-lg font-extrabold text-red-400 uppercase tracking-wider">Faute commise</h3>
         <button onclick="closeModal('foulModal')" class="text-slate-400 hover:text-white text-2xl leading-none px-1">&times;</button>
       </div>
+      <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-orange-500/15 border border-orange-400/40 text-xs sm:text-sm font-bold text-orange-200 cursor-pointer">
+        <input id="foulMissToggle" type="checkbox" class="w-4 h-4 accent-orange-400" />
+        <span>Foul and a Miss (remise en place)</span>
+      </label>
       <div class="grid grid-cols-4 gap-2.5">
         <button onclick="applyFoul(4)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+4</button>
         <button onclick="applyFoul(5)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+5</button>
@@ -1131,8 +1182,11 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
-        <button onclick="resetMatch()" class="px-4 py-3 rounded-xl bg-red-700/80 hover:bg-red-600 text-white font-bold text-xs sm:text-sm">Recommencer le match</button>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+        <div class="flex items-center gap-2">
+          <button onclick="confirmResetMatch()" class="px-3.5 py-3 rounded-xl bg-red-700/80 hover:bg-red-600 text-white font-bold text-xs sm:text-sm">Recommencer le match</button>
+          <button onclick="copyMatchSummary()" class="px-3 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs sm:text-sm">Résumé</button>
+        </div>
         <div class="flex items-center gap-2">
           <button onclick="applySettings(false)" class="px-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xs sm:text-sm">Appliquer</button>
           <button onclick="applySettings(true)" class="px-4 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slateclub-950 font-extrabold text-xs sm:text-sm">Nouvelle frame</button>
@@ -1160,6 +1214,9 @@
       </div>
 
       <p id="syncStatusText" class="text-xs text-slate-400">Déconnecté — mode local actif.</p>
+      <p class="text-[11px] leading-snug text-slate-500 bg-black/25 border border-white/5 rounded-xl px-3 py-2">
+        Astuce sécurité : dans Firebase, limite les règles au nœud <code class="text-emerald-300">/snooker_rooms/$room</code> pour éviter toute écriture ailleurs dans la base.
+      </p>
 
       <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
         <button onclick="disconnectCloudSync()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm">Déconnecter</button>
@@ -1203,9 +1260,11 @@
         expectingColourAfterRed: false,
         inFinalColours: false,
         finalColourIndex: 0,
+        respottedBlack: false,
         freeBallActive: false,
         currentBreak: 0,
         breakBalls: [],
+        frameLog: [],
         matchWinner: null,
         undoStack: [],
       };
@@ -1309,13 +1368,21 @@
         expectingColourAfterRed: state.expectingColourAfterRed,
         inFinalColours: state.inFinalColours,
         finalColourIndex: state.finalColourIndex,
+        respottedBlack: Boolean(state.respottedBlack),
         freeBallActive: state.freeBallActive,
         currentBreak: state.currentBreak,
-        breakBalls: state.breakBalls,
+        breakBalls: [...(state.breakBalls || [])],
+        frameLog: [...(state.frameLog || [])],
         matchWinner: state.matchWinner,
       });
       state.undoStack.push(snap);
       if (state.undoStack.length > 60) state.undoStack.shift();
+    }
+
+    function addFrameLog(text, type = 'pot') {
+      if (!Array.isArray(state.frameLog)) state.frameLog = [];
+      state.frameLog.unshift({ text, type });
+      if (state.frameLog.length > 24) state.frameLog.pop();
     }
 
     function undo() {
@@ -1327,6 +1394,7 @@
     }
 
     function getRemainingPoints() {
+      if (state.respottedBlack) return 7;
       if (state.inFinalColours) {
         let total = 0;
         for (let i = state.finalColourIndex; i < COLOUR_ORDER.length; i++) total += BALLS[COLOUR_ORDER[i]].value;
@@ -1348,10 +1416,23 @@
         p.score += pts;
         state.currentBreak += pts;
         state.breakBalls.push(ballKey);
+        addFrameLog(`Free ${ball.label} (+${pts})`, 'free');
         if (state.currentBreak > p.highBreak) p.highBreak = state.currentBreak;
         if (!state.inFinalColours) state.expectingColourAfterRed = true;
         state.freeBallActive = false;
         saveState(); render();
+        return;
+      }
+
+      if (state.respottedBlack) {
+        if (ballKey !== 'black') return;
+        p.score += 7;
+        state.currentBreak += 7;
+        state.breakBalls.push('black');
+        addFrameLog('Noire décisive (+7)', 'pot');
+        if (state.currentBreak > p.highBreak) p.highBreak = state.currentBreak;
+        state.respottedBlack = false;
+        completeCurrentFrame();
         return;
       }
 
@@ -1361,10 +1442,19 @@
         p.score += ball.value;
         state.currentBreak += ball.value;
         state.breakBalls.push(ballKey);
+        addFrameLog(`${ball.name} (+${ball.value})`, 'pot');
         if (state.currentBreak > p.highBreak) p.highBreak = state.currentBreak;
         state.finalColourIndex += 1;
 
         if (state.finalColourIndex >= COLOUR_ORDER.length) {
+          if (state.players[0].score === state.players[1].score) {
+            state.respottedBlack = true;
+            state.finalColourIndex = COLOUR_ORDER.length - 1;
+            addFrameLog('Égalité — Noire remise', 'free');
+            saveState(); render();
+            showToast('Égalité ! Noire remise en jeu');
+            return;
+          }
           completeCurrentFrame();
           return;
         }
@@ -1373,6 +1463,7 @@
         p.score += ball.value;
         state.currentBreak += ball.value;
         state.breakBalls.push(ballKey);
+        addFrameLog(`${ball.name} (+${ball.value})`, 'pot');
         if (state.currentBreak > p.highBreak) p.highBreak = state.currentBreak;
         state.expectingColourAfterRed = false;
         if (state.redsRemaining === 0) { state.inFinalColours = true; state.finalColourIndex = 0; }
@@ -1382,6 +1473,7 @@
         state.currentBreak += 1;
         state.breakBalls.push('red');
         state.redsRemaining -= 1;
+        addFrameLog('Rouge (+1)', 'pot');
         if (state.currentBreak > p.highBreak) p.highBreak = state.currentBreak;
         state.expectingColourAfterRed = true;
       }
@@ -1393,6 +1485,7 @@
       if (state.matchWinner !== null && state.matchWinner !== undefined) return;
       pushUndo();
       state.activePlayer = state.activePlayer === 0 ? 1 : 0;
+      addFrameLog(`Tour → ${state.players[state.activePlayer].name}`, 'switch');
       state.currentBreak = 0;
       state.breakBalls = [];
       state.expectingColourAfterRed = false;
@@ -1421,6 +1514,9 @@
     function applyFoul(points) {
       if (state.matchWinner !== null && state.matchWinner !== undefined) return;
       const pts = parseInt(points, 10) || 4;
+      const missEl = document.getElementById('foulMissToggle');
+      const isMiss = Boolean(missEl && missEl.checked);
+      if (missEl) missEl.checked = false;
       closeModal('foulModal');
       pushUndo();
       const offender = state.activePlayer;
@@ -1433,8 +1529,9 @@
       state.currentBreak = 0;
       state.breakBalls = [];
       state.activePlayer = opponent;
+      addFrameLog(isMiss ? `Faute & Miss +${pts}` : `Faute +${pts}`, isMiss ? 'miss' : 'foul');
       saveState(); render();
-      showToast(`Faute +${points} (${state.players[opponent].name})`);
+      showToast(isMiss ? `Foul & Miss +${pts} (${state.players[opponent].name})` : `Faute +${points} (${state.players[opponent].name})`);
     }
 
     function getFramesToWin() {
@@ -1470,9 +1567,11 @@
       state.expectingColourAfterRed = false;
       state.inFinalColours = false;
       state.finalColourIndex = 0;
+      state.respottedBlack = false;
       state.freeBallActive = false;
       state.currentBreak = 0;
       state.breakBalls = [];
+      state.frameLog = [];
       state.activePlayer = (state.frameNumber - 1) % 2;
       saveState();
       render();
@@ -1503,11 +1602,51 @@
 
     function finishFrameAuto() {
       if (state.matchWinner !== null && state.matchWinner !== undefined) {
-        resetMatch();
+        confirmResetMatch();
         return;
       }
+      if (state.players[0].score === state.players[1].score && !state.respottedBlack) {
+        if (confirm('Score à égalité ! OK = remettre la noire en jeu, Annuler = ne rien faire.')) {
+          pushUndo();
+          state.inFinalColours = true;
+          state.finalColourIndex = COLOUR_ORDER.length - 1;
+          state.respottedBlack = true;
+          state.expectingColourAfterRed = false;
+          state.redsRemaining = 0;
+          addFrameLog('Égalité — Noire remise', 'free');
+          saveState(); render();
+          showToast('Noire remise en jeu');
+        }
+        return;
+      }
+      if (!confirm(`Clore la Frame ${state.frameNumber} (${state.players[0].score} – ${state.players[1].score}) ?`)) return;
       pushUndo();
       completeCurrentFrame();
+    }
+
+    function confirmResetMatch() {
+      if (confirm('Recommencer le match à zéro ? Les scores et frames seront effacés.')) {
+        resetMatch();
+      }
+    }
+
+    function copyMatchSummary() {
+      const p0 = state.players[0];
+      const p1 = state.players[1];
+      const summary = [
+        `Snooker Club Pro — Match ${multiStore.activeSlot + 1} (Best of ${state.bestOf})`,
+        `${p0.name} ${p0.frames} – ${p1.frames} ${p1.name}`,
+        `Frame ${state.frameNumber} : ${p0.score} – ${p1.score}`,
+        `Breaks max : ${p0.name} ${p0.highBreak} | ${p1.name} ${p1.highBreak}`,
+        `Fautes : ${p0.name} ${p0.fouls || 0} (${p0.foulPoints || 0} pts) | ${p1.name} ${p1.fouls || 0} (${p1.foulPoints || 0} pts)`,
+      ].join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(summary)
+          .then(() => showToast('Résumé copié !'))
+          .catch(() => window.prompt('Copie ce résumé :', summary));
+      } else {
+        window.prompt('Copie ce résumé :', summary);
+      }
     }
 
     function openSettingsModal() {
@@ -1819,6 +1958,20 @@
       document.getElementById('undoSubLabel').textContent = isMatchOver
         ? 'Terminé'
         : `${state.undoStack.length} coup${state.undoStack.length > 1 ? 's' : ''}`;
+      const logEl = document.getElementById('remoteFrameLog');
+      if (logEl) {
+        const log = Array.isArray(state.frameLog) ? state.frameLog : [];
+        logEl.innerHTML = log.length
+          ? log.map(item => {
+              const cls = item.type === 'foul' ? 'log-chip log-chip-foul'
+                : item.type === 'miss' ? 'log-chip log-chip-miss'
+                : item.type === 'free' ? 'log-chip log-chip-free'
+                : item.type === 'switch' ? 'log-chip log-chip-switch'
+                : 'log-chip';
+              return `<span class="${cls}">${item.text}</span>`;
+            }).join('')
+          : '<span class="text-[11px] text-slate-500">Aucun coup</span>';
+      }
       document.getElementById('remoteFreeBallPill').classList.toggle('hidden', isMatchOver || !state.freeBallActive);
       document.getElementById('btnFreeBallSub').textContent = state.freeBallActive ? 'Désactiver' : 'Activer';
 
@@ -1853,6 +2006,8 @@
     let syncPushTimer = null;
     let lastRemoteRev = 0;
     let localRev = Date.now();
+    let lastSyncAt = 0;
+    let syncWatchdogTimer = null;
 
     function loadSyncConfig() {
       try {
@@ -1928,6 +2083,7 @@
           body: JSON.stringify(payload),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        lastSyncAt = Date.now();
       } catch (e) {
         updateSyncBadge('error', `Erreur d'envoi (${e.message}). Vérifie les règles Firebase.`);
       }
@@ -1943,6 +2099,7 @@
       if (!data || !data.match || typeof data.rev !== 'number') return;
       if (data.rev <= lastRemoteRev || data.rev <= localRev) return;
       lastRemoteRev = data.rev;
+      lastSyncAt = Date.now();
 
       const slot = Math.max(0, Math.min(MAX_MATCHES - 1, parseInt(data.activeSlot, 10) || 0));
       multiStore.activeSlot = slot;
@@ -2053,6 +2210,10 @@
     });
     window.addEventListener('online', reconnectIfIdle);
     window.addEventListener('pageshow', reconnectIfIdle);
+    // Filet de sécurité : léger rattrapage toutes les 20 s si l'onglet est visible
+    syncWatchdogTimer = setInterval(() => {
+      if (document.visibilityState === 'visible') reconnectIfIdle();
+    }, 20000);
   </script>
 </body>
 </html>
