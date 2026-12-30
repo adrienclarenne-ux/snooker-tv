@@ -1081,7 +1081,7 @@
 
 
     /* ============================================================
-       MODE COMBINÉ (v20 : 2 encarts strictement 50/50 + Écart & Restants côte à côte dessous)
+       MODE COMBINÉ (v21 : 2 encarts 50/50 + Écart & Restants côte à côte + header compact)
        ============================================================ */
     body.mode-combined {
       min-height: 100vh;
@@ -1092,8 +1092,26 @@
       flex-direction: column;
     }
 
+    /* Header compact sur mobile en mode combiné */
     body.mode-combined header {
       flex: 0 0 auto;
+      padding: 4px 8px !important;
+      gap: 4px !important;
+    }
+    body.mode-combined #wakeLockBadge {
+      display: none !important;
+    }
+    body.mode-combined #matchSlotSelect {
+      max-width: 74px !important;
+      font-size: 10px !important;
+    }
+    body.mode-combined #btnSyncOpen {
+      padding: 4px 7px !important;
+      font-size: 10px !important;
+    }
+    body.mode-combined #btnSettingsOpen {
+      padding: 4px 7px !important;
+      font-size: 10px !important;
     }
 
     body.mode-combined #tvSection {
@@ -1156,13 +1174,10 @@
       gap: 4px !important;
     }
 
-    /* Grille principale : 2 colonnes strictement identiques (50% / 50%), puis centre dessous */
+    /* Corps principal : 2 colonnes 50/50 exactes via flex-wrap (immunisé contre Tailwind grid) */
     body.mode-combined .tv-board-16x9 > .grid:first-of-type {
-      display: grid !important;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-      grid-template-areas:
-        "p0 p1"
-        "center center" !important;
+      display: flex !important;
+      flex-wrap: wrap !important;
       gap: 6px !important;
       align-items: stretch !important;
       padding: 0 !important;
@@ -1177,27 +1192,24 @@
     body.mode-combined #cardPlayer1.tv-card-active,
     body.mode-combined #cardPlayer0:not(.tv-card-active),
     body.mode-combined #cardPlayer1:not(.tv-card-active) {
-      display: flex !important;
-      visibility: visible !important;
-      opacity: 1 !important;
-      grid-column: auto !important;
-      width: 100% !important;
-      max-width: 100% !important;
+      flex: 1 1 calc(50% - 3px) !important;
+      width: calc(50% - 3px) !important;
+      max-width: calc(50% - 3px) !important;
       min-width: 0 !important;
-      min-height: 0 !important;
+      min-height: 118px !important;
       max-height: none !important;
       padding: 8px 6px !important;
       border-radius: 14px !important;
       border-width: 2px !important;
       transform: none !important;
-      gap: 4px !important;
+      display: flex !important;
+      flex-direction: column !important;
       justify-content: space-between !important;
+      align-items: center !important;
+      gap: 4px !important;
       overflow: hidden !important;
       box-sizing: border-box !important;
     }
-
-    body.mode-combined #cardPlayer0 { grid-area: p0; }
-    body.mode-combined #cardPlayer1 { grid-area: p1; }
 
     body.mode-combined #turnLabel0,
     body.mode-combined #turnLabel1 {
@@ -1207,7 +1219,7 @@
     body.mode-combined #tvName0,
     body.mode-combined #tvName1 {
       font-size: clamp(0.9rem, 3.8vw, 1.3rem) !important;
-      padding: 0 16px !important;
+      padding: 0 14px !important;
       min-height: 0 !important;
       min-width: 0 !important;
       max-width: 100% !important;
@@ -1223,8 +1235,8 @@
 
     body.mode-combined #turnArrow0,
     body.mode-combined #turnArrow1 {
-      width: 16px !important;
-      font-size: 0.78rem !important;
+      width: 14px !important;
+      font-size: 0.75rem !important;
     }
 
     body.mode-combined .tv-player-score,
@@ -1246,27 +1258,26 @@
     }
 
     body.mode-combined #tvBreakPill {
-      padding: 2px 8px !important;
+      padding: 2px 7px !important;
       gap: 4px !important;
       max-width: 100% !important;
     }
 
     body.mode-combined #tvBreakPill span:first-child {
-      font-size: 0.66rem !important;
+      font-size: 0.62rem !important;
       white-space: nowrap !important;
     }
 
     body.mode-combined #tvBreakValue {
-      font-size: 0.86rem !important;
+      font-size: 0.82rem !important;
     }
 
-    /* Écart & Points restants côte à côte (50% / 50%) juste sous les deux encarts de score */
+    /* Écart & Points restants côte à côte (50% / 50%) sur la ligne suivante */
     body.mode-combined .tv-board-16x9 > .grid:first-of-type > .md\:col-span-2 {
-      grid-area: center;
-      grid-column: auto !important;
+      flex: 0 0 100% !important;
       width: 100% !important;
-      display: grid !important;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+      display: flex !important;
+      flex-direction: row !important;
       gap: 6px !important;
       padding: 0 !important;
       margin: 0 !important;
@@ -1277,10 +1288,15 @@
     }
 
     body.mode-combined .tv-board-16x9 > .grid:first-of-type > .md\:col-span-2 > div:first-child {
-      display: contents !important;
+      display: flex !important;
+      flex-direction: row !important;
+      gap: 6px !important;
+      width: 100% !important;
+      padding-top: 0 !important;
     }
 
     body.mode-combined .tv-board-16x9 > .grid:first-of-type > .md\:col-span-2 > div:first-child > div {
+      flex: 1 1 0 !important;
       display: flex !important;
       flex-direction: column !important;
       align-items: center !important;
@@ -1291,7 +1307,6 @@
       background: rgba(3, 10, 8, 0.78) !important;
       border: 1px solid rgba(255, 255, 255, 0.14) !important;
       min-width: 0 !important;
-      width: 100% !important;
       box-sizing: border-box !important;
     }
 
@@ -1350,7 +1365,7 @@
       min-height: auto !important;
       width: 100% !important;
       max-width: 100% !important;
-      padding: 6px 6px 16px !important;
+      padding: 6px 6px 24px !important;
       display: flex !important;
       flex-direction: column !important;
       overflow: visible !important;
@@ -1436,7 +1451,7 @@
       font-size: 0.82rem !important;
     }
 
-  </style>
+</style>
 </head>
 <body class="baize-bg flex flex-col">
 
@@ -3164,5 +3179,70 @@
 
         WakeLockManager.init();
   </script>
+
+<style id="combinedOverride">
+/* v22 — Override final mode combiné (priorité absolue) */
+body.mode-combined .tv-board-16x9 {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  padding: 6px !important;
+  min-height: 0 !important;
+  height: auto !important;
+}
+body.mode-combined .tv-board-16x9 > div.grid:nth-of-type(1) {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  width: 100% !important;
+  align-items: stretch !important;
+}
+body.mode-combined #cardPlayer0,
+body.mode-combined #cardPlayer1 {
+  order: 1;
+  flex: 0 0 calc(50% - 3px) !important;
+  width: calc(50% - 3px) !important;
+  max-width: calc(50% - 3px) !important;
+  min-width: 0 !important;
+  min-height: 112px !important;
+  height: auto !important;
+  max-height: none !important;
+  margin: 0 !important;
+}
+body.mode-combined #cardPlayer0 ~ div:not(#cardPlayer1) {
+  order: 2;
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 6px !important;
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+  min-height: 0 !important;
+}
+body.mode-combined #cardPlayer0 ~ div:not(#cardPlayer1) > div:first-child {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 6px !important;
+  width: 100% !important;
+  padding-top: 0 !important;
+}
+body.mode-combined #cardPlayer0 ~ div:not(#cardPlayer1) > div:first-child > div {
+  flex: 1 1 0 !important;
+  padding: 6px 8px !important;
+  border-radius: 12px !important;
+  background: rgba(3, 10, 8, 0.82) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+body.mode-combined #cardPlayer0 ~ div:not(#cardPlayer1) > div:last-child,
+body.mode-combined #cardPlayer0 ~ div:not(#cardPlayer1) .w-20,
+body.mode-combined #cardPlayer0 ~ div:not(#cardPlayer1) .w-24 {
+  display: none !important;
+}
+body.mode-combined #remoteSection {
+  padding-bottom: 84px !important;
+}
+</style>
+
 </body>
 </html>
