@@ -1154,37 +1154,57 @@
       gap: 5px !important;
     }
 
-    /* Scores côte à côte en mode combiné */
+    /* Bloc principal en mode combiné :
+       Ligne 1 : Joueur 1 et Joueur 2 côte à côte
+       Ligne 2 : Écart et Points restants côte à côte en dessous */
     body.mode-combined .tv-board-16x9 > .grid:nth-of-type(1) {
       display: grid !important;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      grid-template-areas:
+        "p0 p1"
+        "center center" !important;
       gap: 6px !important;
       align-items: stretch !important;
       padding: 0 !important;
       margin: 0 !important;
     }
 
-    body.mode-combined #cardPlayer0,
-    body.mode-combined #cardPlayer1 {
-      grid-column: span 1 / span 1 !important;
+    body.mode-combined #cardPlayer0 {
+      grid-area: p0;
+      grid-column: auto !important;
       min-height: 0 !important;
       max-height: none !important;
-      padding: 6px 6px !important;
+      padding: 6px 8px !important;
       border-radius: 14px !important;
       gap: 2px !important;
       justify-content: space-between !important;
       overflow: visible !important;
     }
 
-    body.mode-combined #cardPlayer0 { order: 1; }
-    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(1) > .md\:col-span-2 {
-      order: 2;
-      grid-column: span 1 / span 1 !important;
-      padding: 2px 4px !important;
+    body.mode-combined #cardPlayer1 {
+      grid-area: p1;
+      grid-column: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      padding: 6px 8px !important;
+      border-radius: 14px !important;
       gap: 2px !important;
-      justify-content: center !important;
+      justify-content: space-between !important;
+      overflow: visible !important;
     }
-    body.mode-combined #cardPlayer1 { order: 3; }
+
+    body.mode-combined .tv-board-16x9 > .grid:nth-of-type(1) > .md\:col-span-2 {
+      grid-area: center;
+      grid-column: auto !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-around !important;
+      padding: 4px 8px !important;
+      gap: 10px !important;
+      border-radius: 12px !important;
+      background: rgba(0, 0, 0, 0.35) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    }
 
     body.mode-combined #turnLabel0,
     body.mode-combined #turnLabel1 {
@@ -1193,7 +1213,7 @@
 
     body.mode-combined #tvName0,
     body.mode-combined #tvName1 {
-      font-size: clamp(0.85rem, 3.6vw, 1.25rem) !important;
+      font-size: clamp(0.9rem, 3.8vw, 1.3rem) !important;
       padding: 0 18px !important;
       min-height: 0 !important;
     }
@@ -1206,7 +1226,7 @@
     body.mode-combined #turnArrow0,
     body.mode-combined #turnArrow1 {
       width: 16px !important;
-      font-size: 0.75rem !important;
+      font-size: 0.78rem !important;
     }
 
     body.mode-combined .tv-player-score,
@@ -1215,7 +1235,7 @@
       display: block !important;
       visibility: visible !important;
       opacity: 1 !important;
-      font-size: clamp(2.1rem, 9.5vw, 3.4rem) !important;
+      font-size: clamp(2.1rem, 9.5vw, 3.3rem) !important;
       line-height: 1.05 !important;
       margin: 2px 0 !important;
       color: #ffffff !important;
@@ -1239,41 +1259,34 @@
       font-size: 0.82rem !important;
     }
 
-    /* Colonne centrale compacte */
     body.mode-combined .tv-board-16x9 > .grid:nth-of-type(1) > .md\:col-span-2 > div:first-child {
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-around !important;
+      width: 100% !important;
       padding-top: 0 !important;
-      gap: 4px !important;
+      gap: 12px !important;
     }
 
     body.mode-combined .tv-board-16x9 > .grid:nth-of-type(1) > .md\:col-span-2 .text-xs {
-      font-size: 0.62rem !important;
+      font-size: 0.68rem !important;
     }
 
     body.mode-combined #tvAheadValue,
     body.mode-combined #tvRemainingValue {
-      font-size: clamp(1.15rem, 4.6vw, 1.65rem) !important;
+      font-size: clamp(1.2rem, 4.8vw, 1.7rem) !important;
       line-height: 1 !important;
     }
 
     body.mode-combined .tv-board-16x9 > .grid:nth-of-type(1) > .md\:col-span-2 .w-20 {
-      width: 36px !important;
-      margin-top: 1px !important;
+      display: none !important;
     }
 
     body.mode-combined .tv-board-16x9 > .grid:nth-of-type(1) > .md\:col-span-2 > div:last-child {
-      min-height: 0 !important;
+      display: none !important;
     }
 
-    body.mode-combined #tvSnookerAlert {
-      padding: 2px 5px !important;
-      border-radius: 8px !important;
-    }
-
-    body.mode-combined #tvSnookerAlertText {
-      font-size: 0.6rem !important;
-    }
-
-    /* Pied TV : billes en haut, puis Break max et Fautes côte à côte ; pas de boules de break */
+    /* Pied TV : billes en haut, puis Break max et Fautes côte à côte (~demi-largeur chacun) */
     body.mode-combined #tvBreakBalls {
       display: none !important;
     }
@@ -1286,21 +1299,23 @@
     }
 
     body.mode-combined .tv-board-16x9 > .grid:nth-of-type(2) > div:nth-child(2) {
-      grid-column: span 2 / span 2 !important;
+      grid-column: 1 / -1 !important;
       order: 1;
     }
 
     body.mode-combined .tv-board-16x9 > .grid:nth-of-type(2) > div:first-child {
-      grid-column: 1 !important;
+      grid-column: 1 / 2 !important;
       order: 2;
       justify-content: stretch !important;
+      width: 100% !important;
     }
 
     body.mode-combined .tv-board-16x9 > .grid:nth-of-type(2) > div:last-child {
-      grid-column: 2 !important;
+      grid-column: 2 / 3 !important;
       order: 3;
       justify-content: stretch !important;
       transform: none !important;
+      width: 100% !important;
     }
 
     body.mode-combined .tv-board-16x9 > .grid:nth-of-type(2) > div:first-child > div,
@@ -1311,13 +1326,13 @@
       padding: 6px 8px !important;
       margin: 0 !important;
       border-radius: 12px !important;
-      grid-template-columns: minmax(0, 1fr) auto !important;
-      gap: 2px 6px !important;
+      grid-template-columns: minmax(0, 1fr) auto auto !important;
+      gap: 2px 3px !important;
     }
 
     body.mode-combined .tv-board-16x9 > .grid:nth-of-type(2) .text-xs,
     body.mode-combined .tv-board-16x9 > .grid:nth-of-type(2) .tv-fouls-line {
-      font-size: 0.68rem !important;
+      font-size: 0.65rem !important;
       line-height: 1.2 !important;
     }
 
@@ -1327,7 +1342,7 @@
     body.mode-combined .tv-board-16x9 > .grid:nth-of-type(2) #tvFouls1 {
       padding-left: 0 !important;
       text-align: right !important;
-      font-size: 0.72rem !important;
+      font-size: 0.68rem !important;
     }
 
     body.mode-combined .tv-board-16x9 .tray-ball.snooker-ball {
