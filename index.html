@@ -966,10 +966,9 @@
           <div id="cardPlayer0" class="tv-card-p0 md:col-span-5 rounded-3xl px-4 py-4 sm:px-6 sm:py-5 min-h-[300px] sm:min-h-[360px] lg:min-h-[420px] max-h-[520px] flex flex-col items-center justify-between gap-2 text-center relative overflow-hidden ">
             <div class="flex flex-col items-center gap-1.5 w-full">
               <span id="turnLabel0" class="px-3.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">À la table</span>
-              <div class="relative flex items-center justify-center w-full">
-                <span id="turnArrow0" class="inline-flex items-center justify-center w-8 sm:w-10 text-emerald-400 text-2xl sm:text-3xl animate-pulse-soft shrink-0 invisible">▶</span>
-                <input id="tvName0" type="text" maxlength="20" onchange="updatePlayerName(0, this.value)" class="inline-editable font-black text-2xl sm:text-4xl lg:text-5xl tracking-tight text-center text-white max-w-full" />
-                <span aria-hidden="true" class="hidden sm:inline-block w-8 sm:w-10 shrink-0 opacity-0 pointer-events-none">▶</span>
+              <div class="relative flex items-center justify-center w-full min-h-[3.25rem] sm:min-h-[4rem]">
+                <input id="tvName0" type="text" maxlength="20" onchange="updatePlayerName(0, this.value)" class="inline-editable w-full px-10 sm:px-12 font-black text-2xl sm:text-4xl lg:text-5xl tracking-tight text-center text-white" />
+                <span id="turnArrow0" class="absolute left-0 sm:left-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-8 sm:w-10 text-emerald-400 text-2xl sm:text-3xl animate-pulse-soft pointer-events-none invisible">▶</span>
               </div>
             </div>
             <span id="tvScore0" class="tv-player-score font-black tracking-tighter text-white tabular-nums leading-none my-auto">0</span>
@@ -1002,10 +1001,9 @@
           <div id="cardPlayer1" class="tv-card-p1 md:col-span-5 rounded-3xl px-4 py-4 sm:px-6 sm:py-5 min-h-[300px] sm:min-h-[360px] lg:min-h-[420px] max-h-[520px] flex flex-col items-center justify-between gap-2 text-center relative overflow-hidden ">
             <div class="flex flex-col items-center gap-1.5 w-full">
               <span id="turnLabel1" class="px-3.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-slate-800/90 text-slate-300 border border-white/10">En attente</span>
-              <div class="relative flex items-center justify-center w-full">
-                <span id="turnArrow1" class="inline-flex items-center justify-center w-8 sm:w-10 text-sky-300 text-2xl sm:text-3xl animate-pulse-soft shrink-0 invisible">▶</span>
-                <input id="tvName1" type="text" maxlength="20" onchange="updatePlayerName(1, this.value)" class="inline-editable font-black text-2xl sm:text-4xl lg:text-5xl tracking-tight text-center text-white max-w-full" />
-                <span aria-hidden="true" class="hidden sm:inline-block w-8 sm:w-10 shrink-0 opacity-0 pointer-events-none">▶</span>
+              <div class="relative flex items-center justify-center w-full min-h-[3.25rem] sm:min-h-[4rem]">
+                <input id="tvName1" type="text" maxlength="20" onchange="updatePlayerName(1, this.value)" class="inline-editable w-full px-10 sm:px-12 font-black text-2xl sm:text-4xl lg:text-5xl tracking-tight text-center text-white" />
+                <span id="turnArrow1" class="absolute left-0 sm:left-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-8 sm:w-10 text-sky-300 text-2xl sm:text-3xl animate-pulse-soft pointer-events-none invisible">▶</span>
               </div>
             </div>
             <span id="tvScore1" class="tv-player-score font-black tracking-tighter text-white tabular-nums leading-none my-auto">0</span>
