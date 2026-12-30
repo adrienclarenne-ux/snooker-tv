@@ -855,6 +855,101 @@
     .log-chip-switch { border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
     .log-chip-miss { border-color: rgba(251, 146, 60, 0.65); color: #fed7aa; background: rgba(124, 45, 18, 0.45); }
 
+
+    /* ============================================================
+       ADAPTATION ÉCRAN PC / BUREAU (hors iPad & tactile)
+       Détection CSS via classe .device-desktop posée en JS
+       ============================================================ */
+    body.device-desktop.mode-tv .tv-board-16x9 {
+      padding: clamp(20px, 2.4vw, 40px);
+    }
+
+    body.mode-tv .tv-board-16x9 {
+      /* Sur TV / stick kiosk, garder la mise en page fluide */
+    }
+
+    body.device-desktop #tvFramesPill {
+      transform: scale(1.65);
+      transform-origin: top center;
+      margin-top: 1.5rem;
+    }
+
+    body.device-desktop .tv-top-bar {
+      min-height: 58px;
+    }
+
+    body.device-desktop #tvFrameBadge,
+    body.device-desktop #tvTableBadge {
+      font-size: 1.15rem;
+      padding: 0.55rem 1.1rem;
+    }
+
+    body.device-desktop #tvBestOfSelect {
+      font-size: 1rem;
+      padding: 0.55rem 0.9rem;
+    }
+
+    body.device-desktop .tv-card-p0,
+    body.device-desktop .tv-card-p1 {
+      min-height: 440px;
+      max-height: 640px;
+      padding: 1.75rem 2rem;
+    }
+
+    body.device-desktop .score-size-xxl .tv-player-score {
+      font-size: clamp(7.5rem, 13.5vw, 14rem);
+    }
+    body.device-desktop .score-size-large .tv-player-score {
+      font-size: clamp(6.5rem, 11.5vw, 11.5rem);
+    }
+    body.device-desktop .score-size-normal .tv-player-score {
+      font-size: clamp(5.5rem, 9.5vw, 9.25rem);
+    }
+
+    body.device-desktop #tvAheadValue,
+    body.device-desktop #tvRemainingValue {
+      font-size: clamp(3.75rem, 5.4vw, 5.75rem);
+      line-height: 1;
+    }
+
+    body.device-desktop #tvAheadValue {
+      margin-top: 0.35rem;
+    }
+
+    body.device-desktop .md\:col-span-2 .text-xs.sm\:text-sm.font-bold {
+      font-size: 1.25rem;
+      letter-spacing: 0.02em;
+    }
+
+    body.device-desktop .md\:col-span-3 > div {
+      max-width: 470px;
+      padding: 0.9rem 1.25rem;
+      gap: 0.35rem;
+    }
+
+    body.device-desktop #tvHighBreakLabel0,
+    body.device-desktop #tvHighBreakLabel1,
+    body.device-desktop #tvFoulsLine0,
+    body.device-desktop #tvFoulsLine1 {
+      font-size: 1.15rem;
+      line-height: 1.35;
+    }
+
+    body.device-desktop #tvHighBreak0,
+    body.device-desktop #tvHighBreak1 {
+      font-size: 1.45rem;
+    }
+
+    body.device-desktop #trayRedsCount {
+      font-size: 1.75rem;
+    }
+
+    body.device-desktop .tv-board-16x9 .tray-ball.snooker-ball {
+      width: 3.75rem;
+      height: 3.75rem;
+      font-size: 1.25rem;
+    }
+
     .modal-backdrop {
       background: rgba(2, 7, 5, 0.82);
       backdrop-filter: blur(6px);
@@ -2432,7 +2527,26 @@
       return { init, requestWakeLock, getMode: () => lastMode };
     })();
 
-    WakeLockManager.init();
+
+    // --- Détection format écran (PC / TV / stick kiosk vs iPad / tablette tactile) ---
+    (function setupDeviceClass() {
+      function applyDeviceClass() {
+        const ua = navigator.userAgent || '';
+        const isIPad = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isAndroidTablet = /Android/i.test(ua) && !/Mobile/i.test(ua);
+        const isTVOrStick = /SmartTV|TV|AFT|FireTV|CrKey|Chromecast|BRAVIA|Web0S|Tizen|AppleTV|Kiosk/i.test(ua);
+        const hasCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        const isWideScreen = Math.max(window.innerWidth || 0, screen.width || 0) >= 1200;
+        const isWideDesktop = (isTVOrStick || (window.innerWidth >= 1200 && !isIPad && !isAndroidTablet && !hasCoarsePointer))
+          || (isTVOrStick && isWideScreen);
+        document.body.classList.toggle('device-desktop', isWideDesktop);
+      }
+      applyDeviceClass();
+      window.addEventListener('resize', applyDeviceClass, { passive: true });
+      window.addEventListener('orientationchange', applyDeviceClass, { passive: true });
+    })();
+
+        WakeLockManager.init();
   </script>
 </body>
 </html>
