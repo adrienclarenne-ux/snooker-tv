@@ -4531,6 +4531,67 @@ body.device-iphone.mode-combined .remote-actions-grid > button:last-child {
   font-size: 0.86rem !important;
 }
 
+/* ============================================================
+   v52 — MODE COMBINÉ : GARANTIR LA VISIBILITÉ DE « Clore Frame »
+   Sans débordement ni rognage en bas de la télécommande
+   ============================================================ */
+body.mode-combined .remote-card {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  overflow: hidden !important;
+}
+
+body.mode-combined .remote-actions-grid {
+  flex: 0 0 auto !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-rows: auto auto auto !important;
+  gap: 5px !important;
+  align-content: end !important;
+  width: 100% !important;
+  padding-top: 2px !important;
+  min-height: 0 !important;
+}
+
+body.mode-combined .remote-actions-grid > button {
+  height: auto !important;
+  min-height: 36px !important;
+  padding: 5px 8px !important;
+  margin: 0 !important;
+}
+
+body.mode-combined #btnCloseFrame {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  grid-column: span 2 / span 2 !important;
+  width: 100% !important;
+  min-height: 40px !important;
+  padding: 7px 12px !important;
+  margin-top: 1px !important;
+  font-size: 0.9rem !important;
+  font-weight: 800 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  flex-shrink: 0 !important;
+}
+
+body.device-iphone.mode-combined #cardPlayer0,
+body.device-iphone.mode-combined #cardPlayer1 {
+  height: clamp(160px, 20dvh, 210px) !important;
+  min-height: 160px !important;
+}
+
+body.device-iphone.mode-combined .balls-grid {
+  flex: 0 0 auto !important;
+  padding: 2px 0 !important;
+}
+
+body.device-iphone.mode-combined #remoteSection {
+  justify-content: flex-start !important;
+}
+
 </style>
 
 <script id="combinedLayoutHook">
