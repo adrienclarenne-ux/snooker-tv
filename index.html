@@ -1887,7 +1887,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       </div>
 
       <div class="balls-grid grid grid-cols-4 sm:grid-cols-7 gap-3 sm:gap-4 justify-items-center py-1">
-        <button id="btnBallRed"    onclick="potBall('red')"    class="snooker-ball snooker-ball-btn ball-red    w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span>1</span></button>
+        <button id="btnBallRed"    onclick="potBall('red')"    title="Appui long : 2 rouges ou plus" class="snooker-ball snooker-ball-btn ball-red    w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg relative"><span>1</span><span style="position:absolute;bottom:2px;font-size:8px;line-height:1;font-weight:900;opacity:.85;pointer-events:none">2R+</span></button>
         <button id="btnBallYellow" onclick="potBall('yellow')" class="snooker-ball snooker-ball-btn ball-yellow w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span>2</span></button>
         <button id="btnBallGreen"  onclick="potBall('green')"  class="snooker-ball snooker-ball-btn ball-green  w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span>3</span></button>
         <button id="btnBallBrown"  onclick="potBall('brown')"  class="snooker-ball snooker-ball-btn ball-brown  w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span>4</span></button>
@@ -2640,6 +2640,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       addFrameLog(`Tour → ${state.players[state.activePlayer].name}`, 'switch');
       state.currentBreak = 0;
       state.breakBalls = [];
+      state.extraRedsThisTurn = 0;
       state.expectingColourAfterRed = false;
       state.freeBallActive = false;
       if (state.redsRemaining === 0 && !state.inFinalColours) { state.inFinalColours = true; state.finalColourIndex = 0; }
@@ -2790,6 +2791,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       state.freeBallActive = false;
       state.currentBreak = 0;
       state.breakBalls = [];
+      state.extraRedsThisTurn = 0;
       state.activePlayer = offenderReplays ? offender : opponent;
       const redsTag = redsPotted > 0 ? ` · -${redsPotted}R` : '';
       const logLabel = offenderReplays
@@ -3340,6 +3342,280 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         setViewMode('combined');
       }
     });
+
+    function potMultiRed(n){if(state.matchWinner!=null||state.inFinalColours||state.respottedBlack||state.freeBallActive)return;const k=Math.max(2,Math.min(state.redsRemaining|0,n|0));if(k<2)return;const p=state.players[state.activePlayer];pushUndo();p.score+=k;state.currentBreak+=k;for(let i=0;i<k;i++)state.breakBalls.push('red');state.redsRemaining-=k;state.expectingColourAfterRed=true;addFrameLog(`${k} rouges (+${k})`,'pot');if(state.currentBreak>p.highBreak)p.highBreak=state.currentBreak;saveState();render();showToast(`${k} rouges (+${k})`);}
+    (()=>{const b=document.getElementById('btnBallRed');if(!b)return;let t=0,lp=0;const down=()=>{if(b.disabled)return;lp=0;clearTimeout(t);t=setTimeout(()=>{lp=1;const m=state.redsRemaining|0;if(m<2)return;const v=parseInt(prompt(`Rouges rentrées (2..${m})`,'2')||'',10);if(v>=2&&v<=m)potMultiRed(v);},520);};const up=()=>clearTimeout(t);['pointerdown','touchstart'].forEach(ev=>b.addEventListener(ev,down,{passive:true}));['pointerup','pointercancel','pointerleave','touchend','touchcancel'].forEach(ev=>b.addEventListener(ev,up,{passive:true}));b.addEventListener('click',e=>{if(lp){e.preventDefault();e.stopImmediatePropagation();lp=0;}},true);})();
+    populateSlotSelects();
+
+      let dots = '';
+      for (let i = 0; i < state.bestOf; i++) {
+        if (i < state.frameWinners.length) {
+          const w = state.frameWinners[i];
+          dots += `<span class="w-2.5 h-2.5 rounded-full ${w === 0 ? 'bg-emerald-400' : 'bg-sky-400'} border border-white/30"></span>`;
+        } else if (i === state.frameWinners.length) {
+          dots += `<span class="w-2.5 h-2.5 rounded-full bg-white/30 border border-amber-300 animate-pulse"></span>`;
+        } else {
+          dots += `<span class="w-2 h-2 rounded-full bg-slate-700/80"></span>`;
+        }
+      }
+      document.getElementById('tvFrameDots').innerHTML = dots;
+
+      const isLight = document.body.classList.contains('theme-light');
+      for (let i = 0; i < 2; i++) {
+        const p = state.players[i];
+        document.getElementById(`tvName${i}`).value = p.name;
+        document.getElementById(`tvScore${i}`).textContent = p.score;
+        const hbLbl = document.getElementById(`tvHighBreakLabel${i}`);
+        if (hbLbl) hbLbl.textContent = p.name;
+        document.getElementById(`tvHighBreak${i}`).textContent = p.highBreak;
+        const fCount = parseInt(p.fouls, 10) || 0;
+        const fPts = parseInt(p.foulPoints, 10) || 0;
+        const fMot = fCount > 1 ? 'fautes' : 'faute';
+        const pMot = fPts > 1 ? 'points' : 'point';
+        const foulsNameEl = document.getElementById(`tvFoulsName${i}`);
+        const foulsValEl = document.getElementById(`tvFouls${i}`);
+        if (foulsNameEl) foulsNameEl.textContent = p.name;
+        if (foulsValEl) foulsValEl.textContent = `${fCount} ${fMot} (${fPts} ${pMot})`;
+
+        const card = document.getElementById(`cardPlayer${i}`);
+        const arrow = document.getElementById(`turnArrow${i}`);
+        const lbl = document.getElementById(`turnLabel${i}`);
+        if (state.activePlayer === i) {
+          card.classList.add('tv-card-active');
+          arrow.classList.remove('invisible');
+          lbl.textContent = 'À la table';
+          lbl.className = i === 0
+            ? 'px-3.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-emerald-500/25 text-emerald-200 border border-emerald-300/50'
+            : 'px-3.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-sky-500/25 text-sky-200 border border-sky-300/50';
+        } else {
+          card.classList.remove('tv-card-active');
+          arrow.classList.add('invisible');
+          lbl.textContent = 'En attente';
+          lbl.className = 'px-3.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-widest bg-black/40 text-slate-300 border border-white/10';
+        }
+      }
+
+      const makeBreakPillHtml = (playerIdx) => {
+        const isTurn = state.activePlayer === playerIdx;
+        const val = isTurn ? state.currentBreak : 0;
+        const visCls = isTurn ? '' : ' invisible opacity-0 pointer-events-none';
+        return `
+        <div id="tvBreakPill${playerIdx}" class="tv-break-pill inline-flex items-center gap-2 px-2 py-1${visCls}">
+          <span class="text-xs sm:text-sm font-extrabold tracking-wide text-white/95 whitespace-nowrap">Break en cours</span>
+          <span id="tvBreakValue${playerIdx}" class="font-black text-lg sm:text-xl text-white tabular-nums">${val}</span>
+        </div>`;
+      };
+      const slot0 = document.getElementById('playerBottomSlot0');
+      const slot1 = document.getElementById('playerBottomSlot1');
+      if (slot0 && slot1) {
+        slot0.innerHTML = makeBreakPillHtml(0);
+        slot1.innerHTML = makeBreakPillHtml(1);
+      }
+      const breakList = state.breakBalls || [];
+      const shownBalls = breakList.slice(-10);
+      const extraCount = breakList.length - shownBalls.length;
+      document.getElementById('tvBreakBalls').innerHTML = breakList.length
+        ? (extraCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-white/10 text-[11px] font-bold text-slate-200 mr-1">+${extraCount}</span>` : '') +
+          shownBalls.map((k, idx) => {
+            const fade = idx === 0 && breakList.length > 6 ? 'opacity-50' : '';
+            return `<span class="mini-ball ${BALLS[k].cls} ${fade}">${BALLS[k].label}</span>`;
+          }).join('')
+        : '';
+
+      const diff = state.players[0].score - state.players[1].score;
+      const absDiff = Math.abs(diff);
+      const remaining = getRemainingPoints();
+      document.getElementById('tvAheadValue').textContent = absDiff;
+            document.getElementById('tvRemainingValue').textContent = remaining;
+
+      const snookerAlert = document.getElementById('tvSnookerAlert');
+      if (absDiff > remaining && remaining > 0) {
+        snookerAlert.classList.remove('invisible');
+        const needed = Math.ceil((absDiff - remaining) / 4);
+        document.getElementById('tvSnookerAlertText').textContent = `${needed} snooker${needed > 1 ? 's' : ''} nécessaire${needed > 1 ? 's' : ''}`;
+      } else {
+        snookerAlert.classList.add('invisible');
+      }
+
+      document.getElementById('trayRedsCount').textContent = `${state.redsRemaining}x`;
+      document.getElementById('trayBallRed').classList.toggle('tray-ball-cleared', state.redsRemaining <= 0);
+      COLOUR_ORDER.forEach((k, idx) => {
+        const el = document.getElementById(`trayBall${k.charAt(0).toUpperCase() + k.slice(1)}`);
+        el.classList.toggle('tray-ball-cleared', state.inFinalColours && idx < state.finalColourIndex);
+      });
+
+            const activeIdx = state.activePlayer;
+      const remoteHdr = document.getElementById('remoteHeaderBanner');
+      const remoteDot = document.getElementById('remoteTurnDot');
+      const remoteBadge = document.getElementById('remotePlayerBadge');
+      const remoteScore = document.getElementById('remoteScoreSummary');
+      if (remoteHdr) {
+        remoteHdr.classList.remove('remote-p0', 'remote-p1');
+        remoteHdr.classList.add(activeIdx === 0 ? 'remote-p0' : 'remote-p1');
+      }
+      if (remoteDot) {
+        remoteDot.className = `w-3.5 h-3.5 rounded-full animate-pulse shrink-0 ${activeIdx === 0 ? 'bg-emerald-400' : 'bg-blue-400'}`;
+      }
+      if (remoteBadge) {
+        remoteBadge.textContent = state.players[activeIdx].name;
+        remoteBadge.className = `font-black text-lg sm:text-2xl uppercase tracking-wide truncate leading-tight ${
+          isLight
+            ? (activeIdx === 0 ? 'text-emerald-900' : 'text-blue-900')
+            : (activeIdx === 0 ? 'text-emerald-200' : 'text-blue-200')
+        }`;
+      }
+      if (remoteScore) {
+        const p0Name = state.players[0].name;
+        const p1Name = state.players[1].name;
+        const s0 = state.players[0].score;
+        const s1 = state.players[1].score;
+        remoteScore.className = 'inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold whitespace-nowrap';
+        remoteScore.innerHTML = `<span class="truncate max-w-[84px] sm:max-w-[120px] opacity-90">${p0Name}</span><span class="px-2.5 py-0.5 rounded-lg bg-black/35 border border-white/15 font-black text-sm sm:text-base tabular-nums text-white">${s0} – ${s1}</span><span class="truncate max-w-[84px] sm:max-w-[120px] opacity-90">${p1Name}</span>`;
+        remoteScore.classList.toggle('hidden', state.viewMode === 'combined');
+      }
+      const btnRed = document.getElementById('btnBallRed');
+      const btnCols = Object.fromEntries(COLOUR_ORDER.map(k => [k, document.getElementById(`btnBall${k.charAt(0).toUpperCase() + k.slice(1)}`)]));
+      btnRed.classList.remove('ball-legal-ring');
+      COLOUR_ORDER.forEach(k => btnCols[k].classList.remove('ball-legal-ring'));
+
+      const isCombined = state.viewMode === 'combined';
+      const highBreakCard = document.querySelector('#tvSection .tv-board-16x9 > .grid:nth-of-type(2) > div:first-child');
+      if (highBreakCard) highBreakCard.style.display = isCombined ? 'none' : '';
+      const foulsCard = document.getElementById('tvFoulsBox');
+      if (foulsCard && foulsCard.parentElement) foulsCard.parentElement.style.display = isCombined ? 'none' : '';
+
+      const isMatchOver = state.matchWinner !== null && state.matchWinner !== undefined;
+
+      if (isMatchOver) {
+        btnRed.disabled = true;
+        COLOUR_ORDER.forEach(k => { btnCols[k].disabled = true; });
+      } else if (state.freeBallActive) {
+        btnRed.disabled = false; btnRed.classList.add('ball-legal-ring');
+        COLOUR_ORDER.forEach(k => { btnCols[k].disabled = false; btnCols[k].classList.add('ball-legal-ring'); });
+      } else if (state.inFinalColours) {
+        btnRed.disabled = true;
+        COLOUR_ORDER.forEach((k, idx) => {
+          const ok = idx === state.finalColourIndex;
+          btnCols[k].disabled = !ok;
+          if (ok) btnCols[k].classList.add('ball-legal-ring');
+        });
+      } else if (state.expectingColourAfterRed) {
+        btnRed.disabled = true;
+        COLOUR_ORDER.forEach(k => { btnCols[k].disabled = false; btnCols[k].classList.add('ball-legal-ring'); });
+      } else {
+        const hasReds = state.redsRemaining > 0;
+        btnRed.disabled = !hasReds;
+        if (hasReds) btnRed.classList.add('ball-legal-ring');
+        COLOUR_ORDER.forEach(k => btnCols[k].disabled = true);
+      }
+
+      const btnSwitch = document.getElementById('btnSwitchPlayer');
+      const btnFoul = document.getElementById('btnFoulModal');
+      const btnFree = document.getElementById('btnFreeBall');
+      const btnClose = document.getElementById('btnCloseFrame');
+      const btnWhite = document.getElementById('btnBallWhite');
+      if (btnWhite) btnWhite.disabled = isMatchOver;
+      if (btnSwitch) btnSwitch.disabled = isMatchOver;
+      if (btnFoul) btnFoul.disabled = isMatchOver;
+      if (btnFree) btnFree.disabled = isMatchOver;
+      if (btnClose) {
+        btnClose.textContent = isMatchOver ? 'Nouveau match' : 'Clore Frame';
+      }
+
+      const canUndo = !isMatchOver && state.undoStack.length > 0;
+      document.getElementById('btnUndo').disabled = !canUndo;
+      const topUndoEl = document.getElementById('btnTopUndo'); if (topUndoEl) topUndoEl.disabled = !canUndo;
+      document.getElementById('undoSubLabel').textContent = isMatchOver
+        ? 'Terminé'
+        : `${state.undoStack.length} coup${state.undoStack.length > 1 ? 's' : ''}`;
+      const logEl = document.getElementById('remoteFrameLog');
+      if (logEl) {
+        const log = Array.isArray(state.frameLog) ? state.frameLog : [];
+        logEl.innerHTML = log.length
+          ? log.map(item => {
+              const cls = item.type === 'foul' ? 'log-chip log-chip-foul'
+                : item.type === 'miss' ? 'log-chip log-chip-miss'
+                : item.type === 'free' ? 'log-chip log-chip-free'
+                : item.type === 'switch' ? 'log-chip log-chip-switch'
+                : 'log-chip';
+              return `<span class="${cls}">${item.text}</span>`;
+            }).join('')
+          : '<span class="text-[11px] text-slate-500">Aucun coup</span>';
+      }
+      document.getElementById('remoteFreeBallPill').classList.toggle('hidden', isMatchOver || !state.freeBallActive);
+      document.getElementById('btnFreeBallSub').textContent = state.freeBallActive ? 'Désactiver' : 'Activer';
+
+      const winnerOverlay = document.getElementById('matchWinnerOverlay');
+      const winnerActions = document.getElementById('matchWinnerActions');
+      if (winnerActions) {
+        winnerActions.classList.toggle('hidden', state.viewMode === 'tv');
+      }
+      if (winnerOverlay && isMatchOver && winnerOverlay.classList.contains('hidden') && !winnerOverlay.dataset.dismissedForWinner) {
+        showMatchWinnerOverlay(state.matchWinner);
+      } else if (winnerOverlay && !isMatchOver) {
+        delete winnerOverlay.dataset.dismissedForWinner;
+        dismissMatchWinnerOverlay();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.viewMode === 'tv') {
+        setViewMode('combined');
+      }
+    });
+
+    function potMultipleReds(count) {
+      if (state.matchWinner !== null && state.matchWinner !== undefined) return;
+      if (state.inFinalColours || state.respottedBlack || state.freeBallActive) return;
+      const available = Math.max(0, parseInt(state.redsRemaining, 10) || 0);
+      const n = Math.max(1, Math.min(available, parseInt(count, 10) || 1));
+      if (n <= 0) return;
+      const p = state.players[state.activePlayer];
+      pushUndo();
+      p.score += n;
+      state.currentBreak += n;
+      for (let i = 0; i < n; i++) state.breakBalls.push('red');
+      state.redsRemaining -= n;
+      state.extraRedsThisTurn = 0;
+      state.expectingColourAfterRed = true;
+      addFrameLog(`${n} rouges (+${n})`, 'pot');
+      if (state.currentBreak > p.highBreak) p.highBreak = state.currentBreak;
+      saveState(); render();
+      showToast(`${n} rouges rentrées (+${n})`);
+    }
+
+    (function setupRedLongPress() {
+      const btnRed = document.getElementById('btnBallRed');
+      if (!btnRed) return;
+      let pressTimer = null;
+      let longPressed = false;
+      const startPress = () => {
+        if (btnRed.disabled) return;
+        longPressed = false;
+        clearTimeout(pressTimer);
+        pressTimer = setTimeout(() => {
+          longPressed = true;
+          const avail = Math.max(0, parseInt(state.redsRemaining, 10) || 0);
+          if (avail < 2) return;
+          const raw = window.prompt(`Combien de rouges rentrées sur ce coup ? (2 à ${avail})`, '2');
+          if (!raw) return;
+          const n = parseInt(raw, 10);
+          if (n >= 2 && n <= avail) potMultipleReds(n);
+        }, 520);
+      };
+      const cancelPress = () => clearTimeout(pressTimer);
+      btnRed.addEventListener('pointerdown', startPress, { passive: true });
+      btnRed.addEventListener('pointerup', cancelPress, { passive: true });
+      btnRed.addEventListener('pointercancel', cancelPress, { passive: true });
+      btnRed.addEventListener('pointerleave', cancelPress, { passive: true });
+      btnRed.addEventListener('click', (e) => {
+        if (longPressed) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          longPressed = false;
+        }
+      }, true);
+    })();
 
     populateSlotSelects();
     render();
