@@ -1511,9 +1511,10 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     #headerTopRow { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 6px !important; width: 100% !important; min-width: 0 !important; }
     #headerLeftGroup { display: flex !important; align-items: center !important; gap: 6px !important; flex: 0 0 auto !important; min-width: 0 !important; }
     #headerRightGroup { display: flex !important; align-items: center !important; gap: 5px !important; flex: 0 0 auto !important; margin-left: auto !important; min-width: 0 !important; }
-    #headerMatchRow { display: flex !important; align-items: center !important; justify-content: center !important; width: 100% !important; }
-    #mainHeader #matchSlotSelect { width: 100% !important; max-width: 540px !important; min-width: 0 !important; text-align: center !important; text-align-last: center !important; }
-    .match-picker-wrap { position: relative; width: 100%; max-width: 540px; }
+    #headerMatchRow { display: flex !important; align-items: center !important; justify-content: center !important; width: 100% !important; margin: 0 auto !important; }
+    #headerMatchRow > :not(#matchPickerWrap) { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; position: absolute !important; pointer-events: none !important; }
+    #mainHeader #matchSlotSelect, #matchSlotSelect { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; position: absolute !important; pointer-events: none !important; }
+    .match-picker-wrap { position: relative; width: 100%; max-width: 540px; margin: 0 auto !important; display: flex !important; justify-content: center !important; }
     .match-picker-btn {
       width: 100%;
       min-height: 44px;
@@ -1633,6 +1634,29 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       }
     }
 
+
+    /* Centrage strict du sélecteur de match unique (iPhone / iPad / PC, Télécommande / Combiné / TV) */
+    #mainHeader #headerMatchRow {
+      display: flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+      width: 100% !important;
+    }
+    #mainHeader #matchPickerWrap {
+      margin-left: auto !important;
+      margin-right: auto !important;
+      width: min(100%, 540px) !important;
+      flex: 0 1 540px !important;
+    }
+    #mainHeader #matchPickerBtn {
+      margin-left: auto !important;
+      margin-right: auto !important;
+      width: 100% !important;
+    }
+    body.device-iphone #mainHeader #matchPickerWrap {
+      width: min(100%, 380px) !important;
+      flex: 0 1 380px !important;
+    }
   </style>
 </head>
 <body class="baize-bg flex flex-col">
@@ -1663,7 +1687,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     </div>
 
     <div id="headerMatchRow" class="w-full flex items-center justify-center min-w-0">
-      <div class="match-picker-wrap" id="matchPickerWrap">
+      <div class="match-picker-wrap flex justify-center" id="matchPickerWrap">
         <button type="button" id="matchPickerBtn" class="match-picker-btn" onclick="toggleMatchPicker(event)" aria-haspopup="listbox" aria-expanded="false">
           <span class="mp-line1" id="matchPickerLine1">Match 1 : 0 - 0</span>
           <span class="mp-line2" id="matchPickerLine2">(Joueur 1-Joueur 2)</span>
@@ -1671,7 +1695,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         </button>
         <div id="matchPickerMenu" class="match-picker-menu" role="listbox"></div>
       </div>
-      <select id="matchSlotSelect" onchange="switchMatchSlot(this.value)" title="Match en mémoire" class="hidden"></select>
+      <select id="matchSlotSelect" onchange="switchMatchSlot(this.value)" title="Match en mémoire" class="hidden" aria-hidden="true" tabindex="-1"></select>
     </div>
   </header>
 
@@ -2809,7 +2833,16 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       if (bestOfBadge) {
         bestOfBadge.textContent = state.bestOf === 1 ? '1 frame gagnante' : `Au meilleur des ${state.bestOf}`;
       }
-      populateSlotSelects();
+      const headerMatchRow = document.getElementById('headerMatchRow');
+      if (headerMatchRow) {
+        const wraps = headerMatchRow.querySelectorAll('#matchPickerWrap');
+        wraps.forEach((w, idx) => { if (idx > 0) w.remove(); });
+        Array.from(headerMatchRow.children).forEach(ch => {
+          if (ch.id !== 'matchPickerWrap') ch.remove();
+        });
+      }
+
+            populateSlotSelects();
 
       let dots = '';
       for (let i = 0; i < state.bestOf; i++) {
