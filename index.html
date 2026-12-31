@@ -1479,6 +1479,10 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       font-size: 0.82rem !important;
     }
 
+
+    body.device-iphone #btnModeTv {
+      display: none !important;
+    }
 </style>
 </head>
 <body class="baize-bg flex flex-col">
@@ -1846,7 +1850,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
 
       <div class="flex flex-col gap-1.5">
         <label for="syncDbUrl" class="text-xs font-bold uppercase tracking-wider text-slate-300">URL Firebase Realtime Database</label>
-        <input id="syncDbUrl" type="url" placeholder="https://TON-PROJET-default-rtdb.europe-west1.firebasedatabase.app" class="w-full rounded-xl bg-slateclub-950 border border-slate-700 px-3.5 py-2.5 text-xs font-mono text-emerald-200" />
+        <input id="syncDbUrl" type="url" value="https://score-snooker-default-rtdb.europe-west1.firebasedatabase.app" placeholder="https://score-snooker-default-rtdb.europe-west1.firebasedatabase.app" class="w-full rounded-xl bg-slateclub-950 border border-slate-700 px-3.5 py-2.5 text-xs font-mono text-emerald-200" />
       </div>
 
       <p id="syncStatusText" class="text-xs text-slate-400">Déconnecté — mode local actif.</p>
@@ -2793,16 +2797,18 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     let syncWatchdogTimer = null;
 
     function loadSyncConfig() {
+      const defaultDbUrl = 'https://score-snooker-default-rtdb.europe-west1.firebasedatabase.app';
       try {
         const raw = localStorage.getItem(SYNC_CFG_KEY);
         const parsed = raw ? JSON.parse(raw) : {};
+        const hasExplicitDisabled = Object.prototype.hasOwnProperty.call(parsed, 'enabled') && parsed.enabled === false;
         return {
           room: (parsed.room || 'TABLE-1').toUpperCase(),
-          dbUrl: (parsed.dbUrl || '').replace(/\/+$/, ''),
-          enabled: Boolean(parsed.enabled && parsed.dbUrl),
+          dbUrl: (parsed.dbUrl || defaultDbUrl).replace(/\/+$/, ''),
+          enabled: !hasExplicitDisabled,
         };
       } catch (e) {
-        return { room: 'TABLE-1', dbUrl: '', enabled: false };
+        return { room: 'TABLE-1', dbUrl: defaultDbUrl, enabled: true };
       }
     }
 
@@ -2834,7 +2840,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
 
     function openSyncModal() {
       document.getElementById('syncRoomCode').value = syncConfig.room || 'TABLE-1';
-      document.getElementById('syncDbUrl').value = syncConfig.dbUrl || '';
+      document.getElementById('syncDbUrl').value = syncConfig.dbUrl || 'https://score-snooker-default-rtdb.europe-west1.firebasedatabase.app';
       updateSyncBadge(syncSource ? 'live' : 'idle', syncSource ? `Connecté au salon ${syncConfig.room}` : 'Déconnecté — mode local actif.');
       const el = document.getElementById('syncModal');
       el.classList.remove('hidden');
@@ -3234,8 +3240,10 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         const isWideScreen = Math.max(window.innerWidth || 0, screen.width || 0) >= 1200;
         const isWideDesktop = (isTVOrStick || (window.innerWidth >= 1200 && !isIPad && !isAndroidTablet && !hasCoarsePointer))
           || (isTVOrStick && isWideScreen);
+        const isIPhone = /iPhone|iPod/i.test(ua);
         document.body.classList.toggle('device-desktop', isWideDesktop);
         document.body.classList.toggle('device-ipad', isIPad);
+        document.body.classList.toggle('device-iphone', isIPhone);
       }
       applyDeviceClass();
       window.addEventListener('resize', applyDeviceClass, { passive: true });
