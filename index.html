@@ -1904,7 +1904,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
 
       <div class="remote-actions-grid grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
         <button id="btnSwitchPlayer" onclick="switchPlayer()" class="py-2.5 px-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed border border-emerald-500/40 text-white font-bold text-xs sm:text-sm transition-all">Changement de joueur</button>
-        <button id="btnFoulModal" onclick="openFoulModal()" class="py-2.5 px-2 rounded-xl bg-red-800/80 hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed border border-red-500/40 text-white font-bold text-xs sm:text-sm transition-all">Faute (4–7)</button>
+        <button id="btnFoulModal" onclick="openFoulModal()" class="py-2.5 px-2 rounded-xl bg-red-800/80 hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed border border-red-500/40 text-white font-bold text-xs sm:text-sm transition-all">Faute</button>
         <button id="btnFreeBall" onclick="toggleFreeBall()" class="py-2.5 px-2 rounded-xl bg-amber-700/70 hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed border border-amber-400/40 text-white font-bold text-xs sm:text-sm transition-all flex flex-col items-center justify-center leading-tight">
           <span>Free Ball</span>
           <span id="btnFreeBallSub" class="text-[10px] font-normal text-amber-200">Activer</span>
@@ -4552,130 +4552,46 @@ body.device-iphone.mode-combined .remote-actions-grid > button:last-child {
       playersRow.id = 'combinedPlayersRow';
       mainStack.appendChild(playersRow);
     }
-    if (p0.parentElement !== playersRow) playersRow.appendChild(p0);
-    if (p1.parentElement !== playersRow) playersRow.appendChild(p1);
+    playersRow.appendChild(p0);
+    playersRow.appendChild(p1);
 
     var statsRow = document.getElementById('combinedStatsRow');
     if (!statsRow) {
       statsRow = document.createElement('div');
       statsRow.id = 'combinedStatsRow';
-      mainStack.appendChild(statsRow);
+      playersRow.insertAdjacentElement('afterend', statsRow);
     }
     var aheadCard = aheadVal.closest('div.flex.flex-col.items-center') || aheadVal.parentElement;
     var remCard = remVal.closest('div.flex.flex-col.items-center') || remVal.parentElement;
-    if (aheadCard && aheadCard.parentElement !== statsRow) statsRow.appendChild(aheadCard);
-    if (remCard && remCard.parentElement !== statsRow) statsRow.appendChild(remCard);
+    if (aheadCard) statsRow.appendChild(aheadCard);
+    if (remCard) statsRow.appendChild(remCard);
 
+    var alertEl = document.getElementById('tvSnookerAlert');
     var snookerSlot = document.getElementById('combinedSnookerSlot');
     if (!snookerSlot) {
       snookerSlot = document.createElement('div');
       snookerSlot.id = 'combinedSnookerSlot';
-      mainStack.appendChild(snookerSlot);
+      statsRow.insertAdjacentElement('afterend', snookerSlot);
     }
-    var alertEl = document.getElementById('tvSnookerAlert');
-    if (alertEl && alertEl.parentElement !== snookerSlot) {
-      snookerSlot.appendChild(alertEl);
-    }
-
-    board.querySelectorAll(':scope > .grid').forEach(function(g) {
-      if (g !== board.querySelector(':scope > .grid:last-of-type') && g.children.length === 0) {
-        g.remove();
-      }
-    });
+    if (alertEl) snookerSlot.appendChild(alertEl);
   }
 
-  function scheduleCombinedReflow() {
-    arrangeCombinedLayout();
-    requestAnimationFrame(function() {
-      arrangeCombinedLayout();
-      var board = document.querySelector('#tvSection .tv-board-16x9');
-      var stack = document.getElementById('combinedMainStack');
-      if (board && document.body.classList.contains('mode-combined')) {
-        if (stack) {
-          stack.style.marginTop = '0px';
-        }
-        void board.offsetHeight;
-      }
-    });
-    setTimeout(function() {
-      if (document.body.classList.contains('mode-combined')) {
-        arrangeCombinedLayout();
-      }
-    }, 80);
-  }
+  window.__enforceModeLayout = arrangeCombinedLayout;
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', scheduleCombinedReflow);
-  } else {
-    scheduleCombinedReflow();
-  }
-
-  function forceIpadViewportReflow() {
-    var sec = document.body.classList.contains('mode-tv')
-      ? document.getElementById('tvSection')
-      : document.getElementById('remoteSection');
-    if (sec) {
-      // Force WebKit (iPadOS) à recalculer proprement les grilles flexbox/grid après rotation
-      sec.style.display = 'none';
-      void sec.offsetHeight;
-      sec.style.display = '';
-    }
-    scheduleCombinedReflow();
-  }
-  window.addEventListener('orientationchange', function() {
-    setTimeout(forceIpadViewportReflow, 120);
-    setTimeout(forceIpadViewportReflow, 360);
-  }, { passive: true });
-  window.addEventListener('resize', function() {
-    if (document.body.classList.contains('device-ipad')) {
-      scheduleCombinedReflow();
-    }
-  }, { passive: true });
-  function enforceModeLayout() {
-    var board = document.querySelector('#tvSection .tv-board-16x9');
-    if (board) captureOriginalStructure(board);
-    var isCombined = document.body.classList.contains('mode-combined');
-    if (isCombined) {
-      arrangeCombinedLayout();
-    } else {
-      restoreTvLayout();
-      requestAnimationFrame(function() {
-        if (!document.body.classList.contains('mode-combined')) {
-          restoreTvLayout();
-        }
-      });
-    }
-  }
-
-  var lastModeClass = null;
   var origRender = window.render;
   if (typeof origRender === 'function') {
     window.render = function() {
       var res = origRender.apply(this, arguments);
-      var isCombinedAfter = document.body.classList.contains('mode-combined');
-      enforceModeLayout();
-      if (isCombinedAfter !== lastModeClass) {
-        lastModeClass = isCombinedAfter;
-        requestAnimationFrame(enforceModeLayout);
-      }
+      arrangeCombinedLayout();
       return res;
     };
   }
 
-  if (window.MutationObserver && document.body) {
-    var modeObserver = new MutationObserver(function(mutations) {
-      for (var i = 0; i < mutations.length; i++) {
-        if (mutations[i].attributeName === 'class') {
-          enforceModeLayout();
-          break;
-        }
-      }
-    });
-    modeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', arrangeCombinedLayout);
+  } else {
+    arrangeCombinedLayout();
   }
-
-  window.__enforceModeLayout = enforceModeLayout;
-  enforceModeLayout();
 })();
 </script>
 </body>
