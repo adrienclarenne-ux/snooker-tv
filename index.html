@@ -3653,18 +3653,28 @@ body.device-ipad.mode-combined .balls-grid .snooker-ball-btn {
 }
 
 body.device-ipad.mode-combined .remote-actions-grid {
-  flex: 1 1 auto !important;
-  min-height: 110px !important;
+  flex: 0 0 auto !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-rows: auto auto auto !important;
+  grid-auto-rows: auto !important;
+  align-content: start !important;
+  min-height: 0 !important;
   gap: 10px !important;
+  padding-top: 4px !important;
 }
 
 body.device-ipad.mode-combined .remote-actions-grid > button {
+  height: auto !important;
   min-height: 54px !important;
   font-size: 1.05rem !important;
   border-radius: 14px !important;
+  margin: 0 !important;
 }
 
 body.device-ipad.mode-combined .remote-actions-grid > button:last-child {
+  grid-column: span 2 / span 2 !important;
+  height: auto !important;
   min-height: 52px !important;
   font-size: 1.15rem !important;
 }
@@ -3717,27 +3727,16 @@ body.device-ipad.mode-combined .remote-actions-grid > button:last-child {
       board.insertBefore(mainGrid, footerGrid || null);
     }
 
-    if (mainGrid && originalParents.p0 && originalParents.p0.parentElement !== mainGrid) {
-      mainGrid.insertBefore(originalParents.p0, originalParents.centerCol || null);
-    }
-    if (mainGrid && originalParents.centerCol && originalParents.centerCol.parentElement !== mainGrid) {
-      mainGrid.appendChild(originalParents.centerCol);
-    }
-    if (mainGrid && originalParents.p1 && originalParents.p1.parentElement !== mainGrid) {
-      mainGrid.appendChild(originalParents.p1);
+    // Toujours réinsérer dans l'ordre exact : Joueur 1 | Colonne centrale | Joueur 2
+    if (mainGrid) {
+      if (originalParents.p0) mainGrid.appendChild(originalParents.p0);
+      if (originalParents.centerCol) mainGrid.appendChild(originalParents.centerCol);
+      if (originalParents.p1) mainGrid.appendChild(originalParents.p1);
     }
 
     if (originalParents.centerTopStack) {
-      if (originalParents.aheadCard && originalParents.aheadCard.parentElement !== originalParents.centerTopStack) {
-        originalParents.centerTopStack.insertBefore(originalParents.aheadCard, originalParents.centerTopStack.firstChild || null);
-      }
-      if (originalParents.remCard && originalParents.remCard.parentElement !== originalParents.centerTopStack) {
-        if (originalParents.aheadCard && originalParents.aheadCard.nextSibling) {
-          originalParents.centerTopStack.insertBefore(originalParents.remCard, originalParents.aheadCard.nextSibling);
-        } else {
-          originalParents.centerTopStack.appendChild(originalParents.remCard);
-        }
-      }
+      if (originalParents.aheadCard) originalParents.centerTopStack.appendChild(originalParents.aheadCard);
+      if (originalParents.remCard) originalParents.centerTopStack.appendChild(originalParents.remCard);
     }
 
     var snookerSlot = document.getElementById('combinedSnookerSlot');
@@ -3842,6 +3841,28 @@ body.device-ipad.mode-combined .remote-actions-grid > button:last-child {
   } else {
     scheduleCombinedReflow();
   }
+
+  function forceIpadViewportReflow() {
+    var sec = document.body.classList.contains('mode-tv')
+      ? document.getElementById('tvSection')
+      : document.getElementById('remoteSection');
+    if (sec) {
+      // Force WebKit (iPadOS) à recalculer proprement les grilles flexbox/grid après rotation
+      sec.style.display = 'none';
+      void sec.offsetHeight;
+      sec.style.display = '';
+    }
+    scheduleCombinedReflow();
+  }
+  window.addEventListener('orientationchange', function() {
+    setTimeout(forceIpadViewportReflow, 120);
+    setTimeout(forceIpadViewportReflow, 360);
+  }, { passive: true });
+  window.addEventListener('resize', function() {
+    if (document.body.classList.contains('device-ipad')) {
+      scheduleCombinedReflow();
+    }
+  }, { passive: true });
   var lastModeClass = null;
   var origRender = window.render;
   if (typeof origRender === 'function') {
