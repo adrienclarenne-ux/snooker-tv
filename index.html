@@ -1512,8 +1512,72 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     #headerLeftGroup { display: flex !important; align-items: center !important; gap: 6px !important; flex: 0 0 auto !important; min-width: 0 !important; }
     #headerRightGroup { display: flex !important; align-items: center !important; gap: 5px !important; flex: 0 0 auto !important; margin-left: auto !important; min-width: 0 !important; }
     #headerMatchRow { display: flex !important; align-items: center !important; justify-content: center !important; width: 100% !important; }
-    #mainHeader #matchSlotSelect { width: 100% !important; max-width: 540px !important; min-width: 0 !important; text-align: center !important; text-align-last: center !important; white-space: pre-line !important; }
-    #matchSlotSelect option, #cfgMatchSlot option { white-space: pre-line !important; }
+    #mainHeader #matchSlotSelect { width: 100% !important; max-width: 540px !important; min-width: 0 !important; text-align: center !important; text-align-last: center !important; }
+    .match-picker-wrap { position: relative; width: 100%; max-width: 540px; }
+    .match-picker-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 6px 34px 6px 14px;
+      border-radius: 12px;
+      background: #0b1d17;
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      color: #fde047;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      cursor: pointer;
+      line-height: 1.15;
+    }
+    .match-picker-btn .mp-line1 { font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+    .match-picker-btn .mp-line2 { font-size: 11px; font-weight: 600; color: #fef08a; opacity: 0.92; white-space: nowrap; }
+    .match-picker-btn .mp-caret { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 10px; color: #facc15; pointer-events: none; }
+    .match-picker-menu {
+      position: fixed;
+      z-index: 95;
+      max-height: min(62dvh, 440px);
+      overflow-y: auto;
+      border-radius: 16px;
+      background: rgba(11, 29, 23, 0.98);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(12px);
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .match-picker-menu.open { display: flex; }
+    .match-picker-item {
+      width: 100%;
+      padding: 7px 12px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .match-picker-item:hover { background: rgba(250, 204, 21, 0.12); }
+    .match-picker-item.is-selected {
+      background: rgba(250, 204, 21, 0.18);
+      border-color: rgba(250, 204, 21, 0.65);
+    }
+    .match-picker-item .mp-line1 { font-size: 13px; font-weight: 800; color: #fef08a; white-space: nowrap; }
+    .match-picker-item .mp-line2 { font-size: 11.5px; font-weight: 600; color: #e2e8f0; white-space: nowrap; }
+    body.mode-combined header button.match-picker-btn,
+    body.mode-remote header button.match-picker-btn,
+    body.mode-tv header button.match-picker-btn {
+      height: auto !important;
+      min-height: 42px !important;
+    }
 
     /* iPhone : ajustement fin pour éviter tout débordement de Réglages à droite */
     body.device-iphone #btnModeTv { display: none !important; }
@@ -1599,7 +1663,15 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     </div>
 
     <div id="headerMatchRow" class="w-full flex items-center justify-center min-w-0">
-      <select id="matchSlotSelect" onchange="switchMatchSlot(this.value)" title="Match en mémoire" class="bg-slateclub-900 border border-gold-500/35 text-gold-300 text-xs font-bold rounded-lg px-3 py-1 w-full max-w-[540px] truncate focus:outline-none text-center"></select>
+      <div class="match-picker-wrap" id="matchPickerWrap">
+        <button type="button" id="matchPickerBtn" class="match-picker-btn" onclick="toggleMatchPicker(event)" aria-haspopup="listbox" aria-expanded="false">
+          <span class="mp-line1" id="matchPickerLine1">Match 1 : 0 - 0</span>
+          <span class="mp-line2" id="matchPickerLine2">(Joueur 1-Joueur 2)</span>
+          <span class="mp-caret">▾</span>
+        </button>
+        <div id="matchPickerMenu" class="match-picker-menu" role="listbox"></div>
+      </div>
+      <select id="matchSlotSelect" onchange="switchMatchSlot(this.value)" title="Match en mémoire" class="hidden"></select>
     </div>
   </header>
 
@@ -2085,6 +2157,58 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       scheduleCloudPush();
     }
 
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function positionMatchPickerMenu() {
+      const btn = document.getElementById('matchPickerBtn');
+      const menu = document.getElementById('matchPickerMenu');
+      if (!btn || !menu) return;
+      const rect = btn.getBoundingClientRect();
+      const width = Math.min(Math.max(rect.width, 260), window.innerWidth - 16);
+      const left = Math.max(8, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 8));
+      menu.style.width = `${width}px`;
+      menu.style.left = `${left}px`;
+      menu.style.top = `${Math.min(rect.bottom + 6, window.innerHeight - 120)}px`;
+    }
+
+    function toggleMatchPicker(ev) {
+      if (ev) ev.stopPropagation();
+      const menu = document.getElementById('matchPickerMenu');
+      const btn = document.getElementById('matchPickerBtn');
+      if (!menu || !btn) return;
+      const willOpen = !menu.classList.contains('open');
+      if (willOpen) {
+        populateSlotSelects(true);
+        positionMatchPickerMenu();
+        menu.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+      } else {
+        closeMatchPicker();
+      }
+    }
+
+    function closeMatchPicker() {
+      const menu = document.getElementById('matchPickerMenu');
+      const btn = document.getElementById('matchPickerBtn');
+      if (menu) menu.classList.remove('open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('matchPickerWrap');
+      if (wrap && !wrap.contains(e.target)) closeMatchPicker();
+    });
+    window.addEventListener('resize', () => {
+      const menu = document.getElementById('matchPickerMenu');
+      if (menu && menu.classList.contains('open')) positionMatchPickerMenu();
+    }, { passive: true });
+    window.addEventListener('scroll', () => {
+      const menu = document.getElementById('matchPickerMenu');
+      if (menu && menu.classList.contains('open')) positionMatchPickerMenu();
+    }, { passive: true });
+
     let lastSlotSig = '';
     function populateSlotSelects(force = false) {
       const sig = multiStore.activeSlot + '|' + multiStore.matches.map(m => `${m.players[0].frames}-${m.players[1].frames}-${m.players[0].name}-${m.players[1].name}`).join(',');
@@ -2092,12 +2216,33 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       lastSlotSig = sig;
       const top = document.getElementById('matchSlotSelect');
       const cfg = document.getElementById('cfgMatchSlot');
+      const activeMatch = multiStore.matches[multiStore.activeSlot] || state;
+      const ap0 = escapeHtml(activeMatch.players[0].name || 'Joueur 1');
+      const ap1 = escapeHtml(activeMatch.players[1].name || 'Joueur 2');
+      const l1 = document.getElementById('matchPickerLine1');
+      const l2 = document.getElementById('matchPickerLine2');
+      if (l1) l1.textContent = `Match ${multiStore.activeSlot + 1} : ${activeMatch.players[0].frames} - ${activeMatch.players[1].frames}`;
+      if (l2) l2.textContent = `(${ap0}-${ap1})`;
+
+      const menu = document.getElementById('matchPickerMenu');
+      if (menu) {
+        menu.innerHTML = Array.from({ length: MAX_MATCHES }, (_, i) => {
+          const m = multiStore.matches[i];
+          const p0 = escapeHtml(m.players[0].name || 'Joueur 1');
+          const p1 = escapeHtml(m.players[1].name || 'Joueur 2');
+          const selected = i === multiStore.activeSlot ? ' is-selected' : '';
+          return `<button type="button" role="option" aria-selected="${i === multiStore.activeSlot}" class="match-picker-item${selected}" onclick="switchMatchSlot(${i}); closeMatchPicker();">
+            <span class="mp-line1">Match ${i + 1} : ${m.players[0].frames} - ${m.players[1].frames}</span>
+            <span class="mp-line2">(${p0}-${p1})</span>
+          </button>`;
+        }).join('');
+      }
+
       const buildOptions = () => Array.from({ length: MAX_MATCHES }, (_, i) => {
         const m = multiStore.matches[i];
-        const p0 = (m.players[0].name || 'Joueur 1').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-        const p1 = (m.players[1].name || 'Joueur 2').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-        const label = `Match ${i + 1} : ${m.players[0].frames} - ${m.players[1].frames}\n(${p0}-${p1})`;
-        return `<option value="${i}">${label}</option>`;
+        const p0 = escapeHtml(m.players[0].name || 'Joueur 1');
+        const p1 = escapeHtml(m.players[1].name || 'Joueur 2');
+        return `<option value="${i}">Match ${i + 1} : ${m.players[0].frames} - ${m.players[1].frames} (${p0}-${p1})</option>`;
       }).join('');
       if (top) {
         top.innerHTML = buildOptions();
