@@ -1512,7 +1512,8 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     #headerLeftGroup { display: flex !important; align-items: center !important; gap: 6px !important; flex: 0 0 auto !important; min-width: 0 !important; }
     #headerRightGroup { display: flex !important; align-items: center !important; gap: 5px !important; flex: 0 0 auto !important; margin-left: auto !important; min-width: 0 !important; }
     #headerMatchRow { display: flex !important; align-items: center !important; justify-content: center !important; width: 100% !important; }
-    #mainHeader #matchSlotSelect { width: 100% !important; max-width: 540px !important; min-width: 0 !important; text-align: center !important; text-align-last: center !important; }
+    #mainHeader #matchSlotSelect { width: 100% !important; max-width: 540px !important; min-width: 0 !important; text-align: center !important; text-align-last: center !important; white-space: pre-line !important; }
+    #matchSlotSelect option, #cfgMatchSlot option { white-space: pre-line !important; }
 
     /* iPhone : ajustement fin pour éviter tout débordement de Réglages à droite */
     body.device-iphone #btnModeTv { display: none !important; }
@@ -2091,18 +2092,19 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       lastSlotSig = sig;
       const top = document.getElementById('matchSlotSelect');
       const cfg = document.getElementById('cfgMatchSlot');
+      const buildOptions = () => Array.from({ length: MAX_MATCHES }, (_, i) => {
+        const m = multiStore.matches[i];
+        const p0 = (m.players[0].name || 'Joueur 1').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+        const p1 = (m.players[1].name || 'Joueur 2').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+        const label = `Match ${i + 1} : ${m.players[0].frames} - ${m.players[1].frames}\n(${p0}-${p1})`;
+        return `<option value="${i}">${label}</option>`;
+      }).join('');
       if (top) {
-        top.innerHTML = Array.from({ length: MAX_MATCHES }, (_, i) => {
-          const m = multiStore.matches[i];
-          return `<option value="${i}">Match ${i + 1} : ${m.players[0].frames} - ${m.players[1].frames} (${m.players[0].name}-${m.players[1].name})</option>`;
-        }).join('');
+        top.innerHTML = buildOptions();
         top.value = String(multiStore.activeSlot);
       }
       if (cfg) {
-        cfg.innerHTML = Array.from({ length: MAX_MATCHES }, (_, i) => {
-          const m = multiStore.matches[i];
-          return `<option value="${i}">Match ${i + 1} : ${m.players[0].frames} - ${m.players[1].frames} (${m.players[0].name}-${m.players[1].name})</option>`;
-        }).join('');
+        cfg.innerHTML = buildOptions();
         cfg.value = String(multiStore.activeSlot);
       }
     }
