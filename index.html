@@ -1114,16 +1114,13 @@
     }
 
     body.mode-combined #matchSlotSelect {
-      max-width: 74px !important;
-      font-size: 10px !important;
+      max-width: 260px !important;
     }
     body.mode-combined #btnConnectivityOpen {
-      padding: 4px 8px !important;
-      font-size: 10px !important;
+      padding: 4px 10px !important;
     }
     body.mode-combined #btnSettingsOpen {
-      padding: 4px 7px !important;
-      font-size: 10px !important;
+      padding: 4px 10px !important;
     }
 
     body.mode-combined #tvSection {
@@ -1485,24 +1482,30 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     /* Uniformisation de la barre supérieure (TV, Télécommande & Combiné) */
     header, header * {
       font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important;
-      letter-spacing: normal;
+      letter-spacing: normal !important;
       box-sizing: border-box;
     }
-    header button, header select, header nav a, header nav button {
-      font-size: 11.5px !important;
+    body.mode-combined header button,
+    body.mode-combined header select,
+    body.mode-combined header nav button,
+    body.mode-remote header button,
+    body.mode-remote header select,
+    body.mode-remote header nav button,
+    body.mode-tv header button,
+    body.mode-tv header select,
+    body.mode-tv header nav button {
+      font-size: 12px !important;
       line-height: 1.15 !important;
       font-weight: 700 !important;
-      height: 30px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      white-space: nowrap;
+      height: 32px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      white-space: nowrap !important;
     }
-    @media (min-width: 640px) {
-      header button, header select, header nav button {
-        font-size: 12px !important;
-        height: 32px;
-      }
+    header #matchSlotSelect {
+      max-width: 260px !important;
+      width: auto !important;
     }
 
 </style>
@@ -1530,7 +1533,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     </nav>
 
     <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 max-w-full">
-      <select id="matchSlotSelect" onchange="switchMatchSlot(this.value)" title="Match en mémoire" class="bg-slateclub-900 border border-gold-500/35 text-gold-300 text-[11px] sm:text-xs font-bold rounded-lg px-1.5 py-1 max-w-[92px] sm:max-w-[170px] truncate focus:outline-none"></select>
+      <select id="matchSlotSelect" onchange="switchMatchSlot(this.value)" title="Match en mémoire" class="bg-slateclub-900 border border-gold-500/35 text-gold-300 text-xs font-bold rounded-lg px-2 py-1 max-w-[185px] sm:max-w-[260px] truncate focus:outline-none"></select>
 
       <button id="btnConnectivityOpen" onclick="openSyncModal()" title="Réglages de connexion : synchronisation et anti-veille" class="px-2.5 py-1 rounded-lg bg-emerald-900/80 border border-emerald-400/50 text-emerald-200 text-[10px] sm:text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0">
         <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
@@ -2033,14 +2036,14 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       if (top) {
         top.innerHTML = Array.from({ length: MAX_MATCHES }, (_, i) => {
           const m = multiStore.matches[i];
-          return `<option value="${i}">T${i + 1} · ${m.players[0].frames}–${m.players[1].frames}</option>`;
+          return `<option value="${i}">T${i + 1} : ${m.players[0].frames} - ${m.players[1].frames} (${m.players[0].name}-${m.players[1].name})</option>`;
         }).join('');
         top.value = String(multiStore.activeSlot);
       }
       if (cfg) {
         cfg.innerHTML = Array.from({ length: MAX_MATCHES }, (_, i) => {
           const m = multiStore.matches[i];
-          return `<option value="${i}">Match ${i + 1} — ${m.players[0].name} ${m.players[0].frames}–${m.players[1].frames} ${m.players[1].name}</option>`;
+          return `<option value="${i}">T${i + 1} : ${m.players[0].frames} - ${m.players[1].frames} (${m.players[0].name}-${m.players[1].name})</option>`;
         }).join('');
         cfg.value = String(multiStore.activeSlot);
       }
@@ -2056,7 +2059,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       saveState();
       render();
       if (syncModal) syncSettingsFormFromState();
-      showToast(`Match ${idx + 1}`);
+      const m = multiStore.matches[idx]; showToast(`T${idx + 1} : ${m.players[0].frames} - ${m.players[1].frames} (${m.players[0].name}-${m.players[1].name})`);
     }
 
     function pushUndo() {
