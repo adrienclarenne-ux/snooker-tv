@@ -1675,42 +1675,6 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       width: min(100%, 380px) !important;
       flex: 0 1 380px !important;
     }
-
-    /* Bouton Info « i » (Règles) */
-    #btnRulesOpen {
-      min-width: 30px !important;
-      width: 30px !important;
-      height: 30px !important;
-      padding: 0 !important;
-      border-radius: 9999px !important;
-      font-family: Georgia, 'Times New Roman', serif !important;
-      font-style: italic !important;
-      font-weight: 800 !important;
-      font-size: 15px !important;
-      line-height: 1 !important;
-    }
-    body.device-iphone #btnRulesOpen {
-      min-width: 28px !important;
-      width: 28px !important;
-      height: 28px !important;
-      font-size: 13.5px !important;
-    }
-    .rules-tab-btn {
-      padding: 6px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 800;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      background: rgba(15, 23, 42, 0.55);
-      color: #cbd5e1;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .rules-tab-btn.active {
-      background: rgba(234, 179, 8, 0.22);
-      border-color: rgba(250, 204, 21, 0.7);
-      color: #fde047;
-    }
   </style>
 </head>
 <body class="baize-bg flex flex-col">
@@ -1732,7 +1696,6 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       </div>
 
       <div id="headerRightGroup" class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-        <button id="btnRulesOpen" type="button" onclick="openRulesModal()" title="Règles du snooker" aria-label="Règles du snooker" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slateclub-900 border border-gold-500/50 hover:bg-gold-500/25 text-gold-300 text-xs sm:text-sm font-black italic font-serif transition-colors flex items-center justify-center shrink-0">i</button>
         <button id="btnSettingsOpen" onclick="openSettingsModal()" class="px-1.5 sm:px-2.5 py-1 rounded-lg bg-gold-500/20 border border-gold-500/50 hover:bg-gold-500/35 text-gold-300 text-[10px] sm:text-xs font-bold transition-colors whitespace-nowrap">Paramètres de jeu</button>
         <button id="btnConnectivityOpen" onclick="openSyncModal()" title="Réglages de connexion : synchronisation et anti-veille" class="px-2 sm:px-2.5 py-1 rounded-lg bg-emerald-900/80 border border-emerald-400/50 text-emerald-200 text-[10px] sm:text-xs font-bold transition-colors flex items-center gap-1 whitespace-nowrap shrink-0">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
@@ -2116,98 +2079,6 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       <div class="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
         <button type="button" onclick="closeModal('createMatchModal')" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 font-bold text-sm">Annuler</button>
         <button type="button" onclick="confirmCreateMatch()" class="px-5 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slateclub-950 font-extrabold text-sm shadow-lg">Créer le match</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modale Règles du Snooker (bouton « i ») -->
-  <div id="rulesModal" class="fixed inset-0 z-[88] hidden items-center justify-center p-4 modal-backdrop" onclick="if (event.target === this) closeModal('rulesModal')">
-    <div class="w-full max-w-2xl rounded-3xl bg-slateclub-900 border border-gold-500/55 shadow-2xl p-5 sm:p-6 flex flex-col gap-4 max-h-[90dvh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <div class="flex items-center gap-2.5">
-          <span class="w-7 h-7 rounded-full bg-gold-500/20 border border-gold-400/60 text-gold-300 font-serif italic font-black text-sm flex items-center justify-center">i</span>
-          <h3 class="text-lg sm:text-xl font-extrabold text-gold-400 uppercase tracking-wider">Règles du Snooker</h3>
-        </div>
-        <button type="button" onclick="closeModal('rulesModal')" class="text-slate-400 hover:text-white text-2xl leading-none px-1">&times;</button>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-1.5">
-        <button type="button" id="rulesTabBtnGame" class="rules-tab-btn active" onclick="switchRulesTab('game')">Déroulement & Points</button>
-        <button type="button" id="rulesTabBtnFouls" class="rules-tab-btn" onclick="switchRulesTab('fouls')">Fautes, Miss & Free Ball</button>
-        <button type="button" id="rulesTabBtnEnd" class="rules-tab-btn" onclick="switchRulesTab('end')">Fin de frame & Snookers</button>
-      </div>
-
-      <div id="rulesTabGame" class="flex flex-col gap-3 text-sm text-slate-200 leading-relaxed">
-        <div class="rounded-2xl bg-slateclub-950/85 border border-white/10 p-3.5 flex flex-col gap-2">
-          <h4 class="text-xs font-black uppercase tracking-wider text-emerald-300">Valeur des billes</h4>
-          <div class="flex flex-wrap items-center gap-2.5 pt-1">
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold"><span class="mini-ball ball-red">1</span> Rouge : 1 pt</span>
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold"><span class="mini-ball ball-yellow text-slate-950">2</span> Jaune : 2 pts</span>
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold"><span class="mini-ball ball-green">3</span> Verte : 3 pts</span>
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold"><span class="mini-ball ball-brown">4</span> Marron : 4 pts</span>
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold"><span class="mini-ball ball-blue">5</span> Bleue : 5 pts</span>
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold"><span class="mini-ball ball-pink">6</span> Rose : 6 pts</span>
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold"><span class="mini-ball ball-black">7</span> Noire : 7 pts</span>
-          </div>
-        </div>
-
-        <div class="rounded-2xl bg-slateclub-950/85 border border-white/10 p-3.5 flex flex-col gap-1.5">
-          <h4 class="text-xs font-black uppercase tracking-wider text-gold-300">Alternance Rouge / Couleur</h4>
-          <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm text-slate-200">
-            <li>Chaque joueur doit d’abord empocher une <strong>bille rouge</strong> (1 pt). Les rouges empochées restent dans la poche.</li>
-            <li>Après une rouge réussie, le joueur doit tenter une <strong>bille de couleur</strong> (2 à 7 pts), qui est ensuite <strong>remise sur sa mouche</strong> tant qu’il reste des rouges.</li>
-            <li>Si plusieurs rouges tombent sur le même coup (appui long <strong>2R+</strong> sur la télécommande), chaque rouge vaut 1 pt et le joueur enchaîne avec une couleur.</li>
-            <li>Quand la dernière rouge et sa couleur associée ont été jouées, les <strong>6 couleurs finales</strong> doivent être empochées dans l’ordre croissant : Jaune → Verte → Marron → Bleue → Rose → Noire.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div id="rulesTabFouls" class="hidden flex flex-col gap-3 text-sm text-slate-200 leading-relaxed">
-        <div class="rounded-2xl bg-red-950/35 border border-red-500/35 p-3.5 flex flex-col gap-1.5">
-          <h4 class="text-xs font-black uppercase tracking-wider text-red-300">Points de faute</h4>
-          <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm text-slate-200">
-            <li>La pénalité minimale d’une faute est de <strong>4 points</strong> (bille blanche empochée, bille manquée, mauvaise bille touchée en premier).</li>
-            <li>Si la faute implique une couleur de valeur supérieure, l’adversaire reçoit la valeur de cette bille : <strong>Bleue (5)</strong>, <strong>Rose (6)</strong> ou <strong>Noire (7)</strong>.</li>
-            <li>Toute rouge empochée par erreur pendant une faute est retirée du tapis (utilisez le compteur <em>Rouges tombées pendant la faute</em>).</li>
-          </ul>
-        </div>
-
-        <div class="rounded-2xl bg-amber-950/35 border border-amber-500/35 p-3.5 flex flex-col gap-1.5">
-          <h4 class="text-xs font-black uppercase tracking-wider text-amber-300">Foul and a Miss</h4>
-          <p class="text-xs sm:text-sm text-slate-200">
-            Si le joueur fautif n’a pas fait un effort suffisant pour toucher une bille légale, l’arbitre peut annoncer un <strong>Miss</strong>. L’adversaire peut alors choisir de jouer lui-même, ou de <strong>remettre les billes en place</strong> pour faire rejouer le fautif.
-          </p>
-          <p class="text-xs text-amber-200/90 mt-1">
-            Exception officielle : lorsque des <strong>snookers sont nécessaires</strong> (écart supérieur aux points restants), le <em>Miss</em> n’est plus appliqué par l’application.
-          </p>
-        </div>
-
-        <div class="rounded-2xl bg-slateclub-950/85 border border-white/10 p-3.5 flex flex-col gap-1.5">
-          <h4 class="text-xs font-black uppercase tracking-wider text-sky-300">Free Ball</h4>
-          <p class="text-xs sm:text-sm text-slate-200">
-            Après une faute, si le joueur est snooké sur toutes les billes légales, il bénéficie d’une <strong>Free Ball</strong> : il peut désigner n’importe quelle bille comme bille légale, qui rapporte alors la valeur de la bille normalement visée (1 pt en phase de rouges, ou la couleur en cours en phase finale).
-          </p>
-        </div>
-      </div>
-
-      <div id="rulesTabEnd" class="hidden flex flex-col gap-3 text-sm text-slate-200 leading-relaxed">
-        <div class="rounded-2xl bg-slateclub-950/85 border border-white/10 p-3.5 flex flex-col gap-1.5">
-          <h4 class="text-xs font-black uppercase tracking-wider text-red-300">Snookers nécessaires</h4>
-          <p class="text-xs sm:text-sm text-slate-200">
-            Dès que l’<strong>écart de score</strong> dépasse le nombre de <strong>points restants</strong> sur la table, le joueur mené a besoin d’au moins un snooker (pour provoquer des fautes). Le tableau affiche automatiquement le minimum de snookers requis (sur la base de 4 pts par faute).
-          </p>
-        </div>
-
-        <div class="rounded-2xl bg-slateclub-950/85 border border-white/10 p-3.5 flex flex-col gap-1.5">
-          <h4 class="text-xs font-black uppercase tracking-wider text-gold-300">Égalité & Noire remise en jeu</h4>
-          <p class="text-xs sm:text-sm text-slate-200">
-            Si les scores sont strictement égaux après la dernière bille noire, la <strong>noire est remise en jeu</strong> (respotted black). Un tirage au sort désigne qui commence ; le premier joueur qui l’empoche (ou qui bénéficie d’une faute adverse) remporte la frame.
-          </p>
-        </div>
-      </div>
-
-      <div class="flex justify-end pt-2 border-t border-white/10">
-        <button type="button" onclick="closeModal('rulesModal')" class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-slateclub-950 font-extrabold text-sm shadow-lg">Fermer</button>
       </div>
     </div>
   </div>
@@ -3209,22 +3080,6 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       dismissMatchWinnerOverlay();
       saveState(); render(); closeModal('settingsModal');
       showToast(`Match ${slot + 1} réinitialisé`);
-    }
-
-    function openRulesModal() {
-      switchRulesTab('game');
-      const el = document.getElementById('rulesModal');
-      if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
-    }
-
-    function switchRulesTab(tab) {
-      const tabs = ['game', 'fouls', 'end'];
-      tabs.forEach(t => {
-        const panel = document.getElementById('rulesTab' + t.charAt(0).toUpperCase() + t.slice(1));
-        const btn = document.getElementById('rulesTabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
-        if (panel) panel.classList.toggle('hidden', t !== tab);
-        if (btn) btn.classList.toggle('active', t === tab);
-      });
     }
 
     function closeModal(id) {
