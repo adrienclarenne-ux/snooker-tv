@@ -3720,34 +3720,52 @@ body.device-ipad.mode-combined .remote-actions-grid > button:last-child {
     var mainStack = document.getElementById('combinedMainStack');
     var playersRow = document.getElementById('combinedPlayersRow');
     var statsRow = document.getElementById('combinedStatsRow');
-
-    var mainGrid = originalParents.mainGrid;
-    if (mainGrid && !mainGrid.parentElement) {
-      var footerGrid = board.querySelector(':scope > .grid:last-of-type');
-      board.insertBefore(mainGrid, footerGrid || null);
-    }
-
-    // Toujours réinsérer dans l'ordre exact : Joueur 1 | Colonne centrale | Joueur 2
-    if (mainGrid) {
-      if (originalParents.p0) mainGrid.appendChild(originalParents.p0);
-      if (originalParents.centerCol) mainGrid.appendChild(originalParents.centerCol);
-      if (originalParents.p1) mainGrid.appendChild(originalParents.p1);
-    }
-
-    if (originalParents.centerTopStack) {
-      if (originalParents.aheadCard) originalParents.centerTopStack.appendChild(originalParents.aheadCard);
-      if (originalParents.remCard) originalParents.centerTopStack.appendChild(originalParents.remCard);
-    }
-
     var snookerSlot = document.getElementById('combinedSnookerSlot');
     var alertEl = document.getElementById('tvSnookerAlert');
+
+    // 1. Remettre l'alerte snooker dans son parent d'origine avant de supprimer snookerSlot
     if (alertEl && originalParents.alertParent && alertEl.parentElement !== originalParents.alertParent) {
       originalParents.alertParent.appendChild(alertEl);
     }
+
+    // 2. Remettre aheadCard et remCard dans centerTopStack
+    if (originalParents.centerTopStack) {
+      if (originalParents.aheadCard && originalParents.aheadCard.parentElement !== originalParents.centerTopStack) {
+        originalParents.centerTopStack.appendChild(originalParents.aheadCard);
+      }
+      if (originalParents.remCard && originalParents.remCard.parentElement !== originalParents.centerTopStack) {
+        originalParents.centerTopStack.appendChild(originalParents.remCard);
+      }
+    }
+
+    // 3. Recréer ou réinsérer mainGrid juste avant le footer (.grid:last-of-type)
+    var footerGrid = board.querySelector(':scope > .grid:last-of-type');
+    var mainGrid = originalParents.mainGrid;
+    if (!mainGrid) {
+      mainGrid = document.createElement('div');
+      mainGrid.className = 'grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-center min-h-0 my-auto py-1';
+      originalParents.mainGrid = mainGrid;
+    }
+    if (mainGrid.parentElement !== board) {
+      board.insertBefore(mainGrid, footerGrid || null);
+    }
+
+    // 4. Réinsérer les 3 colonnes dans l'ordre exact : Joueur 1 | Colonne centrale | Joueur 2
+    if (originalParents.p0) mainGrid.appendChild(originalParents.p0);
+    if (originalParents.centerCol) mainGrid.appendChild(originalParents.centerCol);
+    if (originalParents.p1) mainGrid.appendChild(originalParents.p1);
+
+    // 5. Nettoyer les conteneurs temporaires du mode combiné
     if (snookerSlot) snookerSlot.remove();
     if (statsRow) statsRow.remove();
     if (playersRow) playersRow.remove();
     if (mainStack) mainStack.remove();
+
+    // 6. Réinitialiser d'éventuels styles inline résiduels sur board / mainGrid
+    board.style.height = '';
+    board.style.minHeight = '';
+    mainGrid.style.display = '';
+    mainGrid.style.flexWrap = '';
   }
 
   function arrangeCombinedLayout() {
@@ -3867,12 +3885,16 @@ body.device-ipad.mode-combined .remote-actions-grid > button:last-child {
   var origRender = window.render;
   if (typeof origRender === 'function') {
     window.render = function() {
+      var isCombinedBefore = document.body.classList.contains('mode-combined');
       var res = origRender.apply(this, arguments);
-      var isCombined = document.body.classList.contains('mode-combined');
-      if (isCombined !== lastModeClass) {
-        lastModeClass = isCombined;
+      var isCombinedAfter = document.body.classList.contains('mode-combined');
+      if (!isCombinedAfter && (isCombinedBefore || document.getElementById('combinedMainStack'))) {
+        restoreTvLayout();
+      }
+      if (isCombinedAfter !== lastModeClass) {
+        lastModeClass = isCombinedAfter;
         scheduleCombinedReflow();
-      } else if (isCombined) {
+      } else if (isCombinedAfter) {
         arrangeCombinedLayout();
       }
       return res;
