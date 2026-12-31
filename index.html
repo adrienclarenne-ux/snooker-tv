@@ -3751,9 +3751,20 @@ body.device-ipad.mode-combined .remote-actions-grid > button:last-child {
     }
 
     // 4. Réinsérer les 3 colonnes dans l'ordre exact : Joueur 1 | Colonne centrale | Joueur 2
-    if (originalParents.p0) mainGrid.appendChild(originalParents.p0);
-    if (originalParents.centerCol) mainGrid.appendChild(originalParents.centerCol);
-    if (originalParents.p1) mainGrid.appendChild(originalParents.p1);
+    var cols = [originalParents.p0, originalParents.centerCol, originalParents.p1];
+    cols.forEach(function(col) {
+      if (!col) return;
+      col.style.order = '';
+      col.style.gridColumn = '';
+      col.style.gridRow = '';
+      col.style.flex = '';
+      col.style.width = '';
+      col.style.maxWidth = '';
+      col.style.minWidth = '';
+      col.style.transform = '';
+      col.style.display = '';
+      mainGrid.appendChild(col);
+    });
 
     // 5. Nettoyer les conteneurs temporaires du mode combiné
     if (snookerSlot) snookerSlot.remove();
@@ -3766,6 +3777,7 @@ body.device-ipad.mode-combined .remote-actions-grid > button:last-child {
     board.style.minHeight = '';
     mainGrid.style.display = '';
     mainGrid.style.flexWrap = '';
+    mainGrid.style.gridTemplateColumns = '';
   }
 
   function arrangeCombinedLayout() {
@@ -3889,6 +3901,11 @@ body.device-ipad.mode-combined .remote-actions-grid > button:last-child {
       arrangeCombinedLayout();
     } else {
       restoreTvLayout();
+      requestAnimationFrame(function() {
+        if (!document.body.classList.contains('mode-combined')) {
+          restoreTvLayout();
+        }
+      });
     }
   }
 
