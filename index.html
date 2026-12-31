@@ -1112,15 +1112,13 @@
       padding-right: max(env(safe-area-inset-right, 0px), 10px) !important;
       gap: 4px !important;
     }
-    body.mode-combined #wakeLockBadge {
-      display: none !important;
-    }
+
     body.mode-combined #matchSlotSelect {
       max-width: 74px !important;
       font-size: 10px !important;
     }
-    body.mode-combined #btnSyncOpen {
-      padding: 4px 7px !important;
+    body.mode-combined #btnConnectivityOpen {
+      padding: 4px 8px !important;
       font-size: 10px !important;
     }
     body.mode-combined #btnSettingsOpen {
@@ -1510,14 +1508,9 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 max-w-full">
       <select id="matchSlotSelect" onchange="switchMatchSlot(this.value)" title="Match en mémoire" class="bg-slateclub-900 border border-gold-500/35 text-gold-300 text-[11px] sm:text-xs font-bold rounded-lg px-1.5 py-1 max-w-[92px] sm:max-w-[170px] truncate focus:outline-none"></select>
 
-      <span id="wakeLockBadge" title="Anti-veille écran (reste allumé)" class="px-2 py-1 rounded-lg bg-emerald-950/90 border border-emerald-400/60 text-emerald-200 text-[10px] sm:text-[11px] font-bold flex items-center gap-1 whitespace-nowrap">
-        <span id="wakeLockDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-        <span id="wakeLockLabel">Veille: ON</span>
-      </span>
-
-      <button id="btnSyncOpen" onclick="openSyncModal()" title="Synchronisation automatique multi-appareils" class="px-2.5 py-1 rounded-lg bg-emerald-900/80 border border-emerald-400/50 text-emerald-200 text-[10px] sm:text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap">
+      <button id="btnConnectivityOpen" onclick="openSyncModal()" title="Connexion : synchronisation et anti-veille" class="px-2.5 py-1 rounded-lg bg-emerald-900/80 border border-emerald-400/50 text-emerald-200 text-[10px] sm:text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0">
         <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-        <span id="syncLabel">Synchro: Local</span>
+        <span id="syncLabel">Connexion</span>
       </button>
       <button id="btnTopUndo" onclick="undo()" disabled class="hidden sm:inline-block px-2 py-1 rounded-lg bg-slateclub-900 border border-slate-700/80 disabled:opacity-40 hover:border-gold-400 text-slate-200 text-xs font-bold transition-colors">Annuler</button>
       <button id="btnSettingsOpen" onclick="openSettingsModal()" class="px-2 py-1 rounded-lg bg-gold-500/20 border border-gold-500/50 hover:bg-gold-500/35 text-gold-300 text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap">Réglages</button>
@@ -1839,8 +1832,22 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
   <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="w-full max-w-md rounded-2xl bg-slateclub-900 border border-emerald-400/50 shadow-2xl p-5 sm:p-6 flex flex-col gap-4">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="text-lg font-extrabold text-emerald-300 uppercase tracking-wider">Synchro iPad ↔ iPhone</h3>
+        <h3 class="text-lg font-extrabold text-emerald-300 uppercase tracking-wider">Connexion</h3>
         <button onclick="closeModal('syncModal')" class="text-slate-400 hover:text-white text-2xl leading-none px-1">&times;</button>
+      </div>
+
+      <div class="rounded-xl bg-slateclub-950/90 border border-emerald-500/30 p-3.5 flex items-center justify-between gap-3">
+        <div class="flex flex-col gap-0.5 min-w-0">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Anti-veille écran</span>
+          <span id="modalWakeLockDetail" class="text-[11px] text-slate-400">Maintient l’écran allumé pendant le match.</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="wakeLockBadge" class="px-2.5 py-1 rounded-lg bg-emerald-950/90 border border-emerald-400/60 text-emerald-200 text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap">
+            <span id="wakeLockDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="wakeLockLabel">Veille: ON</span>
+          </span>
+          <button type="button" onclick="if (window.WakeLockManager) WakeLockManager.requestWakeLock();" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-[11px] font-bold whitespace-nowrap">Réarmer</button>
+        </div>
       </div>
 
       <div class="flex flex-col gap-1.5">
@@ -3101,18 +3108,22 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         const label = document.getElementById('wakeLockLabel');
         if (!badge || !dot || !label) return;
 
+        const detail = document.getElementById('modalWakeLockDetail');
         if (mode === 'wakelock') {
-          badge.className = 'px-2 py-1 rounded-lg bg-emerald-950/90 border border-emerald-400/60 text-emerald-200 text-[10px] sm:text-[11px] font-bold flex items-center gap-1 whitespace-nowrap';
+          badge.className = 'px-2.5 py-1 rounded-lg bg-emerald-950/90 border border-emerald-400/60 text-emerald-200 text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap';
           dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0';
           label.textContent = 'Veille: ON';
+          if (detail) detail.textContent = 'Wake Lock actif — écran maintenu allumé.';
         } else if (mode === 'fallback') {
-          badge.className = 'px-2 py-1 rounded-lg bg-sky-950/90 border border-sky-400/60 text-sky-200 text-[10px] sm:text-[11px] font-bold flex items-center gap-1 whitespace-nowrap';
+          badge.className = 'px-2.5 py-1 rounded-lg bg-sky-950/90 border border-sky-400/60 text-sky-200 text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap';
           dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0';
           label.textContent = 'Veille: actif';
+          if (detail) detail.textContent = 'Secours audio actif — maintien léger sur iPad/iOS.';
         } else {
-          badge.className = 'px-2 py-1 rounded-lg bg-slateclub-900/90 border border-slate-600/60 text-slate-300 text-[10px] sm:text-[11px] font-bold flex items-center gap-1 whitespace-nowrap';
+          badge.className = 'px-2.5 py-1 rounded-lg bg-slateclub-900/90 border border-slate-600/60 text-slate-300 text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap';
           dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0';
           label.textContent = 'Écran: auto';
+          if (detail) detail.textContent = 'Mode auto — touche l’écran pour réarmer.';
         }
       }
 
@@ -3250,6 +3261,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       window.addEventListener('orientationchange', applyDeviceClass, { passive: true });
     })();
 
+        window.WakeLockManager = WakeLockManager;
         WakeLockManager.init();
   </script>
 
