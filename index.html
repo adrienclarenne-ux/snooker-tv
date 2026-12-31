@@ -2510,7 +2510,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
 
     function updateBestOf(v) { state.bestOf = parseInt(v, 10) || 5; saveState(); render(); }
     function updatePlayerName(i, v) { state.players[i].name = v.trim() || `Joueur ${i + 1}`; saveState(); render(); }
-    function setViewMode(m) { state.viewMode = m; saveState(); render(); }
+    function setViewMode(m) { state.viewMode = m; saveState(); render(); if (typeof window.__enforceModeLayout === 'function') window.__enforceModeLayout(); }
 
     let toastTimer = null;
     function showToast(msg) {
@@ -3881,25 +3881,46 @@ body.device-ipad.mode-combined .remote-actions-grid > button:last-child {
       scheduleCombinedReflow();
     }
   }, { passive: true });
+  function enforceModeLayout() {
+    var board = document.querySelector('#tvSection .tv-board-16x9');
+    if (board) captureOriginalStructure(board);
+    var isCombined = document.body.classList.contains('mode-combined');
+    if (isCombined) {
+      arrangeCombinedLayout();
+    } else {
+      restoreTvLayout();
+    }
+  }
+
   var lastModeClass = null;
   var origRender = window.render;
   if (typeof origRender === 'function') {
     window.render = function() {
-      var isCombinedBefore = document.body.classList.contains('mode-combined');
       var res = origRender.apply(this, arguments);
       var isCombinedAfter = document.body.classList.contains('mode-combined');
-      if (!isCombinedAfter && (isCombinedBefore || document.getElementById('combinedMainStack'))) {
-        restoreTvLayout();
-      }
+      enforceModeLayout();
       if (isCombinedAfter !== lastModeClass) {
         lastModeClass = isCombinedAfter;
-        scheduleCombinedReflow();
-      } else if (isCombinedAfter) {
-        arrangeCombinedLayout();
+        requestAnimationFrame(enforceModeLayout);
       }
       return res;
     };
   }
+
+  if (window.MutationObserver && document.body) {
+    var modeObserver = new MutationObserver(function(mutations) {
+      for (var i = 0; i < mutations.length; i++) {
+        if (mutations[i].attributeName === 'class') {
+          enforceModeLayout();
+          break;
+        }
+      }
+    });
+    modeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  window.__enforceModeLayout = enforceModeLayout;
+  enforceModeLayout();
 })();
 </script>
 </body>
