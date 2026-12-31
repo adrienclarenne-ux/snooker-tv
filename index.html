@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#030806" />
   <title>Snooker Club Pro v49 — Broadcast TV (Sync instantanée)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -43,6 +47,10 @@
       --border-light: #cbd5e1;
       --gold-light: #b45309;
       --cyan-light: #0369a1;
+    }
+
+    html {
+      background-color: #030806;
     }
 
     html, body {
@@ -125,7 +133,7 @@
       border-radius: 0 !important;
       border: 0 !important;
       box-shadow: none !important;
-      padding: clamp(12px, 2vw, 28px);
+      padding: calc(clamp(12px, 2vw, 28px) + env(safe-area-inset-top, 0px)) clamp(12px, 2vw, 28px) calc(clamp(12px, 2vw, 28px) + env(safe-area-inset-bottom, 0px));
     }
 
     /* Mode Télécommande : plein écran sans défilement horizontal ni vertical */
@@ -290,12 +298,13 @@
       width: 100%;
       max-width: 100%;
       overflow: hidden;
+      padding-top: calc(0.375rem + env(safe-area-inset-top, 0px)) !important;
     }
 
     /* Boutons discrets flottants en mode TV */
     .tv-floating-controls {
       position: fixed;
-      top: 10px;
+      top: calc(10px + env(safe-area-inset-top, 0px));
       right: 12px;
       z-index: 60;
       display: none;
