@@ -1982,50 +1982,59 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         <h3 class="text-lg font-extrabold text-red-400 uppercase tracking-wider">Faute commise</h3>
         <button onclick="closeModal('foulModal')" class="text-slate-400 hover:text-white text-2xl leading-none px-1">&times;</button>
       </div>
-      <div class="flex flex-col gap-2">
+      <div class="flex flex-col gap-3">
+        <!-- 1. Encart Faute -->
         <div class="rounded-xl bg-slateclub-950/80 border border-white/10 px-3 py-2 text-[11px] leading-snug text-slate-300">
           <span class="font-bold text-white">Faute :</span> pénalité automatique (+4 à +7).
-          <span id="foulMissEligibilityText" class="block mt-0.5 text-amber-300"></span>
         </div>
 
-        <label id="foulMissWrapper" class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-orange-500/15 border border-orange-400/40 text-xs sm:text-sm font-bold text-orange-200 cursor-pointer">
-          <input id="foulMissToggle" type="checkbox" onchange="updateFoulModalRules()" class="w-4 h-4 accent-orange-400" />
-          <span>Miss (effort insuffisant — arbitre)</span>
-        </label>
+        <!-- 2. Ligne des fautes +4 à +7 -->
+        <div class="grid grid-cols-4 gap-2.5">
+          <button onclick="applyFoul(4)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+4</button>
+          <button onclick="applyFoul(5)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+5</button>
+          <button onclick="applyFoul(6)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+6</button>
+          <button onclick="applyFoul(7)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+7</button>
+        </div>
 
-        <div id="foulReplaySection" class="hidden flex flex-col gap-1.5 rounded-xl bg-amber-500/10 border border-amber-400/35 px-3 py-2">
-          <p id="foulReplayItalicHint" class="italic text-[11px] leading-snug text-amber-200/95"></p>
-          <label id="foulReplayWrapper" class="flex items-center gap-2 pt-0.5 text-xs sm:text-sm font-bold text-amber-200 cursor-pointer">
-            <input id="foulReplayToggle" type="checkbox" class="w-4 h-4 accent-amber-400" />
-            <span id="foulReplayLabel">Demander de rejouer au fautif (remise en place)</span>
+        <!-- 3. Encart des rouges tombées pendant la faute -->
+        <div id="foulRedsPottedBox" class="rounded-xl bg-red-950/45 border border-red-500/35 px-3 py-2.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-red-200">Rouges tombées pendant la faute</span>
+            <span id="foulRedsMaxHint" class="text-[11px] font-mono text-slate-400">0 / 15 dispo</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setFoulRedsQuick(1)" class="w-9 h-9 rounded-lg bg-red-600/25 hover:bg-red-600/45 border border-red-500/50 text-xs font-black text-red-200">1R</button>
+              <button type="button" onclick="setFoulRedsQuick(2)" class="w-9 h-9 rounded-lg bg-red-600/25 hover:bg-red-600/45 border border-red-500/50 text-xs font-black text-red-200">2R</button>
+            </div>
+            <div class="inline-flex items-center gap-1 rounded-lg bg-slateclub-950/90 border border-red-500/40 p-0.5">
+              <button type="button" onclick="stepFoulReds(-1)" class="w-8 h-8 rounded-md bg-slate-800 hover:bg-slate-700 text-white font-black text-base leading-none">-</button>
+              <input id="foulRedsPotted" type="number" min="0" max="15" value="0" oninput="syncFoulRedsInput()" class="w-10 text-center bg-transparent font-mono font-black text-base text-red-300 focus:outline-none" />
+              <button type="button" onclick="stepFoulReds(1)" class="w-8 h-8 rounded-md bg-slate-800 hover:bg-slate-700 text-white font-black text-base leading-none">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Partie Miss et ce qui en découle -->
+        <div class="flex flex-col gap-2 pt-1 border-t border-white/10">
+          <span id="foulMissEligibilityText" class="text-[11px] leading-snug text-amber-300"></span>
+
+          <label id="foulMissWrapper" class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-orange-500/15 border border-orange-400/40 text-xs sm:text-sm font-bold text-orange-200 cursor-pointer">
+            <input id="foulMissToggle" type="checkbox" onchange="updateFoulModalRules()" class="w-4 h-4 accent-orange-400" />
+            <span>Miss (effort insuffisant — arbitre)</span>
           </label>
-        </div>
 
-        <p id="foulMissRuleNote" class="hidden text-[11px] leading-snug text-amber-300/90 bg-amber-950/50 border border-amber-500/30 rounded-xl px-3 py-2"></p>
-      </div>
-      <div id="foulRedsPottedBox" class="rounded-xl bg-red-950/45 border border-red-500/35 px-3 py-2.5 flex flex-col gap-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-bold text-red-200">Rouges tombées pendant la faute</span>
-          <span id="foulRedsMaxHint" class="text-[11px] font-mono text-slate-400">0 / 15 dispo</span>
-        </div>
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="setFoulRedsQuick(1)" class="w-9 h-9 rounded-lg bg-red-600/25 hover:bg-red-600/45 border border-red-500/50 text-xs font-black text-red-200">1R</button>
-            <button type="button" onclick="setFoulRedsQuick(2)" class="w-9 h-9 rounded-lg bg-red-600/25 hover:bg-red-600/45 border border-red-500/50 text-xs font-black text-red-200">2R</button>
+          <div id="foulReplaySection" class="hidden flex flex-col gap-1.5 rounded-xl bg-amber-500/10 border border-amber-400/35 px-3 py-2">
+            <p id="foulReplayItalicHint" class="italic text-[11px] leading-snug text-amber-200/95"></p>
+            <label id="foulReplayWrapper" class="flex items-center gap-2 pt-0.5 text-xs sm:text-sm font-bold text-amber-200 cursor-pointer">
+              <input id="foulReplayToggle" type="checkbox" class="w-4 h-4 accent-amber-400" />
+              <span id="foulReplayLabel">Demander de rejouer au fautif (remise en place)</span>
+            </label>
           </div>
-          <div class="inline-flex items-center gap-1 rounded-lg bg-slateclub-950/90 border border-red-500/40 p-0.5">
-            <button type="button" onclick="stepFoulReds(-1)" class="w-8 h-8 rounded-md bg-slate-800 hover:bg-slate-700 text-white font-black text-base leading-none">-</button>
-            <input id="foulRedsPotted" type="number" min="0" max="15" value="0" oninput="syncFoulRedsInput()" class="w-10 text-center bg-transparent font-mono font-black text-base text-red-300 focus:outline-none" />
-            <button type="button" onclick="stepFoulReds(1)" class="w-8 h-8 rounded-md bg-slate-800 hover:bg-slate-700 text-white font-black text-base leading-none">+</button>
-          </div>
+
+          <p id="foulMissRuleNote" class="hidden text-[11px] leading-snug text-amber-300/90 bg-amber-950/50 border border-amber-500/30 rounded-xl px-3 py-2"></p>
         </div>
-      </div>
-      <div class="grid grid-cols-4 gap-2.5">
-        <button onclick="applyFoul(4)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+4</button>
-        <button onclick="applyFoul(5)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+5</button>
-        <button onclick="applyFoul(6)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+6</button>
-        <button onclick="applyFoul(7)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+7</button>
-      </div>
+      </div>      </div>
     </div>
   </div>
 
