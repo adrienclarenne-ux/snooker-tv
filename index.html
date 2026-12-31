@@ -133,7 +133,7 @@
       border-radius: 0 !important;
       border: 0 !important;
       box-shadow: none !important;
-      padding: calc(clamp(12px, 2vw, 28px) + env(safe-area-inset-top, 0px)) clamp(12px, 2vw, 28px) calc(clamp(12px, 2vw, 28px) + env(safe-area-inset-bottom, 0px));
+      padding: calc(clamp(12px, 2vw, 28px) + max(env(safe-area-inset-top, 0px), 24px)) clamp(12px, 2vw, 28px) calc(clamp(12px, 2vw, 28px) + env(safe-area-inset-bottom, 0px));
     }
 
     /* Mode Télécommande : plein écran sans défilement horizontal ni vertical */
@@ -298,13 +298,15 @@
       width: 100%;
       max-width: 100%;
       overflow: hidden;
-      padding-top: calc(0.375rem + env(safe-area-inset-top, 0px)) !important;
+      padding-top: max(env(safe-area-inset-top, 0px), 28px) !important;
+      padding-left: max(env(safe-area-inset-left, 0px), 10px) !important;
+      padding-right: max(env(safe-area-inset-right, 0px), 10px) !important;
     }
 
     /* Boutons discrets flottants en mode TV */
     .tv-floating-controls {
       position: fixed;
-      top: calc(10px + env(safe-area-inset-top, 0px));
+      top: calc(10px + max(env(safe-area-inset-top, 0px), 24px));
       right: 12px;
       z-index: 60;
       display: none;
@@ -1104,7 +1106,10 @@
     /* Header compact sur mobile en mode combiné */
     body.mode-combined header {
       flex: 0 0 auto;
-      padding: 4px 8px !important;
+      padding-top: max(env(safe-area-inset-top, 0px), 28px) !important;
+      padding-bottom: 6px !important;
+      padding-left: max(env(safe-area-inset-left, 0px), 10px) !important;
+      padding-right: max(env(safe-area-inset-right, 0px), 10px) !important;
       gap: 4px !important;
     }
     body.mode-combined #wakeLockBadge {
