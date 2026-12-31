@@ -3771,9 +3771,34 @@ body.device-ipad.mode-combined .balls-grid {
 }
 
 body.device-ipad.mode-combined .balls-grid .snooker-ball-btn {
-  width: clamp(86px, 12.5vw, 118px) !important;
-  height: clamp(86px, 12.5vw, 118px) !important;
-  font-size: clamp(1.5rem, 2.8vw, 2.2rem) !important;
+  width: clamp(66px, 9.2vw, 94px) !important;
+  height: clamp(66px, 9.2vw, 94px) !important;
+  font-size: clamp(1.25rem, 2.2vw, 1.8rem) !important;
+}
+
+/* iPad / PC : maintien strict de « Clore Frame » à l'intérieur de la capsule télécommande en mode Combiné */
+body.device-ipad.mode-combined .remote-card,
+body.device-desktop.mode-combined .remote-card {
+  overflow: hidden !important;
+  padding-bottom: 14px !important;
+  gap: 8px !important;
+}
+
+body.device-ipad.mode-combined .balls-grid {
+  gap: 10px 16px !important;
+  padding: 2px 0 !important;
+}
+
+body.device-desktop.mode-combined .balls-grid .snooker-ball-btn {
+  width: clamp(64px, 8.2vw, 90px) !important;
+  height: clamp(64px, 8.2vw, 90px) !important;
+  font-size: clamp(1.2rem, 2vw, 1.7rem) !important;
+}
+
+body.device-ipad.mode-combined .remote-actions-grid > button:last-child,
+body.device-desktop.mode-combined .remote-actions-grid > button:last-child {
+  min-height: 46px !important;
+  margin-bottom: 2px !important;
 }
 
 body.device-ipad.mode-combined .remote-actions-grid {
