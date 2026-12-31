@@ -2598,16 +2598,21 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         }
       }
 
-      const breakPillHtml = `
-        <div id="tvBreakPill" class="tv-break-pill inline-flex items-center gap-2 px-2 py-1">
+      const makeBreakPillHtml = (playerIdx) => {
+        const isTurn = state.activePlayer === playerIdx;
+        const val = isTurn ? state.currentBreak : 0;
+        const visCls = isTurn ? '' : ' invisible opacity-0 pointer-events-none';
+        return `
+        <div id="tvBreakPill${playerIdx}" class="tv-break-pill inline-flex items-center gap-2 px-2 py-1${visCls}">
           <span class="text-xs sm:text-sm font-extrabold tracking-wide text-white/95 whitespace-nowrap">Break en cours</span>
-          <span id="tvBreakValue" class="font-black text-lg sm:text-xl text-white tabular-nums">${state.currentBreak}</span>
+          <span id="tvBreakValue${playerIdx}" class="font-black text-lg sm:text-xl text-white tabular-nums">${val}</span>
         </div>`;
+      };
       const slot0 = document.getElementById('playerBottomSlot0');
       const slot1 = document.getElementById('playerBottomSlot1');
       if (slot0 && slot1) {
-        slot0.innerHTML = state.activePlayer === 0 ? breakPillHtml : '';
-        slot1.innerHTML = state.activePlayer === 1 ? breakPillHtml : '';
+        slot0.innerHTML = makeBreakPillHtml(0);
+        slot1.innerHTML = makeBreakPillHtml(1);
       }
       const breakList = state.breakBalls || [];
       const shownBalls = breakList.slice(-10);
@@ -3343,6 +3348,102 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
 }
 body.mode-combined #tvBreakBalls {
   display: none !important;
+}
+
+/* v36 — Pleine hauteur sans bande blanche + scores alignés au millimètre */
+body.mode-combined {
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+  background: radial-gradient(ellipse at 50% 0%, #123326 0%, #07140f 58%, #030806 100%) !important;
+}
+body.mode-combined header {
+  flex: 0 0 auto !important;
+}
+body.mode-combined #tvSection {
+  flex: 0 0 auto !important;
+  padding: 4px 6px 2px !important;
+}
+body.mode-combined .tv-board-16x9 {
+  gap: 5px !important;
+  padding: 6px !important;
+}
+body.mode-combined #cardPlayer0,
+body.mode-combined #cardPlayer1 {
+  min-height: 152px !important;
+  height: 152px !important;
+  padding: 8px 6px !important;
+  justify-content: space-between !important;
+}
+body.mode-combined #playerBottomSlot0,
+body.mode-combined #playerBottomSlot1 {
+  height: 28px !important;
+  min-height: 28px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+}
+body.mode-combined #tvBreakPill0,
+body.mode-combined #tvBreakPill1 {
+  padding: 2px 8px !important;
+  gap: 5px !important;
+  line-height: 1.1 !important;
+}
+body.mode-combined #tvBreakPill0 span:first-child,
+body.mode-combined #tvBreakPill1 span:first-child {
+  font-size: 0.65rem !important;
+  white-space: nowrap !important;
+}
+body.mode-combined #tvBreakValue0,
+body.mode-combined #tvBreakValue1 {
+  font-size: 0.85rem !important;
+}
+body.mode-combined #combinedStatsRow > div {
+  padding: 8px 8px !important;
+  min-height: 62px !important;
+}
+body.mode-combined #remoteSection {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  padding: 4px 6px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+body.mode-combined .remote-card {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  justify-content: space-between !important;
+  padding: 8px 10px !important;
+  gap: 6px !important;
+}
+body.mode-combined .balls-grid {
+  flex: 1 1 auto !important;
+  align-content: center !important;
+  gap: 6px !important;
+}
+body.mode-combined .balls-grid .snooker-ball-btn {
+  width: clamp(44px, 12.2vw, 58px) !important;
+  height: clamp(44px, 12.2vw, 58px) !important;
+  font-size: 0.95rem !important;
+}
+body.mode-combined .remote-actions-grid {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  grid-template-rows: repeat(2, minmax(0, 1fr)) auto !important;
+  gap: 6px !important;
+}
+body.mode-combined .remote-actions-grid > button {
+  height: 100% !important;
+  min-height: 44px !important;
+  font-size: 0.8rem !important;
+}
+body.mode-combined .remote-actions-grid > button:last-child {
+  min-height: 46px !important;
+  font-size: 0.9rem !important;
 }
 </style>
 
