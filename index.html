@@ -1983,6 +1983,62 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     </div>
   </div>
 
+  <!-- Modale Création de match (pop-up dédiée) -->
+  <div id="createMatchModal" class="fixed inset-0 z-[85] hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-lg rounded-2xl bg-slateclub-900 border border-gold-500/55 shadow-2xl p-5 sm:p-6 flex flex-col gap-5 max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div class="flex items-center gap-2.5">
+          <h3 class="text-lg font-extrabold text-gold-400 uppercase tracking-wider">Créer un match</h3>
+          <span id="createMatchNumberBadge" class="px-2.5 py-0.5 rounded-full bg-gold-500/20 border border-gold-400/50 text-gold-300 text-xs font-black">Match 1</span>
+        </div>
+        <button onclick="closeModal('createMatchModal')" class="text-slate-400 hover:text-white text-2xl leading-none px-1">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="flex flex-col gap-1.5">
+          <label for="newMatchPlayer0" class="text-xs font-bold uppercase tracking-wider text-amber-300">Joueur 1</label>
+          <input id="newMatchPlayer0" type="text" maxlength="20" placeholder="Joueur 1" class="w-full rounded-xl bg-slateclub-950 border border-slate-700 px-3.5 py-2.5 text-sm font-bold text-white" />
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="newMatchPlayer1" class="text-xs font-bold uppercase tracking-wider text-cyan-300">Joueur 2</label>
+          <input id="newMatchPlayer1" type="text" maxlength="20" placeholder="Joueur 2" class="w-full rounded-xl bg-slateclub-950 border border-slate-700 px-3.5 py-2.5 text-sm font-bold text-white" />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <label for="newMatchStartingReds" class="text-xs font-bold uppercase tracking-wider text-red-300">Rouges au départ</label>
+          <span id="newMatchRedsPreview" class="text-xs font-mono font-bold text-gold-300">147 pts max</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="selectNewMatchPresetReds(6)"  class="new-preset-red-btn flex-1 py-2 rounded-xl border border-slate-700 bg-slateclub-950 text-sm font-bold text-slate-200" data-reds="6">6 rouges</button>
+          <button type="button" onclick="selectNewMatchPresetReds(10)" class="new-preset-red-btn flex-1 py-2 rounded-xl border border-slate-700 bg-slateclub-950 text-sm font-bold text-slate-200" data-reds="10">10 rouges</button>
+          <button type="button" onclick="selectNewMatchPresetReds(15)" class="new-preset-red-btn flex-1 py-2 rounded-xl border border-slate-700 bg-slateclub-950 text-sm font-bold text-slate-200" data-reds="15">15 rouges</button>
+          <input id="newMatchStartingReds" type="number" min="1" max="15" value="15" oninput="syncNewMatchRedsPreview()" class="w-16 text-center rounded-xl bg-slateclub-950 border border-slate-700 py-2 font-mono font-black text-base text-white" />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="newMatchBestOf" class="text-xs font-bold uppercase tracking-wider text-slate-300">Format du match</label>
+        <select id="newMatchBestOf" class="w-full rounded-xl bg-slateclub-950 border border-slate-700 px-3.5 py-2.5 text-sm font-bold text-gold-300">
+          <option value="1">1 frame gagnante</option>
+          <option value="3">Au meilleur des 3</option>
+          <option value="5" selected>Au meilleur des 5</option>
+          <option value="7">Au meilleur des 7</option>
+          <option value="9">Au meilleur des 9</option>
+          <option value="11">Au meilleur des 11</option>
+          <option value="13">Au meilleur des 13</option>
+          <option value="15">Au meilleur des 15</option>
+        </select>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+        <button type="button" onclick="closeModal('createMatchModal')" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 font-bold text-sm">Annuler</button>
+        <button type="button" onclick="confirmCreateMatch()" class="px-5 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slateclub-950 font-extrabold text-sm shadow-lg">Créer le match</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modale Réglages -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="w-full max-w-lg rounded-2xl bg-slateclub-900 border border-gold-500/55 shadow-2xl p-5 sm:p-6 flex flex-col gap-5 max-h-[92dvh] overflow-y-auto">
@@ -2198,6 +2254,8 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         rev: revTs || Date.now(),
         activeSlot: multiStore.activeSlot,
         match: state,
+        matches: multiStore.matches.map(m => ({ ...m, undoStack: [] })),
+        matchesRev: multiStore.matchesRev || revTs || Date.now(),
       };
       try {
         if (syncChannel) syncChannel.postMessage(payload);
@@ -2211,6 +2269,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       const nowRev = Date.now();
       localRev = Math.max(localRev + 1, nowRev);
       lastLocalBroadcastTs = localRev;
+      multiStore.matchesRev = localRev;
       try {
         multiStore.matches[multiStore.activeSlot] = state;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(multiStore));
@@ -2358,18 +2417,67 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
 
     function createAndConfigureNewMatch(ev) {
       if (ev) ev.stopPropagation();
+      closeMatchPicker();
+      const nextNum = multiStore.matches.length + 1;
+      const badge = document.getElementById('createMatchNumberBadge');
+      if (badge) badge.textContent = `Match ${nextNum}`;
+      const p0 = document.getElementById('newMatchPlayer0');
+      const p1 = document.getElementById('newMatchPlayer1');
+      const redsInput = document.getElementById('newMatchStartingReds');
+      const bestOfSel = document.getElementById('newMatchBestOf');
+      if (p0) p0.value = 'Joueur 1';
+      if (p1) p1.value = 'Joueur 2';
+      if (redsInput) redsInput.value = String(state.startingReds || 15);
+      if (bestOfSel) bestOfSel.value = String(state.bestOf || 5);
+      syncNewMatchRedsPreview();
+      const modal = document.getElementById('createMatchModal');
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    }
+
+    function syncNewMatchRedsPreview() {
+      const input = document.getElementById('newMatchStartingReds');
+      const prev = document.getElementById('newMatchRedsPreview');
+      if (!input || !prev) return;
+      const reds = Math.max(1, Math.min(15, parseInt(input.value, 10) || 15));
+      prev.textContent = `${reds * 8 + 27} pts max`;
+      document.querySelectorAll('.new-preset-red-btn').forEach(btn => {
+        const isPreset = parseInt(btn.dataset.reds, 10) === reds;
+        btn.className = isPreset
+          ? 'new-preset-red-btn flex-1 py-2 rounded-xl border-2 border-red-400 bg-red-500/25 text-sm font-black text-red-200'
+          : 'new-preset-red-btn flex-1 py-2 rounded-xl border border-slate-700 bg-slateclub-950 text-sm font-bold text-slate-200';
+      });
+    }
+
+    function selectNewMatchPresetReds(reds) {
+      const input = document.getElementById('newMatchStartingReds');
+      if (input) input.value = String(reds);
+      syncNewMatchRedsPreview();
+    }
+
+    function confirmCreateMatch() {
       multiStore.matches[multiStore.activeSlot] = state;
       const mode = state.viewMode;
-      const newMatch = createDefaultState(multiStore.matches.length);
+      const idx = multiStore.matches.length;
+      const newMatch = createDefaultState(idx);
       newMatch.viewMode = mode;
+      const p0 = (document.getElementById('newMatchPlayer0')?.value || '').trim() || 'Joueur 1';
+      const p1 = (document.getElementById('newMatchPlayer1')?.value || '').trim() || 'Joueur 2';
+      const reds = Math.max(1, Math.min(15, parseInt(document.getElementById('newMatchStartingReds')?.value, 10) || 15));
+      const bestOf = parseInt(document.getElementById('newMatchBestOf')?.value, 10) || 5;
+      newMatch.players[0].name = p0;
+      newMatch.players[1].name = p1;
+      newMatch.startingReds = reds;
+      newMatch.redsRemaining = reds;
+      newMatch.bestOf = bestOf;
       multiStore.matches.push(newMatch);
-      multiStore.activeSlot = multiStore.matches.length - 1;
+      multiStore.activeSlot = idx;
       state = newMatch;
       lastSlotSig = '';
+      closeModal('createMatchModal');
       saveState();
-      closeMatchPicker();
+      populateSlotSelects(true);
       render();
-      openSettingsModal();
+      showToast(`Match ${idx + 1} créé`);
     }
 
     function switchMatchSlot(val, syncModal = false) {
@@ -3265,11 +3373,17 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         ...state,
         undoStack: Array.isArray(state.undoStack) ? state.undoStack.slice(-12) : [],
       };
+      const slimMatches = (multiStore.matches || []).map((m, idx) => ({
+        ...(idx === multiStore.activeSlot ? slimMatch : m),
+        undoStack: Array.isArray(m.undoStack) ? m.undoStack.slice(-6) : [],
+      }));
       const payload = {
         rev: localRev,
+        matchesRev: localRev,
         sender: syncClientId,
         activeSlot: multiStore.activeSlot,
         match: slimMatch,
+        matches: slimMatches,
       };
       try {
         const res = await fetch(getRoomEndpoint(), {
@@ -3292,32 +3406,58 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       pushCloudSnapshot();
     }
 
+    let lastRemoteMatchesRev = 0;
     function applyRemoteSnapshot(data, fromLocalBus = false) {
-      if (!data || !data.match || typeof data.rev !== 'number') return;
+      if (!data || typeof data.rev !== 'number') return;
       if (fromLocalBus && data.sender === syncClientId) return;
       if (data.sender && data.sender === syncClientId) return;
-      if (!fromLocalBus && data.rev <= lastRemoteRev) return;
+      const remoteMatchesRev = typeof data.matchesRev === 'number' ? data.matchesRev : data.rev;
+      if (!fromLocalBus && data.rev <= lastRemoteRev && remoteMatchesRev <= lastRemoteMatchesRev) return;
       lastRemoteRev = Math.max(lastRemoteRev, data.rev);
-      localRev = Math.max(localRev, data.rev);
+      lastRemoteMatchesRev = Math.max(lastRemoteMatchesRev, remoteMatchesRev);
+      localRev = Math.max(localRev, data.rev, remoteMatchesRev);
       lastSyncAt = Date.now();
 
-      const slot = Math.max(0, Math.min(multiStore.matches.length - 1, parseInt(data.activeSlot, 10) || 0));
+      const currentViewMode = state.viewMode;
+      if (Array.isArray(data.matches) && data.matches.length > 0 && remoteMatchesRev >= (multiStore.matchesRev || 0)) {
+        multiStore.matches = data.matches.map((m, idx) => {
+          const defM = createDefaultState(idx);
+          return {
+            ...defM,
+            ...m,
+            slotIndex: idx,
+            players: [
+              { ...defM.players[0], ...(m?.players?.[0] || {}) },
+              { ...defM.players[1], ...(m?.players?.[1] || {}) },
+            ],
+          };
+        });
+        multiStore.matchesRev = remoteMatchesRev;
+      }
+
+      const maxSlot = Math.max(0, multiStore.matches.length - 1);
+      const slot = Math.max(0, Math.min(maxSlot, parseInt(data.activeSlot, 10) || 0));
       multiStore.activeSlot = slot;
       const defMatch = createDefaultState(slot);
-      multiStore.matches[slot] = {
-        ...defMatch,
-        ...data.match,
-        slotIndex: slot,
-        viewMode: state.viewMode,
-        players: [
-          { ...defMatch.players[0], ...(data.match.players?.[0] || {}) },
-          { ...defMatch.players[1], ...(data.match.players?.[1] || {}) },
-        ],
-      };
+      if (data.match) {
+        multiStore.matches[slot] = {
+          ...defMatch,
+          ...(multiStore.matches[slot] || {}),
+          ...data.match,
+          slotIndex: slot,
+          players: [
+            { ...defMatch.players[0], ...(data.match.players?.[0] || {}) },
+            { ...defMatch.players[1], ...(data.match.players?.[1] || {}) },
+          ],
+        };
+      }
       state = multiStore.matches[slot];
+      state.viewMode = currentViewMode;
+      lastSlotSig = '';
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(multiStore));
       } catch (e) {}
+      populateSlotSelects(true);
       render();
     }
 
@@ -3372,10 +3512,18 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
               if (msg.path === '/' || !msg.path) {
                 applyRemoteSnapshot(msg.data);
               } else {
-                const current = { rev: Math.max(localRev, lastRemoteRev) + 1, activeSlot: multiStore.activeSlot, match: state };
+                const current = {
+                  rev: Math.max(localRev, lastRemoteRev) + 1,
+                  matchesRev: Math.max(localRev, lastRemoteMatchesRev) + 1,
+                  activeSlot: multiStore.activeSlot,
+                  match: state,
+                  matches: multiStore.matches,
+                };
                 if (msg.path === '/rev' && typeof msg.data === 'number') current.rev = msg.data;
+                if (msg.path === '/matchesRev' && typeof msg.data === 'number') current.matchesRev = msg.data;
                 if (msg.path === '/activeSlot') current.activeSlot = msg.data;
                 if (msg.path === '/match') current.match = { ...state, ...msg.data };
+                if (Array.isArray(msg.data?.matches)) current.matches = msg.data.matches;
                 applyRemoteSnapshot(current);
               }
             }
@@ -3419,6 +3567,8 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
             multiStore = parsed;
             multiStore.activeSlot = slot;
             state = { ...m, viewMode: state.viewMode };
+            lastSlotSig = '';
+            populateSlotSelects(true);
             render();
           }
         } catch (e) {}
@@ -3465,7 +3615,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       fetch(getRoomEndpoint(), { cache: 'no-store' })
         .then(r => (r.ok ? r.json() : null))
         .then(data => {
-          if (data && data.match && typeof data.rev === 'number' && data.rev > lastRemoteRev) {
+          if (data && typeof data.rev === 'number' && (data.rev > lastRemoteRev || (typeof data.matchesRev === 'number' && data.matchesRev > lastRemoteMatchesRev))) {
             applyRemoteSnapshot(data);
           }
         })
