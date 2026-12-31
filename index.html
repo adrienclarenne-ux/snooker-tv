@@ -2523,6 +2523,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         if (el) el.className = baseTab + 'header-tab-inactive text-slate-300 hover:text-white';
       });
       document.body.classList.remove('mode-tv', 'mode-remote', 'mode-combined');
+      document.documentElement.classList.toggle('mode-remote-bg', state.viewMode === 'remote');
       if (state.viewMode === 'tv') {
         document.body.classList.add('mode-tv');
         tvSec.classList.remove('hidden'); remSec.classList.add('hidden');
@@ -3444,6 +3445,39 @@ body.mode-combined .remote-actions-grid > button {
 body.mode-combined .remote-actions-grid > button:last-child {
   min-height: 46px !important;
   font-size: 0.9rem !important;
+}
+
+/* v37 — Mode Télécommande : même fond dégradé vert/noir pleine hauteur sans bande blanche */
+html.mode-remote-bg,
+body.mode-remote {
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+  background: radial-gradient(ellipse at 50% 0%, #123326 0%, #07140f 58%, #030806 100%) !important;
+  background-color: #030806 !important;
+}
+body.mode-remote header {
+  flex: 0 0 auto !important;
+  background: rgba(5, 13, 10, 0.94) !important;
+}
+body.mode-remote #remoteSection {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-width: 960px !important;
+  padding: 8px 10px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: stretch !important;
+  overflow: hidden !important;
+}
+body.mode-remote .remote-card {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  background: linear-gradient(165deg, rgba(14, 38, 29, 0.96) 0%, rgba(6, 17, 13, 0.98) 60%, rgba(4, 10, 8, 1) 100%) !important;
+  border-color: rgba(250, 204, 21, 0.35) !important;
 }
 </style>
 
