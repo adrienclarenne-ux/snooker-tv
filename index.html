@@ -2094,14 +2094,14 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       if (top) {
         top.innerHTML = Array.from({ length: MAX_MATCHES }, (_, i) => {
           const m = multiStore.matches[i];
-          return `<option value="${i}">T${i + 1} : ${m.players[0].frames} - ${m.players[1].frames} (${m.players[0].name}-${m.players[1].name})</option>`;
+          return `<option value="${i}">Match ${i + 1} : ${m.players[0].frames} - ${m.players[1].frames} (${m.players[0].name}-${m.players[1].name})</option>`;
         }).join('');
         top.value = String(multiStore.activeSlot);
       }
       if (cfg) {
         cfg.innerHTML = Array.from({ length: MAX_MATCHES }, (_, i) => {
           const m = multiStore.matches[i];
-          return `<option value="${i}">T${i + 1} : ${m.players[0].frames} - ${m.players[1].frames} (${m.players[0].name}-${m.players[1].name})</option>`;
+          return `<option value="${i}">Match ${i + 1} : ${m.players[0].frames} - ${m.players[1].frames} (${m.players[0].name}-${m.players[1].name})</option>`;
         }).join('');
         cfg.value = String(multiStore.activeSlot);
       }
@@ -2117,7 +2117,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       saveState();
       render();
       if (syncModal) syncSettingsFormFromState();
-      const m = multiStore.matches[idx]; showToast(`T${idx + 1} : ${m.players[0].frames} - ${m.players[1].frames} (${m.players[0].name}-${m.players[1].name})`);
+      const m = multiStore.matches[idx]; showToast(`Match ${idx + 1} : ${m.players[0].frames} - ${m.players[1].frames} (${m.players[0].name}-${m.players[1].name})`);
     }
 
     function pushUndo() {
@@ -2782,7 +2782,12 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         }`;
       }
       if (remoteScore) {
-        remoteScore.textContent = `${state.players[0].score} – ${state.players[1].score}`;
+        const p0Name = state.players[0].name;
+        const p1Name = state.players[1].name;
+        const s0 = state.players[0].score;
+        const s1 = state.players[1].score;
+        remoteScore.className = 'inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold whitespace-nowrap';
+        remoteScore.innerHTML = `<span class="truncate max-w-[84px] sm:max-w-[120px] opacity-90">${p0Name}</span><span class="px-2.5 py-0.5 rounded-lg bg-black/35 border border-white/15 font-black text-sm sm:text-base tabular-nums text-white">${s0} – ${s1}</span><span class="truncate max-w-[84px] sm:max-w-[120px] opacity-90">${p1Name}</span>`;
         remoteScore.classList.toggle('hidden', state.viewMode === 'combined');
       }
       const btnRed = document.getElementById('btnBallRed');
@@ -3473,6 +3478,11 @@ body.mode-combined #remoteSection {
 
 body.mode-combined #remoteScoreSummary {
   display: none !important;
+}
+body.theme-light #remoteScoreSummary > span:nth-child(2) {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #334155 !important;
 }
 
 
