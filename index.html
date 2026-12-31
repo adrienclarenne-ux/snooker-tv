@@ -1491,14 +1491,36 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     body.mode-tv header button,
     body.mode-tv header select,
     body.mode-tv header nav button {
-      font-size: 12px !important;
+      font-size: 11.5px !important;
       line-height: 1.15 !important;
       font-weight: 700 !important;
-      height: 32px !important;
+      height: 31px !important;
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
       white-space: nowrap !important;
+    }
+    @media (max-width: 440px) {
+      body.mode-remote #headerTopRow,
+      body.mode-combined #headerTopRow {
+        gap: 3px !important;
+      }
+      body.mode-remote #headerLeftGroup,
+      body.mode-combined #headerLeftGroup {
+        gap: 3px !important;
+      }
+      body.mode-remote #headerRightGroup,
+      body.mode-combined #headerRightGroup {
+        gap: 3px !important;
+      }
+      body.mode-remote header button,
+      body.mode-remote header nav button,
+      body.mode-combined header button,
+      body.mode-combined header nav button {
+        font-size: 9.8px !important;
+        padding-left: 5px !important;
+        padding-right: 5px !important;
+      }
     }
     header #matchSlotSelect {
       max-width: 260px !important;
@@ -1601,24 +1623,29 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     /* iPhone : ajustement fin pour éviter tout débordement de Réglages à droite */
     body.device-iphone #btnModeTv { display: none !important; }
     body.device-iphone header {
-      padding-left: max(env(safe-area-inset-left, 0px), 6px) !important;
-      padding-right: max(env(safe-area-inset-right, 0px), 6px) !important;
+      padding-left: max(env(safe-area-inset-left, 0px), 5px) !important;
+      padding-right: max(env(safe-area-inset-right, 0px), 5px) !important;
     }
-    body.device-iphone #headerTopRow { gap: 4px !important; }
-    body.device-iphone #headerRightGroup { gap: 4px !important; }
-    body.device-iphone .header-nav { padding: 2px !important; }
-    body.device-iphone.mode-combined header button,
-    body.device-iphone.mode-combined header select,
-    body.device-iphone.mode-combined header nav button {
-      font-size: 10.5px !important;
-      padding-left: 7px !important;
-      padding-right: 7px !important;
-      height: 30px !important;
+    body.device-iphone #headerTopRow { gap: 3px !important; }
+    body.device-iphone #headerLeftGroup { gap: 3px !important; }
+    body.device-iphone #headerRightGroup { gap: 3px !important; }
+    body.device-iphone .header-nav { padding: 1.5px !important; }
+    body.device-iphone header button,
+    body.device-iphone header select,
+    body.device-iphone header nav button {
+      font-size: 9.8px !important;
+      padding-left: 5px !important;
+      padding-right: 5px !important;
+      height: 29px !important;
+    }
+    body.device-iphone #btnSettingsOpen {
+      padding-left: 5px !important;
+      padding-right: 5px !important;
     }
     body.device-iphone #btnConnectivityOpen {
-      padding-left: 8px !important;
-      padding-right: 8px !important;
-      gap: 4px !important;
+      padding-left: 6px !important;
+      padding-right: 6px !important;
+      gap: 3px !important;
     }
     body.device-iphone #mainHeader #matchSlotSelect {
       max-width: 100% !important;
@@ -1690,10 +1717,10 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       line-height: 1 !important;
     }
     body.device-iphone #btnRulesOpen {
-      min-width: 28px !important;
-      width: 28px !important;
-      height: 28px !important;
-      font-size: 13.5px !important;
+      min-width: 24px !important;
+      width: 24px !important;
+      height: 24px !important;
+      font-size: 12.5px !important;
     }
     .rules-tab-btn {
       padding: 6px 12px;
@@ -1983,23 +2010,10 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         <button onclick="closeModal('foulModal')" class="text-slate-400 hover:text-white text-2xl leading-none px-1">&times;</button>
       </div>
       <div class="flex flex-col gap-3">
-        <!-- 1. Encart Faute -->
-        <div class="rounded-xl bg-slateclub-950/80 border border-white/10 px-3 py-2 text-[11px] leading-snug text-slate-300">
-          <span class="font-bold text-white">Faute :</span> pénalité automatique (+4 à +7).
-        </div>
-
-        <!-- 2. Ligne des fautes +4 à +7 -->
-        <div class="grid grid-cols-4 gap-2.5">
-          <button onclick="applyFoul(4)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+4</button>
-          <button onclick="applyFoul(5)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+5</button>
-          <button onclick="applyFoul(6)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+6</button>
-          <button onclick="applyFoul(7)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+7</button>
-        </div>
-
-        <!-- 3. Encart des rouges tombées pendant la faute -->
-        <div id="foulRedsPottedBox" class="rounded-xl bg-red-950/45 border border-red-500/35 px-3 py-2.5 flex flex-col gap-2">
+        <!-- 1. Encart des rouges tombées pendant la faute (avant le choix des points) -->
+        <div id="foulRedsPottedBox" class="rounded-xl bg-red-950/45 border border-red-500/45 px-3 py-2.5 flex flex-col gap-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-red-200">Rouges tombées pendant la faute</span>
+            <span class="text-xs font-bold text-red-200">1. Rouges tombées pendant la faute</span>
             <span id="foulRedsMaxHint" class="text-[11px] font-mono text-slate-400">0 / 15 dispo</span>
           </div>
           <div class="flex items-center justify-between gap-2">
@@ -2013,6 +2027,19 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
               <button type="button" onclick="stepFoulReds(1)" class="w-8 h-8 rounded-md bg-slate-800 hover:bg-slate-700 text-white font-black text-base leading-none">+</button>
             </div>
           </div>
+        </div>
+
+        <!-- 2. Encart Faute -->
+        <div class="rounded-xl bg-slateclub-950/80 border border-white/10 px-3 py-2 text-[11px] leading-snug text-slate-300">
+          <span class="font-bold text-white">2. Points de faute :</span> cliquer valide et ferme la fenêtre (+4 à +7).
+        </div>
+
+        <!-- 3. Ligne des fautes +4 à +7 -->
+        <div class="grid grid-cols-4 gap-2.5">
+          <button onclick="applyFoul(4)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+4</button>
+          <button onclick="applyFoul(5)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+5</button>
+          <button onclick="applyFoul(6)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+6</button>
+          <button onclick="applyFoul(7)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+7</button>
         </div>
 
         <!-- 4. Partie Miss et ce qui en découle -->
