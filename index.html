@@ -551,8 +551,7 @@
     }
 
     body.theme-light #matchSlotSelect,
-    body.theme-light #btnTopUndo,
-    body.theme-light #headerThemeBtn {
+        body.theme-light #headerThemeBtn {
       background: #ffffff !important;
       border-color: #94a3b8 !important;
       color: #0f172a !important;
@@ -1535,12 +1534,11 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 max-w-full">
       <select id="matchSlotSelect" onchange="switchMatchSlot(this.value)" title="Match en mémoire" class="bg-slateclub-900 border border-gold-500/35 text-gold-300 text-xs font-bold rounded-lg px-2 py-1 max-w-[185px] sm:max-w-[260px] truncate focus:outline-none"></select>
 
+      <button id="btnSettingsOpen" onclick="openSettingsModal()" class="px-2 py-1 rounded-lg bg-gold-500/20 border border-gold-500/50 hover:bg-gold-500/35 text-gold-300 text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap">Paramètres de jeu</button>
       <button id="btnConnectivityOpen" onclick="openSyncModal()" title="Réglages de connexion : synchronisation et anti-veille" class="px-2.5 py-1 rounded-lg bg-emerald-900/80 border border-emerald-400/50 text-emerald-200 text-[10px] sm:text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0">
         <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
         <span id="syncLabel">Réglages</span>
       </button>
-      <button id="btnTopUndo" onclick="undo()" disabled class="hidden sm:inline-block px-2 py-1 rounded-lg bg-slateclub-900 border border-slate-700/80 disabled:opacity-40 hover:border-gold-400 text-slate-200 text-xs font-bold transition-colors">Annuler</button>
-      <button id="btnSettingsOpen" onclick="openSettingsModal()" class="px-2 py-1 rounded-lg bg-gold-500/20 border border-gold-500/50 hover:bg-gold-500/35 text-gold-300 text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap">Paramètres de jeu</button>
     </div>
   </header>
 
@@ -2778,7 +2776,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
 
       const canUndo = !isMatchOver && state.undoStack.length > 0;
       document.getElementById('btnUndo').disabled = !canUndo;
-      document.getElementById('btnTopUndo').disabled = !canUndo;
+      const topUndoEl = document.getElementById('btnTopUndo'); if (topUndoEl) topUndoEl.disabled = !canUndo;
       document.getElementById('undoSubLabel').textContent = isMatchOver
         ? 'Terminé'
         : `${state.undoStack.length} coup${state.undoStack.length > 1 ? 's' : ''}`;
