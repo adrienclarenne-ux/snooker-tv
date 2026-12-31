@@ -1574,7 +1574,9 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     .match-picker-menu.open { display: flex; }
     .match-picker-item {
       width: 100%;
-      padding: 7px 12px;
+      min-height: 52px;
+      height: auto !important;
+      padding: 10px 14px;
       border-radius: 11px;
       border: 1px solid transparent;
       background: transparent;
@@ -1583,9 +1585,10 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 3px;
       cursor: pointer;
       text-align: center;
+      line-height: 1.25;
       transition: background 0.14s ease, border-color 0.14s ease;
     }
     .match-picker-item:hover { background: rgba(250, 204, 21, 0.12); }
@@ -1618,6 +1621,15 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     body.mode-tv header button.match-picker-btn {
       height: auto !important;
       min-height: 42px !important;
+    }
+    body.mode-combined header button.match-picker-item,
+    body.mode-remote header button.match-picker-item,
+    body.mode-tv header button.match-picker-item,
+    body.device-iphone header button.match-picker-item {
+      height: auto !important;
+      min-height: 52px !important;
+      padding: 10px 14px !important;
+      line-height: 1.25 !important;
     }
 
     /* iPhone : ajustement fin pour éviter tout débordement de Réglages à droite */
@@ -1775,7 +1787,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       </div>
 
       <div id="headerRightGroup" class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-        <button id="btnSettingsOpen" onclick="openSettingsModal()" class="px-1.5 sm:px-2.5 py-1 rounded-lg bg-gold-500/20 border border-gold-500/50 hover:bg-gold-500/35 text-gold-300 text-[10px] sm:text-xs font-bold transition-colors whitespace-nowrap">Paramètres de jeu</button>
+        <button id="btnSettingsOpen" onclick="openSettingsModal()" class="px-1.5 sm:px-2.5 py-1 rounded-lg bg-gold-500/20 border border-gold-500/50 hover:bg-gold-500/35 text-gold-300 text-[10px] sm:text-xs font-bold transition-colors whitespace-nowrap">Paramètres du match</button>
         <button id="btnConnectivityOpen" onclick="openSyncModal()" title="Réglages de connexion : synchronisation et anti-veille" class="px-2 sm:px-2.5 py-1 rounded-lg bg-emerald-900/80 border border-emerald-400/50 text-emerald-200 text-[10px] sm:text-xs font-bold transition-colors flex items-center gap-1 whitespace-nowrap shrink-0">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
           <span id="syncLabel">Réglages</span>
@@ -1854,7 +1866,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
             <div class="flex flex-col items-center gap-1.5 w-full">
               <span id="turnLabel0" class="px-3.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">À la table</span>
               <div class="relative flex items-center justify-center w-full min-h-[3.25rem] sm:min-h-[4rem]">
-                <input id="tvName0" type="text" maxlength="20" onchange="updatePlayerName(0, this.value)" class="inline-editable w-full px-10 sm:px-12 font-black text-2xl sm:text-4xl lg:text-5xl tracking-tight text-center text-white" />
+                <input id="tvName0" type="text" maxlength="20" readonly tabindex="-1" aria-readonly="true" class="inline-editable w-full px-10 sm:px-12 font-black text-2xl sm:text-4xl lg:text-5xl tracking-tight text-center text-white pointer-events-none select-none cursor-default" />
                 <span id="turnArrow0" class="absolute left-0 sm:left-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-8 sm:w-10 text-emerald-300 text-xl sm:text-2xl pointer-events-none invisible">▶</span>
               </div>
             </div>
@@ -1889,7 +1901,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
             <div class="flex flex-col items-center gap-1.5 w-full">
               <span id="turnLabel1" class="px-3.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-slate-800/90 text-slate-300 border border-white/10">En attente</span>
               <div class="relative flex items-center justify-center w-full min-h-[3.25rem] sm:min-h-[4rem]">
-                <input id="tvName1" type="text" maxlength="20" onchange="updatePlayerName(1, this.value)" class="inline-editable w-full px-10 sm:px-12 font-black text-2xl sm:text-4xl lg:text-5xl tracking-tight text-center text-white" />
+                <input id="tvName1" type="text" maxlength="20" readonly tabindex="-1" aria-readonly="true" class="inline-editable w-full px-10 sm:px-12 font-black text-2xl sm:text-4xl lg:text-5xl tracking-tight text-center text-white pointer-events-none select-none cursor-default" />
                 <span id="turnArrow1" class="absolute left-0 sm:left-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-8 sm:w-10 text-sky-200 text-xl sm:text-2xl pointer-events-none invisible">▶</span>
               </div>
             </div>
@@ -2277,7 +2289,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="w-full max-w-lg rounded-2xl bg-slateclub-900 border border-gold-500/55 shadow-2xl p-5 sm:p-6 flex flex-col gap-5 max-h-[92dvh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="text-lg font-extrabold text-gold-400 uppercase tracking-wider">Paramètres de jeu</h3>
+        <h3 class="text-lg font-extrabold text-gold-400 uppercase tracking-wider">Paramètres du match</h3>
         <button onclick="closeModal('settingsModal')" class="text-slate-400 hover:text-white text-2xl leading-none px-1">&times;</button>
       </div>
 
@@ -2324,14 +2336,12 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         </select>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
-        <div class="flex items-center gap-2">
-          <button onclick="confirmResetMatch()" class="px-3.5 py-3 rounded-xl bg-red-700/80 hover:bg-red-600 text-white font-bold text-xs sm:text-sm">Recommencer le match</button>
+      <div class="flex flex-col gap-2 pt-2 border-t border-white/10">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button onclick="applySettings(false)" class="w-full px-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xs sm:text-sm">Appliquer</button>
+          <button onclick="applySettings(true)" class="w-full px-4 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slateclub-950 font-extrabold text-xs sm:text-sm">Recommencer la frame en cours</button>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="applySettings(false)" class="px-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xs sm:text-sm">Appliquer</button>
-          <button onclick="applySettings(true)" class="px-4 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slateclub-950 font-extrabold text-xs sm:text-sm">Nouvelle frame</button>
-        </div>
+        <button onclick="confirmResetMatch()" class="w-full px-4 py-3 rounded-xl bg-red-700/80 hover:bg-red-600 text-white font-bold text-xs sm:text-sm">Recommencer le match</button>
       </div>
     </div>
   </div>
@@ -2864,6 +2874,29 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       saveState(); render();
     }
 
+    function switchToPlayer(targetIdx) {
+      if (state.viewMode !== 'combined') return;
+      if (state.matchWinner !== null && state.matchWinner !== undefined) return;
+      if (targetIdx !== 0 && targetIdx !== 1) return;
+      if (state.activePlayer === targetIdx) return;
+
+      pushUndo();
+      state.activePlayer = targetIdx;
+      addFrameLog(`Tour → ${state.players[state.activePlayer].name}`, 'switch');
+      state.currentBreak = 0;
+      state.breakBalls = [];
+      state.extraRedsThisTurn = 0;
+      state.expectingColourAfterRed = false;
+      state.freeBallActive = false;
+      if (state.redsRemaining === 0 && !state.inFinalColours) {
+        state.inFinalColours = true;
+        state.finalColourIndex = 0;
+      }
+      saveState();
+      render();
+      showToast(`À la table : ${state.players[targetIdx].name}`);
+    }
+
     function toggleFreeBall() {
       if (state.matchWinner !== null && state.matchWinner !== undefined) return;
       state.freeBallActive = !state.freeBallActive;
@@ -3270,6 +3303,8 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         state.freeBallActive = false;
         state.currentBreak = 0;
         state.breakBalls = [];
+        state.frameLog = [];
+        state.respottedBlack = false;
         state.undoStack = [];
       }
       saveState(); render(); closeModal('settingsModal');
@@ -3315,15 +3350,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     }
 
     function updateBestOf(v) { state.bestOf = parseInt(v, 10) || 5; saveState(); render(); }
-    function updatePlayerName(i, v) {
-      if (state.viewMode === 'tv' || state.viewMode === 'combined') {
-        render();
-        return;
-      }
-      state.players[i].name = v.trim() || `Joueur ${i + 1}`;
-      saveState();
-      render();
-    }
+    function updatePlayerName(i, v) { state.players[i].name = v.trim() || `Joueur ${i + 1}`; saveState(); render(); }
     function setViewMode(m) { state.viewMode = m; saveState(); render(); if (typeof window.__enforceModeLayout === 'function') window.__enforceModeLayout(); }
 
     let toastTimer = null;
@@ -3434,6 +3461,34 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
           lbl.textContent = 'En attente';
           lbl.className = 'px-3.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-widest bg-black/40 text-slate-300 border border-white/10';
         }
+
+        const nameInput = document.getElementById(`tvName${i}`);
+        if (nameInput) {
+          nameInput.readOnly = true;
+          nameInput.tabIndex = -1;
+          nameInput.setAttribute('aria-readonly', 'true');
+        }
+
+        const isMatchOverForCard = state.matchWinner !== null && state.matchWinner !== undefined;
+        const isWaitingInCombined = state.viewMode === 'combined' && state.activePlayer !== i && !isMatchOverForCard;
+        card.classList.toggle('player-card-waiting', isWaitingInCombined);
+        if (state.viewMode === 'combined') {
+          card.setAttribute('role', 'button');
+          card.setAttribute('aria-disabled', isWaitingInCombined ? 'false' : 'true');
+        } else {
+          card.removeAttribute('role');
+          card.removeAttribute('aria-disabled');
+        }
+        card.tabIndex = isWaitingInCombined ? 0 : -1;
+        card.onclick = isWaitingInCombined ? () => switchToPlayer(i) : null;
+        card.onkeydown = isWaitingInCombined
+          ? (ev) => {
+              if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                switchToPlayer(i);
+              }
+            }
+          : null;
       }
 
       const makeBreakPillHtml = (playerIdx) => {
@@ -4826,6 +4881,43 @@ body.device-iphone.mode-combined .balls-grid {
 body.device-iphone.mode-combined #remoteSection {
   justify-content: flex-start !important;
 }
+
+/* Affichage TV & Combiné : édition du nom verrouillée (uniquement via Paramètres du match) */
+body.mode-tv #tvName0,
+body.mode-tv #tvName1,
+body.mode-combined #tvName0,
+body.mode-combined #tvName1,
+#tvName0,
+#tvName1 {
+  pointer-events: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  cursor: default !important;
+}
+
+body.mode-combined #cardPlayer0.player-card-waiting,
+body.mode-combined #cardPlayer1.player-card-waiting {
+  cursor: pointer !important;
+  touch-action: manipulation;
+}
+
+body.mode-combined #cardPlayer0.player-card-waiting:hover,
+body.mode-combined #cardPlayer1.player-card-waiting:hover {
+  filter: brightness(1.08);
+}
+
+body.mode-combined #cardPlayer0.player-card-waiting:active,
+body.mode-combined #cardPlayer1.player-card-waiting:active {
+  transform: scale(0.985) !important;
+}
+
+body.mode-combined #cardPlayer0.tv-card-active,
+body.mode-combined #cardPlayer1.tv-card-active {
+  cursor: default !important;
+}
+
 
 </style>
 
