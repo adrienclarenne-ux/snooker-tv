@@ -1574,7 +1574,9 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     .match-picker-menu.open { display: flex; }
     .match-picker-item {
       width: 100%;
-      padding: 7px 12px;
+      min-height: 52px;
+      height: auto !important;
+      padding: 10px 14px;
       border-radius: 11px;
       border: 1px solid transparent;
       background: transparent;
@@ -1583,9 +1585,10 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 3px;
       cursor: pointer;
       text-align: center;
+      line-height: 1.25;
       transition: background 0.14s ease, border-color 0.14s ease;
     }
     .match-picker-item:hover { background: rgba(250, 204, 21, 0.12); }
@@ -1618,6 +1621,15 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     body.mode-tv header button.match-picker-btn {
       height: auto !important;
       min-height: 42px !important;
+    }
+    body.mode-combined header button.match-picker-item,
+    body.mode-remote header button.match-picker-item,
+    body.mode-tv header button.match-picker-item,
+    body.device-iphone header button.match-picker-item {
+      height: auto !important;
+      min-height: 52px !important;
+      padding: 10px 14px !important;
+      line-height: 1.25 !important;
     }
 
     /* iPhone : ajustement fin pour éviter tout débordement de Réglages à droite */
