@@ -1567,24 +1567,6 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       transition: background 0.14s ease, border-color 0.14s ease;
     }
     .match-picker-item:hover { background: rgba(250, 204, 21, 0.12); }
-
-    .match-picker-row { display: flex; align-items: center; gap: 6px; width: 100%; }
-    .match-picker-row .match-picker-item { flex: 1 1 auto; min-width: 0; }
-    .match-delete-btn {
-      flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px;
-      border: 1px solid rgba(248, 113, 113, 0.55); background: rgba(127, 29, 29, 0.35);
-      color: #f87171; font-weight: 900; font-size: 14px;
-      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-    }
-    .match-delete-btn:hover { background: rgba(220, 38, 38, 0.85); color: #ffffff; border-color: #fca5a5; }
-    .match-add-btn {
-      margin-top: 4px; width: 100%; padding: 9px 12px; border-radius: 12px;
-      border: 1px dashed rgba(250, 204, 21, 0.65); background: rgba(250, 204, 21, 0.12);
-      color: #fde047; font-size: 13px; font-weight: 800; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    .match-add-btn:hover { background: rgba(250, 204, 21, 0.22); }
-
     .match-picker-item.is-selected {
       background: rgba(250, 204, 21, 0.18);
       border-color: rgba(250, 204, 21, 0.65);
@@ -1904,7 +1886,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
 
       <div class="remote-actions-grid grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
         <button id="btnSwitchPlayer" onclick="switchPlayer()" class="py-2.5 px-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed border border-emerald-500/40 text-white font-bold text-xs sm:text-sm transition-all">Changement de joueur</button>
-        <button id="btnFoulModal" onclick="openFoulModal()" class="py-2.5 px-2 rounded-xl bg-red-800/80 hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed border border-red-500/40 text-white font-bold text-xs sm:text-sm transition-all">Faute</button>
+        <button id="btnFoulModal" onclick="openFoulModal()" class="py-2.5 px-2 rounded-xl bg-red-800/80 hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed border border-red-500/40 text-white font-bold text-xs sm:text-sm transition-all">Faute (4–7)</button>
         <button id="btnFreeBall" onclick="toggleFreeBall()" class="py-2.5 px-2 rounded-xl bg-amber-700/70 hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed border border-amber-400/40 text-white font-bold text-xs sm:text-sm transition-all flex flex-col items-center justify-center leading-tight">
           <span>Free Ball</span>
           <span id="btnFreeBallSub" class="text-[10px] font-normal text-amber-200">Activer</span>
@@ -1956,85 +1938,31 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         </label>
         <p id="foulMissRuleNote" class="hidden text-[11px] leading-snug text-amber-300/90 bg-amber-950/50 border border-amber-500/30 rounded-xl px-3 py-2"></p>
       </div>
+      <div class="rounded-xl bg-red-950/45 border border-red-500/35 px-3 py-2.5 flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-red-200">Rouges empochées sur la faute</span>
+          <span id="foulRedsRemainingHint" class="text-[11px] font-bold text-slate-300 tabular-nums">15 restantes</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="adjustFoulReds(-1)" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-black text-lg leading-none">-</button>
+            <span id="foulRedsCount" class="w-9 text-center font-mono font-black text-lg text-red-300 tabular-nums">0</span>
+            <button type="button" onclick="adjustFoulReds(1)" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-black text-lg leading-none">+</button>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="setFoulReds(0)" class="foul-red-preset px-2 py-1.5 rounded-lg bg-slate-900 border border-red-500/40 text-xs font-bold text-slate-200">0</button>
+            <button type="button" onclick="setFoulReds(1)" class="foul-red-preset px-2 py-1.5 rounded-lg bg-slate-900 border border-red-500/40 text-xs font-bold text-red-200">1</button>
+            <button type="button" onclick="setFoulReds(2)" class="foul-red-preset px-2 py-1.5 rounded-lg bg-slate-900 border border-red-500/40 text-xs font-bold text-red-200">2</button>
+            <button type="button" onclick="setFoulReds(3)" class="foul-red-preset px-2 py-1.5 rounded-lg bg-slate-900 border border-red-500/40 text-xs font-bold text-red-200">3</button>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-300/90 leading-snug">Les rouges empochées restent sorties (décomptées de la table) ; les couleurs sont respottées.</p>
+      </div>
       <div class="grid grid-cols-4 gap-2.5">
         <button onclick="applyFoul(4)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+4</button>
         <button onclick="applyFoul(5)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+5</button>
         <button onclick="applyFoul(6)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+6</button>
         <button onclick="applyFoul(7)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+7</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modale confirmation suppression match -->
-  <div id="deleteMatchModal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 modal-backdrop">
-    <div class="w-full max-w-md rounded-3xl bg-gradient-to-b from-slateclub-900 to-slateclub-950 border-2 border-red-500/75 shadow-[0_24px_70px_rgba(0,0,0,0.85)] p-6 flex flex-col gap-5 text-center">
-      <div class="flex flex-col items-center gap-1.5">
-        <span class="px-3.5 py-1 rounded-full bg-red-500/20 border border-red-400/60 text-red-300 text-[11px] font-black uppercase tracking-[0.2em]">Suppression</span>
-        <h3 class="text-2xl font-black text-white tracking-tight">Supprimer ce match ?</h3>
-      </div>
-      <div class="rounded-2xl bg-black/50 border border-white/10 px-4 py-4 flex flex-col gap-2">
-        <div id="deleteMatchLabel" class="text-base font-black text-gold-300">Match 1</div>
-        <p class="text-sm text-slate-200 leading-relaxed">Êtes-vous sûr de vouloir supprimer ce match ? Tout sera perdu.</p>
-      </div>
-      <div class="flex items-center justify-center gap-3 pt-1">
-        <button type="button" onclick="closeModal('deleteMatchModal')" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 font-bold text-sm transition-all">Annuler</button>
-        <button type="button" onclick="confirmDeleteMatch()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-sm shadow-lg transition-all">Supprimer</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modale Création de match (pop-up dédiée) -->
-  <div id="createMatchModal" class="fixed inset-0 z-[85] hidden items-center justify-center p-4 modal-backdrop">
-    <div class="w-full max-w-lg rounded-2xl bg-slateclub-900 border border-gold-500/55 shadow-2xl p-5 sm:p-6 flex flex-col gap-5 max-h-[92dvh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <div class="flex items-center gap-2.5">
-          <h3 class="text-lg font-extrabold text-gold-400 uppercase tracking-wider">Créer un match</h3>
-          <span id="createMatchNumberBadge" class="px-2.5 py-0.5 rounded-full bg-gold-500/20 border border-gold-400/50 text-gold-300 text-xs font-black">Match 1</span>
-        </div>
-        <button onclick="closeModal('createMatchModal')" class="text-slate-400 hover:text-white text-2xl leading-none px-1">&times;</button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="flex flex-col gap-1.5">
-          <label for="newMatchPlayer0" class="text-xs font-bold uppercase tracking-wider text-amber-300">Joueur 1</label>
-          <input id="newMatchPlayer0" type="text" maxlength="20" placeholder="Joueur 1" class="w-full rounded-xl bg-slateclub-950 border border-slate-700 px-3.5 py-2.5 text-sm font-bold text-white" />
-        </div>
-        <div class="flex flex-col gap-1.5">
-          <label for="newMatchPlayer1" class="text-xs font-bold uppercase tracking-wider text-cyan-300">Joueur 2</label>
-          <input id="newMatchPlayer1" type="text" maxlength="20" placeholder="Joueur 2" class="w-full rounded-xl bg-slateclub-950 border border-slate-700 px-3.5 py-2.5 text-sm font-bold text-white" />
-        </div>
-      </div>
-
-      <div class="flex flex-col gap-2">
-        <div class="flex items-center justify-between">
-          <label for="newMatchStartingReds" class="text-xs font-bold uppercase tracking-wider text-red-300">Rouges au départ</label>
-          <span id="newMatchRedsPreview" class="text-xs font-mono font-bold text-gold-300">147 pts max</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="selectNewMatchPresetReds(6)"  class="new-preset-red-btn flex-1 py-2 rounded-xl border border-slate-700 bg-slateclub-950 text-sm font-bold text-slate-200" data-reds="6">6 rouges</button>
-          <button type="button" onclick="selectNewMatchPresetReds(10)" class="new-preset-red-btn flex-1 py-2 rounded-xl border border-slate-700 bg-slateclub-950 text-sm font-bold text-slate-200" data-reds="10">10 rouges</button>
-          <button type="button" onclick="selectNewMatchPresetReds(15)" class="new-preset-red-btn flex-1 py-2 rounded-xl border border-slate-700 bg-slateclub-950 text-sm font-bold text-slate-200" data-reds="15">15 rouges</button>
-          <input id="newMatchStartingReds" type="number" min="1" max="15" value="15" oninput="syncNewMatchRedsPreview()" class="w-16 text-center rounded-xl bg-slateclub-950 border border-slate-700 py-2 font-mono font-black text-base text-white" />
-        </div>
-      </div>
-
-      <div class="flex flex-col gap-1.5">
-        <label for="newMatchBestOf" class="text-xs font-bold uppercase tracking-wider text-slate-300">Format du match</label>
-        <select id="newMatchBestOf" class="w-full rounded-xl bg-slateclub-950 border border-slate-700 px-3.5 py-2.5 text-sm font-bold text-gold-300">
-          <option value="1">1 frame gagnante</option>
-          <option value="3">Au meilleur des 3</option>
-          <option value="5" selected>Au meilleur des 5</option>
-          <option value="7">Au meilleur des 7</option>
-          <option value="9">Au meilleur des 9</option>
-          <option value="11">Au meilleur des 11</option>
-          <option value="13">Au meilleur des 13</option>
-          <option value="15">Au meilleur des 15</option>
-        </select>
-      </div>
-
-      <div class="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
-        <button type="button" onclick="closeModal('createMatchModal')" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 font-bold text-sm">Annuler</button>
-        <button type="button" onclick="confirmCreateMatch()" class="px-5 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slateclub-950 font-extrabold text-sm shadow-lg">Créer le match</button>
       </div>
     </div>
   </div>
@@ -2048,7 +1976,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       </div>
 
       <div class="flex flex-col gap-1.5">
-        <label for="cfgMatchSlot" class="text-xs font-bold uppercase tracking-wider text-gold-300">Match en cours</label>
+        <label for="cfgMatchSlot" class="text-xs font-bold uppercase tracking-wider text-gold-300">Match (1 à 10)</label>
         <select id="cfgMatchSlot" onchange="switchMatchSlot(this.value, true)" class="w-full rounded-xl bg-slateclub-950 border border-slate-700 px-3.5 py-2.5 text-sm font-bold text-gold-300"></select>
       </div>
 
@@ -2197,28 +2125,26 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     function loadMultiStore() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        const base = { activeSlot: 0, matches: [createDefaultState(0)] };
+        const base = { activeSlot: 0, matches: Array.from({ length: MAX_MATCHES }, (_, i) => createDefaultState(i)) };
         if (!raw) return base;
         const parsed = JSON.parse(raw);
-        const rawMatches = Array.isArray(parsed.matches) && parsed.matches.length
-          ? parsed.matches
-          : [createDefaultState(0)];
-        const matches = rawMatches.map((saved, idx) => {
-          const def = createDefaultState(idx);
+        const activeSlot = Math.max(0, Math.min(MAX_MATCHES - 1, parseInt(parsed.activeSlot, 10) || 0));
+        const matches = base.matches.map((def, idx) => {
+          const saved = Array.isArray(parsed.matches) ? parsed.matches[idx] : null;
+          if (!saved) return def;
           return {
             ...def,
             ...saved,
             slotIndex: idx,
             players: [
-              { foulPoints: 0, ...def.players[0], ...(saved?.players?.[0] || {}) },
-              { foulPoints: 0, ...def.players[1], ...(saved?.players?.[1] || {}) },
+              { foulPoints: 0, ...def.players[0], ...(saved.players?.[0] || {}) },
+              { foulPoints: 0, ...def.players[1], ...(saved.players?.[1] || {}) },
             ],
           };
         });
-        const activeSlot = Math.max(0, Math.min(matches.length - 1, parseInt(parsed.activeSlot, 10) || 0));
         return { activeSlot, matches };
       } catch (e) {
-        return { activeSlot: 0, matches: [createDefaultState(0)] };
+        return { activeSlot: 0, matches: Array.from({ length: MAX_MATCHES }, (_, i) => createDefaultState(i)) };
       }
     }
 
@@ -2254,8 +2180,6 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         rev: revTs || Date.now(),
         activeSlot: multiStore.activeSlot,
         match: state,
-        matches: multiStore.matches.map(m => ({ ...m, undoStack: [] })),
-        matchesRev: multiStore.matchesRev || revTs || Date.now(),
       };
       try {
         if (syncChannel) syncChannel.postMessage(payload);
@@ -2269,7 +2193,6 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       const nowRev = Date.now();
       localRev = Math.max(localRev + 1, nowRev);
       lastLocalBroadcastTs = localRev;
-      multiStore.matchesRev = localRev;
       try {
         multiStore.matches[multiStore.activeSlot] = state;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(multiStore));
@@ -2347,22 +2270,20 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
 
       const menu = document.getElementById('matchPickerMenu');
       if (menu) {
-        const rows = multiStore.matches.map((m, i) => {
+        menu.innerHTML = Array.from({ length: MAX_MATCHES }, (_, i) => {
+          const m = multiStore.matches[i];
           const p0 = escapeHtml(m.players[0].name || 'Joueur 1');
           const p1 = escapeHtml(m.players[1].name || 'Joueur 2');
           const selected = i === multiStore.activeSlot ? ' is-selected' : '';
-          return `<div class="match-picker-row">
-            <button type="button" role="option" aria-selected="${i === multiStore.activeSlot}" class="match-picker-item${selected}" onclick="switchMatchSlot(${i}); closeMatchPicker();">
-              <span class="mp-line1">Match ${i + 1} : ${m.players[0].frames} - ${m.players[1].frames}</span>
-              <span class="mp-line2">(${p0}-${p1})</span>
-            </button>
-            <button type="button" class="match-delete-btn" title="Supprimer le match ${i + 1}" aria-label="Supprimer le match ${i + 1}" onclick="openDeleteMatchModal(${i}, event)">✕</button>
-          </div>`;
+          return `<button type="button" role="option" aria-selected="${i === multiStore.activeSlot}" class="match-picker-item${selected}" onclick="switchMatchSlot(${i}); closeMatchPicker();">
+            <span class="mp-line1">Match ${i + 1} : ${m.players[0].frames} - ${m.players[1].frames}</span>
+            <span class="mp-line2">(${p0}-${p1})</span>
+          </button>`;
         }).join('');
-        menu.innerHTML = rows + `<button type="button" class="match-add-btn" onclick="createAndConfigureNewMatch(event)">+ Nouveau match</button>`;
       }
 
-      const buildOptions = () => multiStore.matches.map((m, i) => {
+      const buildOptions = () => Array.from({ length: MAX_MATCHES }, (_, i) => {
+        const m = multiStore.matches[i];
         const p0 = escapeHtml(m.players[0].name || 'Joueur 1');
         const p1 = escapeHtml(m.players[1].name || 'Joueur 2');
         return `<option value="${i}">Match ${i + 1} : ${m.players[0].frames} - ${m.players[1].frames} (${p0}-${p1})</option>`;
@@ -2377,111 +2298,8 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       }
     }
 
-
-    let pendingDeleteMatchIndex = null;
-    function openDeleteMatchModal(index, ev) {
-      if (ev) ev.stopPropagation();
-      pendingDeleteMatchIndex = index;
-      const m = multiStore.matches[index];
-      const lbl = document.getElementById('deleteMatchLabel');
-      if (lbl && m) {
-        lbl.textContent = `Match ${index + 1} : ${m.players[0].frames} - ${m.players[1].frames} (${m.players[0].name}-${m.players[1].name})`;
-      }
-      const modal = document.getElementById('deleteMatchModal');
-      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
-    }
-
-    function confirmDeleteMatch() {
-      if (pendingDeleteMatchIndex === null) return;
-      const idx = pendingDeleteMatchIndex;
-      pendingDeleteMatchIndex = null;
-      closeModal('deleteMatchModal');
-
-      multiStore.matches.splice(idx, 1);
-      if (!multiStore.matches.length) {
-        multiStore.matches = [createDefaultState(0)];
-        multiStore.activeSlot = 0;
-      } else if (multiStore.activeSlot >= multiStore.matches.length) {
-        multiStore.activeSlot = multiStore.matches.length - 1;
-      } else if (idx < multiStore.activeSlot) {
-        multiStore.activeSlot -= 1;
-      }
-      multiStore.matches.forEach((m, i) => { m.slotIndex = i; });
-      state = multiStore.matches[multiStore.activeSlot];
-      lastSlotSig = '';
-      saveState();
-      render();
-      populateSlotSelects(true);
-      showToast('Match supprimé');
-    }
-
-    function createAndConfigureNewMatch(ev) {
-      if (ev) ev.stopPropagation();
-      closeMatchPicker();
-      const nextNum = multiStore.matches.length + 1;
-      const badge = document.getElementById('createMatchNumberBadge');
-      if (badge) badge.textContent = `Match ${nextNum}`;
-      const p0 = document.getElementById('newMatchPlayer0');
-      const p1 = document.getElementById('newMatchPlayer1');
-      const redsInput = document.getElementById('newMatchStartingReds');
-      const bestOfSel = document.getElementById('newMatchBestOf');
-      if (p0) p0.value = 'Joueur 1';
-      if (p1) p1.value = 'Joueur 2';
-      if (redsInput) redsInput.value = String(state.startingReds || 15);
-      if (bestOfSel) bestOfSel.value = String(state.bestOf || 5);
-      syncNewMatchRedsPreview();
-      const modal = document.getElementById('createMatchModal');
-      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
-    }
-
-    function syncNewMatchRedsPreview() {
-      const input = document.getElementById('newMatchStartingReds');
-      const prev = document.getElementById('newMatchRedsPreview');
-      if (!input || !prev) return;
-      const reds = Math.max(1, Math.min(15, parseInt(input.value, 10) || 15));
-      prev.textContent = `${reds * 8 + 27} pts max`;
-      document.querySelectorAll('.new-preset-red-btn').forEach(btn => {
-        const isPreset = parseInt(btn.dataset.reds, 10) === reds;
-        btn.className = isPreset
-          ? 'new-preset-red-btn flex-1 py-2 rounded-xl border-2 border-red-400 bg-red-500/25 text-sm font-black text-red-200'
-          : 'new-preset-red-btn flex-1 py-2 rounded-xl border border-slate-700 bg-slateclub-950 text-sm font-bold text-slate-200';
-      });
-    }
-
-    function selectNewMatchPresetReds(reds) {
-      const input = document.getElementById('newMatchStartingReds');
-      if (input) input.value = String(reds);
-      syncNewMatchRedsPreview();
-    }
-
-    function confirmCreateMatch() {
-      multiStore.matches[multiStore.activeSlot] = state;
-      const mode = state.viewMode;
-      const idx = multiStore.matches.length;
-      const newMatch = createDefaultState(idx);
-      newMatch.viewMode = mode;
-      const p0 = (document.getElementById('newMatchPlayer0')?.value || '').trim() || 'Joueur 1';
-      const p1 = (document.getElementById('newMatchPlayer1')?.value || '').trim() || 'Joueur 2';
-      const reds = Math.max(1, Math.min(15, parseInt(document.getElementById('newMatchStartingReds')?.value, 10) || 15));
-      const bestOf = parseInt(document.getElementById('newMatchBestOf')?.value, 10) || 5;
-      newMatch.players[0].name = p0;
-      newMatch.players[1].name = p1;
-      newMatch.startingReds = reds;
-      newMatch.redsRemaining = reds;
-      newMatch.bestOf = bestOf;
-      multiStore.matches.push(newMatch);
-      multiStore.activeSlot = idx;
-      state = newMatch;
-      lastSlotSig = '';
-      closeModal('createMatchModal');
-      saveState();
-      populateSlotSelects(true);
-      render();
-      showToast(`Match ${idx + 1} créé`);
-    }
-
     function switchMatchSlot(val, syncModal = false) {
-      const idx = Math.max(0, Math.min(multiStore.matches.length - 1, parseInt(val, 10) || 0));
+      const idx = Math.max(0, Math.min(MAX_MATCHES - 1, parseInt(val, 10) || 0));
       const mode = state.viewMode;
       multiStore.matches[multiStore.activeSlot] = state;
       multiStore.activeSlot = idx;
@@ -2676,12 +2494,46 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       }
     }
 
+    let pendingFoulReds = 0;
+
+    function syncFoulRedsUI() {
+      const maxReds = Math.max(0, parseInt(state.redsRemaining, 10) || 0);
+      pendingFoulReds = Math.max(0, Math.min(maxReds, pendingFoulReds));
+      const countEl = document.getElementById('foulRedsCount');
+      const hintEl = document.getElementById('foulRedsRemainingHint');
+      if (countEl) countEl.textContent = String(pendingFoulReds);
+      if (hintEl) hintEl.textContent = `${maxReds} restante${maxReds > 1 ? 's' : ''}`;
+      document.querySelectorAll('.foul-red-preset').forEach(btn => {
+        const val = parseInt(btn.textContent, 10) || 0;
+        const disabled = val > maxReds;
+        const active = !disabled && val === pendingFoulReds;
+        btn.disabled = disabled;
+        btn.className = disabled
+          ? 'foul-red-preset px-2 py-1.5 rounded-lg bg-slate-950/60 border border-slate-800 text-xs font-bold text-slate-600 cursor-not-allowed'
+          : active
+            ? 'foul-red-preset px-2 py-1.5 rounded-lg bg-red-600/40 border border-red-400 text-xs font-black text-white'
+            : 'foul-red-preset px-2 py-1.5 rounded-lg bg-slate-900 border border-red-500/40 text-xs font-bold text-red-200';
+      });
+    }
+
+    function setFoulReds(count) {
+      const maxReds = Math.max(0, parseInt(state.redsRemaining, 10) || 0);
+      pendingFoulReds = Math.max(0, Math.min(maxReds, parseInt(count, 10) || 0));
+      syncFoulRedsUI();
+    }
+
+    function adjustFoulReds(delta) {
+      setFoulReds(pendingFoulReds + (parseInt(delta, 10) || 0));
+    }
+
     function openFoulModal() {
       if (state.matchWinner !== null && state.matchWinner !== undefined) return;
       const missEl = document.getElementById('foulMissToggle');
       const replayEl = document.getElementById('foulReplayToggle');
       if (missEl) missEl.checked = false;
       if (replayEl) replayEl.checked = false;
+      pendingFoulReds = 0;
+      syncFoulRedsUI();
       updateFoulModalRules();
       const el = document.getElementById('foulModal');
       el.classList.remove('hidden'); el.classList.add('flex');
@@ -2706,6 +2558,10 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       pushUndo();
       const offender = state.activePlayer;
       const opponent = offender === 0 ? 1 : 0;
+      const maxReds = Math.max(0, parseInt(state.redsRemaining, 10) || 0);
+      const redsPotted = Math.max(0, Math.min(maxReds, parseInt(pendingFoulReds, 10) || 0));
+      pendingFoulReds = 0;
+      state.redsRemaining = Math.max(0, maxReds - redsPotted);
       state.players[offender].fouls = (parseInt(state.players[offender].fouls, 10) || 0) + 1;
       state.players[offender].foulPoints = (parseInt(state.players[offender].foulPoints, 10) || 0) + pts;
       state.players[opponent].score = (parseInt(state.players[opponent].score, 10) || 0) + pts;
@@ -2713,19 +2569,24 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       state.freeBallActive = false;
       state.currentBreak = 0;
       state.breakBalls = [];
+      if (state.redsRemaining === 0 && !state.inFinalColours && !state.respottedBlack) {
+        state.inFinalColours = true;
+        state.finalColourIndex = 0;
+      }
       state.activePlayer = offenderReplays ? offender : opponent;
+      const redsSuffix = redsPotted > 0 ? `, ${redsPotted} rouge${redsPotted > 1 ? 's' : ''} sortie${redsPotted > 1 ? 's' : ''}` : '';
       const logLabel = offenderReplays
-        ? `Miss — ${state.players[offender].name} rejoue (+${pts})`
+        ? `Miss — ${state.players[offender].name} rejoue (+${pts}${redsSuffix})`
         : isMiss
-          ? `Faute & Miss +${pts}`
-          : `Faute +${pts}`;
+          ? `Faute & Miss +${pts}${redsSuffix}`
+          : `Faute +${pts}${redsSuffix}`;
       addFrameLog(logLabel, isMiss ? 'miss' : 'foul');
       saveState(); render();
       showToast(offenderReplays
-        ? `Miss +${pts} — ${state.players[offender].name} rejoue`
+        ? `Miss +${pts} — ${state.players[offender].name} rejoue${redsSuffix}`
         : isMiss
-          ? `Foul & Miss +${pts} (${state.players[opponent].name})`
-          : `Faute +${points} (${state.players[opponent].name})`);
+          ? `Foul & Miss +${pts} (${state.players[opponent].name})${redsSuffix}`
+          : `Faute +${points} (${state.players[opponent].name})${redsSuffix}`);
     }
 
     function getFramesToWin() {
@@ -3373,17 +3234,11 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         ...state,
         undoStack: Array.isArray(state.undoStack) ? state.undoStack.slice(-12) : [],
       };
-      const slimMatches = (multiStore.matches || []).map((m, idx) => ({
-        ...(idx === multiStore.activeSlot ? slimMatch : m),
-        undoStack: Array.isArray(m.undoStack) ? m.undoStack.slice(-6) : [],
-      }));
       const payload = {
         rev: localRev,
-        matchesRev: localRev,
         sender: syncClientId,
         activeSlot: multiStore.activeSlot,
         match: slimMatch,
-        matches: slimMatches,
       };
       try {
         const res = await fetch(getRoomEndpoint(), {
@@ -3406,58 +3261,32 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       pushCloudSnapshot();
     }
 
-    let lastRemoteMatchesRev = 0;
     function applyRemoteSnapshot(data, fromLocalBus = false) {
-      if (!data || typeof data.rev !== 'number') return;
+      if (!data || !data.match || typeof data.rev !== 'number') return;
       if (fromLocalBus && data.sender === syncClientId) return;
       if (data.sender && data.sender === syncClientId) return;
-      const remoteMatchesRev = typeof data.matchesRev === 'number' ? data.matchesRev : data.rev;
-      if (!fromLocalBus && data.rev <= lastRemoteRev && remoteMatchesRev <= lastRemoteMatchesRev) return;
+      if (!fromLocalBus && data.rev <= lastRemoteRev) return;
       lastRemoteRev = Math.max(lastRemoteRev, data.rev);
-      lastRemoteMatchesRev = Math.max(lastRemoteMatchesRev, remoteMatchesRev);
-      localRev = Math.max(localRev, data.rev, remoteMatchesRev);
+      localRev = Math.max(localRev, data.rev);
       lastSyncAt = Date.now();
 
-      const currentViewMode = state.viewMode;
-      if (Array.isArray(data.matches) && data.matches.length > 0 && remoteMatchesRev >= (multiStore.matchesRev || 0)) {
-        multiStore.matches = data.matches.map((m, idx) => {
-          const defM = createDefaultState(idx);
-          return {
-            ...defM,
-            ...m,
-            slotIndex: idx,
-            players: [
-              { ...defM.players[0], ...(m?.players?.[0] || {}) },
-              { ...defM.players[1], ...(m?.players?.[1] || {}) },
-            ],
-          };
-        });
-        multiStore.matchesRev = remoteMatchesRev;
-      }
-
-      const maxSlot = Math.max(0, multiStore.matches.length - 1);
-      const slot = Math.max(0, Math.min(maxSlot, parseInt(data.activeSlot, 10) || 0));
+      const slot = Math.max(0, Math.min(MAX_MATCHES - 1, parseInt(data.activeSlot, 10) || 0));
       multiStore.activeSlot = slot;
       const defMatch = createDefaultState(slot);
-      if (data.match) {
-        multiStore.matches[slot] = {
-          ...defMatch,
-          ...(multiStore.matches[slot] || {}),
-          ...data.match,
-          slotIndex: slot,
-          players: [
-            { ...defMatch.players[0], ...(data.match.players?.[0] || {}) },
-            { ...defMatch.players[1], ...(data.match.players?.[1] || {}) },
-          ],
-        };
-      }
+      multiStore.matches[slot] = {
+        ...defMatch,
+        ...data.match,
+        slotIndex: slot,
+        viewMode: state.viewMode,
+        players: [
+          { ...defMatch.players[0], ...(data.match.players?.[0] || {}) },
+          { ...defMatch.players[1], ...(data.match.players?.[1] || {}) },
+        ],
+      };
       state = multiStore.matches[slot];
-      state.viewMode = currentViewMode;
-      lastSlotSig = '';
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(multiStore));
       } catch (e) {}
-      populateSlotSelects(true);
       render();
     }
 
@@ -3512,18 +3341,10 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
               if (msg.path === '/' || !msg.path) {
                 applyRemoteSnapshot(msg.data);
               } else {
-                const current = {
-                  rev: Math.max(localRev, lastRemoteRev) + 1,
-                  matchesRev: Math.max(localRev, lastRemoteMatchesRev) + 1,
-                  activeSlot: multiStore.activeSlot,
-                  match: state,
-                  matches: multiStore.matches,
-                };
+                const current = { rev: Math.max(localRev, lastRemoteRev) + 1, activeSlot: multiStore.activeSlot, match: state };
                 if (msg.path === '/rev' && typeof msg.data === 'number') current.rev = msg.data;
-                if (msg.path === '/matchesRev' && typeof msg.data === 'number') current.matchesRev = msg.data;
                 if (msg.path === '/activeSlot') current.activeSlot = msg.data;
                 if (msg.path === '/match') current.match = { ...state, ...msg.data };
-                if (Array.isArray(msg.data?.matches)) current.matches = msg.data.matches;
                 applyRemoteSnapshot(current);
               }
             }
@@ -3561,14 +3382,12 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       } else if (evt.key === STORAGE_KEY) {
         try {
           const parsed = JSON.parse(evt.newValue);
-          const slot = Math.max(0, Math.min(multiStore.matches.length - 1, parseInt(parsed.activeSlot, 10) || 0));
+          const slot = Math.max(0, Math.min(MAX_MATCHES - 1, parseInt(parsed.activeSlot, 10) || 0));
           const m = parsed.matches && parsed.matches[slot];
           if (m) {
             multiStore = parsed;
             multiStore.activeSlot = slot;
             state = { ...m, viewMode: state.viewMode };
-            lastSlotSig = '';
-            populateSlotSelects(true);
             render();
           }
         } catch (e) {}
@@ -3615,7 +3434,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       fetch(getRoomEndpoint(), { cache: 'no-store' })
         .then(r => (r.ok ? r.json() : null))
         .then(data => {
-          if (data && typeof data.rev === 'number' && (data.rev > lastRemoteRev || (typeof data.matchesRev === 'number' && data.matchesRev > lastRemoteMatchesRev))) {
+          if (data && data.match && typeof data.rev === 'number' && data.rev > lastRemoteRev) {
             applyRemoteSnapshot(data);
           }
         })
@@ -4552,46 +4371,130 @@ body.device-iphone.mode-combined .remote-actions-grid > button:last-child {
       playersRow.id = 'combinedPlayersRow';
       mainStack.appendChild(playersRow);
     }
-    playersRow.appendChild(p0);
-    playersRow.appendChild(p1);
+    if (p0.parentElement !== playersRow) playersRow.appendChild(p0);
+    if (p1.parentElement !== playersRow) playersRow.appendChild(p1);
 
     var statsRow = document.getElementById('combinedStatsRow');
     if (!statsRow) {
       statsRow = document.createElement('div');
       statsRow.id = 'combinedStatsRow';
-      playersRow.insertAdjacentElement('afterend', statsRow);
+      mainStack.appendChild(statsRow);
     }
     var aheadCard = aheadVal.closest('div.flex.flex-col.items-center') || aheadVal.parentElement;
     var remCard = remVal.closest('div.flex.flex-col.items-center') || remVal.parentElement;
-    if (aheadCard) statsRow.appendChild(aheadCard);
-    if (remCard) statsRow.appendChild(remCard);
+    if (aheadCard && aheadCard.parentElement !== statsRow) statsRow.appendChild(aheadCard);
+    if (remCard && remCard.parentElement !== statsRow) statsRow.appendChild(remCard);
 
-    var alertEl = document.getElementById('tvSnookerAlert');
     var snookerSlot = document.getElementById('combinedSnookerSlot');
     if (!snookerSlot) {
       snookerSlot = document.createElement('div');
       snookerSlot.id = 'combinedSnookerSlot';
-      statsRow.insertAdjacentElement('afterend', snookerSlot);
+      mainStack.appendChild(snookerSlot);
     }
-    if (alertEl) snookerSlot.appendChild(alertEl);
+    var alertEl = document.getElementById('tvSnookerAlert');
+    if (alertEl && alertEl.parentElement !== snookerSlot) {
+      snookerSlot.appendChild(alertEl);
+    }
+
+    board.querySelectorAll(':scope > .grid').forEach(function(g) {
+      if (g !== board.querySelector(':scope > .grid:last-of-type') && g.children.length === 0) {
+        g.remove();
+      }
+    });
   }
 
-  window.__enforceModeLayout = arrangeCombinedLayout;
+  function scheduleCombinedReflow() {
+    arrangeCombinedLayout();
+    requestAnimationFrame(function() {
+      arrangeCombinedLayout();
+      var board = document.querySelector('#tvSection .tv-board-16x9');
+      var stack = document.getElementById('combinedMainStack');
+      if (board && document.body.classList.contains('mode-combined')) {
+        if (stack) {
+          stack.style.marginTop = '0px';
+        }
+        void board.offsetHeight;
+      }
+    });
+    setTimeout(function() {
+      if (document.body.classList.contains('mode-combined')) {
+        arrangeCombinedLayout();
+      }
+    }, 80);
+  }
 
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scheduleCombinedReflow);
+  } else {
+    scheduleCombinedReflow();
+  }
+
+  function forceIpadViewportReflow() {
+    var sec = document.body.classList.contains('mode-tv')
+      ? document.getElementById('tvSection')
+      : document.getElementById('remoteSection');
+    if (sec) {
+      // Force WebKit (iPadOS) à recalculer proprement les grilles flexbox/grid après rotation
+      sec.style.display = 'none';
+      void sec.offsetHeight;
+      sec.style.display = '';
+    }
+    scheduleCombinedReflow();
+  }
+  window.addEventListener('orientationchange', function() {
+    setTimeout(forceIpadViewportReflow, 120);
+    setTimeout(forceIpadViewportReflow, 360);
+  }, { passive: true });
+  window.addEventListener('resize', function() {
+    if (document.body.classList.contains('device-ipad')) {
+      scheduleCombinedReflow();
+    }
+  }, { passive: true });
+  function enforceModeLayout() {
+    var board = document.querySelector('#tvSection .tv-board-16x9');
+    if (board) captureOriginalStructure(board);
+    var isCombined = document.body.classList.contains('mode-combined');
+    if (isCombined) {
+      arrangeCombinedLayout();
+    } else {
+      restoreTvLayout();
+      requestAnimationFrame(function() {
+        if (!document.body.classList.contains('mode-combined')) {
+          restoreTvLayout();
+        }
+      });
+    }
+  }
+
+  var lastModeClass = null;
   var origRender = window.render;
   if (typeof origRender === 'function') {
     window.render = function() {
       var res = origRender.apply(this, arguments);
-      arrangeCombinedLayout();
+      var isCombinedAfter = document.body.classList.contains('mode-combined');
+      enforceModeLayout();
+      if (isCombinedAfter !== lastModeClass) {
+        lastModeClass = isCombinedAfter;
+        requestAnimationFrame(enforceModeLayout);
+      }
       return res;
     };
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', arrangeCombinedLayout);
-  } else {
-    arrangeCombinedLayout();
+  if (window.MutationObserver && document.body) {
+    var modeObserver = new MutationObserver(function(mutations) {
+      for (var i = 0; i < mutations.length; i++) {
+        if (mutations[i].attributeName === 'class') {
+          enforceModeLayout();
+          break;
+        }
+      }
+    });
+    modeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
+
+  window.__enforceModeLayout = enforceModeLayout;
+  enforceModeLayout();
 })();
 </script>
 </body>
