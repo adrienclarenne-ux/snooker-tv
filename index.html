@@ -2874,6 +2874,29 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       saveState(); render();
     }
 
+    function switchToPlayer(targetIdx) {
+      if (state.viewMode !== 'combined') return;
+      if (state.matchWinner !== null && state.matchWinner !== undefined) return;
+      if (targetIdx !== 0 && targetIdx !== 1) return;
+      if (state.activePlayer === targetIdx) return;
+
+      pushUndo();
+      state.activePlayer = targetIdx;
+      addFrameLog(`Tour → ${state.players[state.activePlayer].name}`, 'switch');
+      state.currentBreak = 0;
+      state.breakBalls = [];
+      state.extraRedsThisTurn = 0;
+      state.expectingColourAfterRed = false;
+      state.freeBallActive = false;
+      if (state.redsRemaining === 0 && !state.inFinalColours) {
+        state.inFinalColours = true;
+        state.finalColourIndex = 0;
+      }
+      saveState();
+      render();
+      showToast(`À la table : ${state.players[targetIdx].name}`);
+    }
+
     function toggleFreeBall() {
       if (state.matchWinner !== null && state.matchWinner !== undefined) return;
       state.freeBallActive = !state.freeBallActive;
@@ -3438,6 +3461,33 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
           lbl.textContent = 'En attente';
           lbl.className = 'px-3.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-widest bg-black/40 text-slate-300 border border-white/10';
         }
+
+        const nameInput = document.getElementById(`tvName${i}`);
+        if (nameInput) {
+          nameInput.readOnly = state.viewMode === 'combined';
+          nameInput.tabIndex = state.viewMode === 'combined' ? -1 : 0;
+        }
+
+        const isMatchOverForCard = state.matchWinner !== null && state.matchWinner !== undefined;
+        const isWaitingInCombined = state.viewMode === 'combined' && state.activePlayer !== i && !isMatchOverForCard;
+        card.classList.toggle('player-card-waiting', isWaitingInCombined);
+        if (state.viewMode === 'combined') {
+          card.setAttribute('role', 'button');
+          card.setAttribute('aria-disabled', isWaitingInCombined ? 'false' : 'true');
+        } else {
+          card.removeAttribute('role');
+          card.removeAttribute('aria-disabled');
+        }
+        card.tabIndex = isWaitingInCombined ? 0 : -1;
+        card.onclick = isWaitingInCombined ? () => switchToPlayer(i) : null;
+        card.onkeydown = isWaitingInCombined
+          ? (ev) => {
+              if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                switchToPlayer(i);
+              }
+            }
+          : null;
       }
 
       const makeBreakPillHtml = (playerIdx) => {
@@ -4830,6 +4880,37 @@ body.device-iphone.mode-combined .balls-grid {
 body.device-iphone.mode-combined #remoteSection {
   justify-content: flex-start !important;
 }
+
+/* Mode Combiné : édition du nom désactivée, encart en attente cliquable */
+body.mode-combined #tvName0,
+body.mode-combined #tvName1 {
+  pointer-events: none !important;
+  user-select: none !important;
+  border-color: transparent !important;
+  background: transparent !important;
+}
+
+body.mode-combined #cardPlayer0.player-card-waiting,
+body.mode-combined #cardPlayer1.player-card-waiting {
+  cursor: pointer !important;
+  touch-action: manipulation;
+}
+
+body.mode-combined #cardPlayer0.player-card-waiting:hover,
+body.mode-combined #cardPlayer1.player-card-waiting:hover {
+  filter: brightness(1.08);
+}
+
+body.mode-combined #cardPlayer0.player-card-waiting:active,
+body.mode-combined #cardPlayer1.player-card-waiting:active {
+  transform: scale(0.985) !important;
+}
+
+body.mode-combined #cardPlayer0.tv-card-active,
+body.mode-combined #cardPlayer1.tv-card-active {
+  cursor: default !important;
+}
+
 
 </style>
 
