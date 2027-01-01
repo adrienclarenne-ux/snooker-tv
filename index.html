@@ -3591,14 +3591,15 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       document.querySelectorAll('#freeBallRedsQuickButtons button').forEach(btn => {
         const n = parseInt(btn.dataset.n, 10);
         btn.className = n === v
-          ? 'px-3 py-1.5 rounded-xl bg-amber-500 border border-amber-200 text-slateclub-950 font-black text-xs'
+          ? 'px-3 py-1.5 rounded-xl !bg-amber-400 border border-amber-200 !text-slate-950 font-black text-xs shadow-md'
           : 'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 font-bold text-xs';
       });
     }
     function stepFreeBallReds(d) {
       const inp = document.getElementById('freeBallRedsInput');
       if (!inp) return;
-      inp.value = String((parseInt(inp.value, 10) || 1) + d);
+      const cur = parseInt(inp.value, 10);
+      inp.value = String((Number.isNaN(cur) ? 1 : cur) + d);
       syncFreeBallRedsInput();
     }
     function openFreeBallRedsModal(ballKey) {
@@ -3614,17 +3615,17 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       if (inp) { inp.min = '1'; inp.max = String(m); inp.value = '1'; }
       if (quick) {
         const presets = [1, 2, 3, 4].filter(v => v <= m);
-        quick.innerHTML = presets.map(n => `<button type="button" data-n="${n}" onclick="document.getElementById('freeBallRedsInput').value='${n}';syncFreeBallRedsInput();">+${n}R</button>`).join('');
+        quick.innerHTML = presets.map(n => `<button type="button" data-n="${n}" onclick="const i=document.getElementById('freeBallRedsInput');i.value='${n}';syncFreeBallRedsInput();">+${n}R</button>`).join('');
       }
       syncFreeBallRedsInput();
       const modal = document.getElementById('freeBallRedsModal');
-      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+      if (modal) { modal.dataset.ballKey = ballKey; modal.classList.remove('hidden'); modal.classList.add('flex'); }
     }
     function confirmFreeBallRedsModal() {
       const m = state.redsRemaining | 0;
       const inp = document.getElementById('freeBallRedsInput');
       const v = parseInt(inp?.value || '', 10);
-      const key = pendingFreeBallKey;
+      const key = pendingFreeBallKey || (document.getElementById('freeBallRedsModal')?.dataset.ballKey) || 'yellow';
       pendingFreeBallKey = null;
       closeModal('freeBallRedsModal');
       if (key && v >= 1 && v <= m) potFreeBallWithReds(key, v);
