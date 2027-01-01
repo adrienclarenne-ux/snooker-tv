@@ -3106,8 +3106,10 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       state.players[1].score = 0;
       state.players[0].fouls = 0;
       state.players[0].foulPoints = 0;
+      state.players[0].highBreak = 0;
       state.players[1].fouls = 0;
       state.players[1].foulPoints = 0;
+      state.players[1].highBreak = 0;
       state.redsRemaining = state.startingReds || 15;
       state.expectingColourAfterRed = false;
       state.inFinalColours = false;
@@ -3294,8 +3296,10 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         state.players[1].score = 0;
         state.players[0].fouls = 0;
         state.players[0].foulPoints = 0;
+        state.players[0].highBreak = 0;
         state.players[1].fouls = 0;
         state.players[1].foulPoints = 0;
+        state.players[1].highBreak = 0;
         state.redsRemaining = reds;
         state.expectingColourAfterRed = false;
         state.inFinalColours = false;
