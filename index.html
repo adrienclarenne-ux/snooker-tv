@@ -779,6 +779,31 @@
     .ball-black  { background: radial-gradient(circle at 35% 30%, #64748b 0%, #1e293b 48%, #020617 100%); color: #f8fafc; border: 1px solid rgba(255,255,255,0.18); }
     .ball-white  { background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e2e8f0 58%, #94a3b8 100%); color: #0f172a; border: 2px solid rgba(15, 23, 42, 0.35); }
 
+    
+    .freeball-r-badge {
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 8.5px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      padding: 1.5px 4px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.75);
+      pointer-events: none;
+      z-index: 2;
+      white-space: nowrap;
+    }
+    body.mode-combined .balls-grid .freeball-r-badge {
+      bottom: 3px;
+      font-size: 7.5px;
+      padding: 1px 3.5px;
+    }
+
     .ball-legal-ring {
       box-shadow:
         inset -6px -8px 16px rgba(0, 0, 0, 0.62),
@@ -1979,12 +2004,12 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
 
       <div class="balls-grid grid grid-cols-4 sm:grid-cols-7 gap-3 sm:gap-4 justify-items-center py-1">
         <button id="btnBallRed"    onclick="potBall('red')"    title="Appui long : 2 rouges ou plus" class="snooker-ball snooker-ball-btn ball-red    w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg relative"><span style="transform:translateY(-3px)">1</span><span style="position:absolute;bottom:6px;font-size:8.5px;line-height:1;font-weight:900;letter-spacing:.02em;opacity:.92;pointer-events:none">2R+</span></button>
-        <button id="btnBallYellow" onclick="potBall('yellow')" class="snooker-ball snooker-ball-btn ball-yellow w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span>2</span></button>
-        <button id="btnBallGreen"  onclick="potBall('green')"  class="snooker-ball snooker-ball-btn ball-green  w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span>3</span></button>
-        <button id="btnBallBrown"  onclick="potBall('brown')"  class="snooker-ball snooker-ball-btn ball-brown  w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span>4</span></button>
-        <button id="btnBallBlue"   onclick="potBall('blue')"   class="snooker-ball snooker-ball-btn ball-blue   w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span>5</span></button>
-        <button id="btnBallPink"   onclick="potBall('pink')"   class="snooker-ball snooker-ball-btn ball-pink   w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span>6</span></button>
-        <button id="btnBallBlack"  onclick="potBall('black')"  class="snooker-ball snooker-ball-btn ball-black  w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span>7</span></button>
+        <button id="btnBallYellow" onclick="potBall('yellow')" class="snooker-ball snooker-ball-btn ball-yellow w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span style="transform:translateY(-3px)">2</span><span class="freeball-r-badge hidden" data-freeball-r-badge>+R</span></button>
+        <button id="btnBallGreen"  onclick="potBall('green')"  class="snooker-ball snooker-ball-btn ball-green  w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span style="transform:translateY(-3px)">3</span><span class="freeball-r-badge hidden" data-freeball-r-badge>+R</span></button>
+        <button id="btnBallBrown"  onclick="potBall('brown')"  class="snooker-ball snooker-ball-btn ball-brown  w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span style="transform:translateY(-3px)">4</span><span class="freeball-r-badge hidden" data-freeball-r-badge>+R</span></button>
+        <button id="btnBallBlue"   onclick="potBall('blue')"   class="snooker-ball snooker-ball-btn ball-blue   w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span style="transform:translateY(-3px)">5</span><span class="freeball-r-badge hidden" data-freeball-r-badge>+R</span></button>
+        <button id="btnBallPink"   onclick="potBall('pink')"   class="snooker-ball snooker-ball-btn ball-pink   w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span style="transform:translateY(-3px)">6</span><span class="freeball-r-badge hidden" data-freeball-r-badge>+R</span></button>
+        <button id="btnBallBlack"  onclick="potBall('black')"  class="snooker-ball snooker-ball-btn ball-black  w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span style="transform:translateY(-3px)">7</span><span class="freeball-r-badge hidden" data-freeball-r-badge>+R</span></button>
         <button id="btnBallWhite"  onclick="potBallFoulMinus4()" title="Faute classique -4" class="snooker-ball snooker-ball-btn ball-white  w-14 h-14 sm:w-[70px] sm:h-[70px] text-sm sm:text-base font-black"><span>-4</span></button>
       </div>
 
@@ -2169,6 +2194,35 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       <div class="flex items-center justify-center gap-3 pt-1">
         <button type="button" onclick="closeModal('multiRedModal')" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 font-bold text-sm transition-all">Annuler</button>
         <button type="button" onclick="confirmMultiRedModal()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-sm shadow-lg transition-all">Valider</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modale Free Ball + Rouges (appui long sur bille de couleur en Free Ball) -->
+  <div id="freeBallRedsModal" class="fixed inset-0 z-[83] hidden items-center justify-center p-4 modal-backdrop" onclick="if (event.target === this) closeModal('freeBallRedsModal')">
+    <div class="w-full max-w-md rounded-3xl bg-gradient-to-b from-[#071812] to-[#030b08] border-2 border-gold-400/80 shadow-[0_24px_70px_rgba(0,0,0,0.88)] p-6 flex flex-col gap-5 text-center">
+      <div class="flex flex-col items-center gap-1.5">
+        <span class="px-4 py-1 rounded-full bg-gold-500/15 border border-gold-400/60 text-gold-300 text-[11px] font-black uppercase tracking-[0.2em]">Free Ball + Rouge(s)</span>
+        <h3 id="freeBallRedsTitle" class="text-2xl font-black text-white tracking-tight">Free Ball (Verte) + Rouges</h3>
+      </div>
+
+      <div class="rounded-2xl bg-black/55 border border-white/10 px-4 py-4 flex flex-col gap-3.5">
+        <label id="freeBallRedsLabel" for="freeBallRedsInput" class="text-sm font-bold text-slate-200 leading-relaxed">
+          Nombre de vraies rouges rentrées en plus
+        </label>
+        <div class="flex items-center justify-center gap-3">
+          <button type="button" onclick="stepFreeBallReds(-1)" class="w-12 h-11 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-white font-black text-xl leading-none">-</button>
+          <input id="freeBallRedsInput" type="number" min="1" max="15" value="1" oninput="syncFreeBallRedsInput()" class="w-24 text-center rounded-xl bg-slateclub-950 border-2 border-gold-400/75 py-2 font-mono font-black text-2xl text-gold-300 focus:outline-none" />
+          <button type="button" onclick="stepFreeBallReds(1)" class="w-12 h-11 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-white font-black text-xl leading-none">+</button>
+        </div>
+        <div id="freeBallRedsQuickButtons" class="flex flex-wrap items-center justify-center gap-2 pt-0.5"></div>
+        <div id="freeBallRedsSummary" class="text-xs font-bold text-slate-300">Total : +2 pts (1 Free Ball + 1 rouge)</div>
+      </div>
+
+      <div class="flex items-center justify-center gap-3 pt-1">
+        <button type="button" onclick="closeModal('freeBallRedsModal')" class="flex-1 py-3 rounded-xl bg-[#1e293b] hover:bg-[#334155] border border-slate-600/60 text-slate-100 font-bold text-sm transition-all">Annuler</button>
+        <button type="button" onclick="confirmFreeBallRedsModal()" class="flex-1 py-3 rounded-xl bg-gold-400 hover:bg-gold-300 text-slate-950 font-black text-sm shadow-lg transition-all">Valider</button>
       </div>
     </div>
   </div>
@@ -3507,7 +3561,138 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         });
       }
 
-            populateSlotSelects();
+        
+    let pendingFreeBallColourKey = null;
+
+    function potFreeBallWithReds(colourKey, extraReds) {
+      if (state.matchWinner !== null && state.matchWinner !== undefined) return;
+      if (!state.freeBallActive || state.inFinalColours || state.respottedBlack) return;
+      const ball = BALLS[colourKey];
+      if (!ball) return;
+      const maxReds = Math.max(0, state.redsRemaining | 0);
+      if (maxReds <= 0) return;
+      const redsCount = Math.max(1, Math.min(maxReds, parseInt(extraReds, 10) || 1));
+      const p = state.players[state.activePlayer];
+      pushUndo();
+
+      const freePts = 1;
+      const totalPts = freePts + redsCount;
+      p.score += totalPts;
+      state.currentBreak += totalPts;
+      state.breakBalls.push(colourKey);
+      for (let i = 0; i < redsCount; i++) state.breakBalls.push('red');
+      state.redsRemaining = Math.max(0, maxReds - redsCount);
+      state.expectingColourAfterRed = true;
+      state.freeBallActive = false;
+      state.freeBallAllowed = false;
+
+      addFrameLog(`Free ${ball.name} + ${redsCount}R (+${totalPts})`, 'free');
+      if (state.currentBreak > p.highBreak) p.highBreak = state.currentBreak;
+      saveState();
+      render();
+      showToast(`Free Ball (${ball.name}) + ${redsCount}R (+${totalPts})`);
+    }
+
+    function syncFreeBallRedsInput() {
+      const maxReds = Math.max(1, state.redsRemaining | 0);
+      const inp = document.getElementById('freeBallRedsInput');
+      const sumEl = document.getElementById('freeBallRedsSummary');
+      if (!inp) return;
+      let v = parseInt(inp.value, 10);
+      if (Number.isNaN(v)) v = 1;
+      v = Math.max(1, Math.min(maxReds, v));
+      inp.max = String(maxReds);
+      inp.value = String(v);
+
+      document.querySelectorAll('#freeBallRedsQuickButtons button').forEach(btn => {
+        const n = parseInt(btn.dataset.n, 10);
+        const active = n === v;
+        btn.className = active
+          ? 'px-3.5 py-1.5 rounded-xl bg-gold-400 border border-gold-200 text-slate-950 font-black text-xs'
+          : 'px-3.5 py-1.5 rounded-xl bg-[#1e293b] hover:bg-[#334155] border border-slate-600/60 text-slate-100 font-bold text-xs';
+      });
+
+      if (sumEl) {
+        const totalPts = 1 + v;
+        const rWord = v > 1 ? 'rouges' : 'rouge';
+        sumEl.textContent = `Total : +${totalPts} pts (1 Free Ball + ${v} ${rWord})`;
+      }
+    }
+
+    function stepFreeBallReds(delta) {
+      const inp = document.getElementById('freeBallRedsInput');
+      if (!inp) return;
+      inp.value = String((parseInt(inp.value, 10) || 1) + delta);
+      syncFreeBallRedsInput();
+    }
+
+    function openFreeBallRedsModal(colourKey) {
+      const maxReds = state.redsRemaining | 0;
+      if (!state.freeBallActive || state.inFinalColours || state.respottedBlack || maxReds <= 0) return;
+      const ball = BALLS[colourKey];
+      if (!ball) return;
+      pendingFreeBallColourKey = colourKey;
+
+      const titleEl = document.getElementById('freeBallRedsTitle');
+      const inp = document.getElementById('freeBallRedsInput');
+      const quick = document.getElementById('freeBallRedsQuickButtons');
+      if (titleEl) titleEl.textContent = `Free Ball (${ball.name}) + Rouges`;
+      if (inp) {
+        inp.min = '1';
+        inp.max = String(maxReds);
+        inp.value = String(Math.min(1, maxReds));
+      }
+      if (quick) {
+        const presets = [1, 2, 3, 4].filter(v => v <= maxReds);
+        quick.innerHTML = presets.map(n => `<button type="button" data-n="${n}" onclick="document.getElementById('freeBallRedsInput').value='${n}';syncFreeBallRedsInput();">+${n}R</button>`).join('');
+      }
+      syncFreeBallRedsInput();
+      const modal = document.getElementById('freeBallRedsModal');
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    }
+
+    function confirmFreeBallRedsModal() {
+      const key = pendingFreeBallColourKey;
+      pendingFreeBallColourKey = null;
+      const inp = document.getElementById('freeBallRedsInput');
+      const v = parseInt(inp?.value || '', 10);
+      const maxReds = state.redsRemaining | 0;
+      closeModal('freeBallRedsModal');
+      if (key && v >= 1 && v <= maxReds) {
+        potFreeBallWithReds(key, v);
+      }
+    }
+
+    (() => {
+      COLOUR_ORDER.forEach(key => {
+        const btn = document.getElementById(`btnBall${key.charAt(0).toUpperCase() + key.slice(1)}`);
+        if (!btn) return;
+        let timer = 0;
+        let longPressed = false;
+        const onDown = () => {
+          if (btn.disabled) return;
+          if (!state.freeBallActive || state.inFinalColours || state.respottedBlack || (state.redsRemaining | 0) <= 0) return;
+          longPressed = false;
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            longPressed = true;
+            openFreeBallRedsModal(key);
+          }, 520);
+        };
+        const onUp = () => clearTimeout(timer);
+        ['pointerdown', 'touchstart'].forEach(ev => btn.addEventListener(ev, onDown, { passive: true }));
+        ['pointerup', 'pointercancel', 'pointerleave', 'touchend', 'touchcancel'].forEach(ev => btn.addEventListener(ev, onUp, { passive: true }));
+        btn.addEventListener('click', e => {
+          if (longPressed) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            longPressed = false;
+          }
+        }, true);
+      });
+    })();
+
+    populateSlotSelects();
 
       let dots = '';
       for (let i = 0; i < state.bestOf; i++) {
@@ -3675,6 +3860,12 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       if (foulsCard && foulsCard.parentElement) foulsCard.parentElement.style.display = isCombined ? 'none' : '';
 
       const isMatchOver = state.matchWinner !== null && state.matchWinner !== undefined;
+
+      const showFreeBallRedBadge = !isMatchOver && Boolean(state.freeBallActive) && !state.inFinalColours && !state.respottedBlack && (state.redsRemaining | 0) > 0;
+      COLOUR_ORDER.forEach(k => {
+        const badge = btnCols[k]?.querySelector('[data-freeball-r-badge]');
+        if (badge) badge.classList.toggle('hidden', !showFreeBallRedBadge);
+      });
 
       if (isMatchOver) {
         btnRed.disabled = true;
