@@ -2323,6 +2323,13 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
             <li>Quand la dernière rouge et sa couleur associée ont été jouées, les <strong>6 couleurs finales</strong> doivent être empochées dans l’ordre croissant : Jaune → Verte → Marron → Bleue → Rose → Noire.</li>
           </ul>
         </div>
+
+        <div class="rounded-2xl bg-slateclub-950/85 border border-white/10 p-3.5 flex flex-col gap-1.5">
+          <h4 class="text-xs font-black uppercase tracking-wider text-sky-300">Snooké</h4>
+          <p class="text-xs sm:text-sm text-slate-200">
+            Un joueur est <strong>snooké</strong> lorsqu’une ligne droite directe est bloquée sur toutes les billes légales : il ne peut toucher ni le bord gauche ni le bord droit d’aucune d’elles.
+          </p>
+        </div>
       </div>
 
       <div id="rulesTabFouls" class="hidden flex flex-col gap-3 text-sm text-slate-200 leading-relaxed">
@@ -2347,9 +2354,15 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
 
         <div class="rounded-2xl bg-slateclub-950/85 border border-white/10 p-3.5 flex flex-col gap-1.5">
           <h4 class="text-xs font-black uppercase tracking-wider text-sky-300">Free Ball</h4>
-          <p class="text-xs sm:text-sm text-slate-200">
-            Après une faute, si le joueur est snooké sur toutes les billes légales, il bénéficie d’une <strong>Free Ball</strong> : il peut désigner n’importe quelle bille comme bille légale, qui rapporte alors la valeur de la bille normalement visée (1 pt en phase de rouges, ou la couleur en cours en phase finale).
-          </p>
+          <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm text-slate-200">
+            <li>Uniquement après une faute, si le joueur est <strong>snooké sur toutes les billes légales</strong>. Aucune Free Ball si un bord (gauche ou droit) d’au moins une bille légale reste touchable en ligne directe.</li>
+            <li>Il désigne une bille nominée (<em>Free Ball</em>) comme bille légale : elle vaut la bille visée (<strong>1 pt</strong> en phase de rouges, ou la couleur en cours en phase finale).</li>
+            <li>En phase de rouges, si la Free Ball est empochée, la bille est remise sur sa mouche et le joueur enchaîne sur une couleur (puis rouge).</li>
+            <li>Une bille <strong>bille en main / dans le D</strong> (après faute sur blanche) ne peut pas être nominée comme Free Ball.</li>
+            <li>Si la Free Ball tombe avec une vraie rouge sur le même coup, seules les vraies rouges restent empochées ; la Free Ball est remise.</li>
+            <li>Faute sur la Free Ball : pénalité au moins égale à la bille nominée (et au minimum 4).</li>
+            <li>En phase finale (couleurs dans l’ordre), empocher la bille nominée ne la retire pas de l’ordre ; la couleur en cours reste à jouer.</li>
+          </ul>
         </div>
       </div>
 
@@ -2366,6 +2379,18 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
           <p class="text-xs sm:text-sm text-slate-200">
             Si les scores sont strictement égaux après la dernière bille noire, la <strong>noire est remise en jeu</strong> (respotted black). Un tirage au sort désigne qui commence ; le premier joueur qui l’empoche (ou qui bénéficie d’une faute adverse) remporte la frame.
           </p>
+        </div>
+
+        <div class="rounded-2xl bg-slateclub-950/85 border border-white/10 p-3.5 flex flex-col gap-1.5">
+          <h4 class="text-xs font-black uppercase tracking-wider text-emerald-300">Règles fréquentes</h4>
+          <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm text-slate-200">
+            <li><strong>Coup de break :</strong> la blanche doit être jouée depuis le D ; au moins une rouge doit être touchée ou envoyée à la bande.</li>
+            <li><strong>Touchée / Push shot :</strong> si la blanche touche déjà la bille cible, il faut jouer en s’en éloignant ; pousser la bille cible en même temps est faute.</li>
+            <li><strong>Couleurs en jeu :</strong> après une rouge, la couleur empochée est remise sur sa mouche (si occupée, la place libre la plus haute).</li>
+            <li><strong>Bille hors table :</strong> faute ; les rouges restent hors jeu, les couleurs sont remises sur leur mouche.</li>
+            <li><strong>Fautes multiples :</strong> seule la pénalité la plus élevée est comptée.</li>
+            <li><strong>Dernière bille :</strong> empocher la dernière bille légale clôt la frame sauf égalité (noire remise).</li>
+          </ul>
         </div>
       </div>
 
