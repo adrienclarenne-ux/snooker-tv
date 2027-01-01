@@ -1762,13 +1762,6 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       border-color: rgba(250, 204, 21, 0.7);
       color: #fde047;
     }
-  
-    #freeBallRedsQuickButtons button[aria-pressed="true"] {
-      background-color: #facc15 !important;
-      color: #0f172a !important;
-      border-color: #fef08a !important;
-    }
-
   </style>
 </head>
 <body class="baize-bg flex flex-col">
@@ -3123,7 +3116,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       }
       state.expectingColourAfterRed = false;
       state.freeBallActive = false;
-      state.freeBallAllowed = true;
+      state.freeBallAllowed = !offenderReplays;
       state.currentBreak = 0;
       state.breakBalls = [];
       state.extraRedsThisTurn = 0;
@@ -3514,160 +3507,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         });
       }
 
-            
-    window._pendingFreeBallKey = null;
-
-    function getFreeBallMaxReds() {
-      if (!state || state.inFinalColours || state.respottedBlack || state.freeBallActive !== true) return 0;
-      return Math.max(0, parseInt(state.redsRemaining, 10) || 0);
-    }
-
-    function potFreeBallWithReds(ballKey, extraReds) {
-      if (!state || state.matchWinner != null || !state.freeBallActive || state.inFinalColours || state.respottedBlack) return;
-      const ball = BALLS[ballKey];
-      if (!ball || ballKey === 'red') return;
-      const maxReds = Math.max(0, parseInt(state.redsRemaining, 10) || 0);
-      const r = Math.max(1, Math.min(maxReds, parseInt(extraReds, 10) || 1));
-      if (r < 1) return;
-
-      const p = state.players[state.activePlayer];
-      pushUndo();
-      const totalPts = 1 + r;
-      p.score = (parseInt(p.score, 10) || 0) + totalPts;
-      state.currentBreak = (parseInt(state.currentBreak, 10) || 0) + totalPts;
-      if (!Array.isArray(state.breakBalls)) state.breakBalls = [];
-      state.breakBalls.push(ballKey);
-      for (let i = 0; i < r; i++) state.breakBalls.push('red');
-      state.redsRemaining = Math.max(0, maxReds - r);
-      if (state.currentBreak > (parseInt(p.highBreak, 10) || 0)) p.highBreak = state.currentBreak;
-      state.expectingColourAfterRed = true;
-      state.freeBallActive = false;
-      state.freeBallAllowed = false;
-      addFrameLog(`Free ${ball.label} + ${r}R (+${totalPts})`, 'free');
-      saveState();
-      render();
-      showToast(`Free Ball ${ball.name} + ${r} rouge${r > 1 ? 's' : ''} (+${totalPts})`);
-    }
-
-    function syncFreeBallRedsInput() {
-      const m = Math.max(1, parseInt(state?.redsRemaining, 10) || 1);
-      const inp = document.getElementById('freeBallRedsInput');
-      const prev = document.getElementById('freeBallRedsPreview');
-      if (!inp) return;
-      let v = parseInt(inp.value, 10);
-      if (Number.isNaN(v)) v = 1;
-      v = Math.max(1, Math.min(m, v));
-      inp.min = '1';
-      inp.max = String(m);
-      inp.value = String(v);
-      const totalPts = 1 + v;
-      if (prev) {
-        prev.textContent = `Total : +${totalPts} pts (1 Free Ball + ${v} rouge${v > 1 ? 's' : ''})`;
-      }
-      document.querySelectorAll('#freeBallRedsQuickButtons button').forEach(btn => {
-        const n = parseInt(btn.dataset.n, 10);
-        const active = n === v;
-        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        btn.style.backgroundColor = active ? '#facc15' : '';
-        btn.style.color = active ? '#0f172a' : '';
-        btn.style.borderColor = active ? '#fef08a' : '';
-        btn.className = active
-          ? 'px-3 py-1.5 rounded-xl bg-amber-400 border-2 border-amber-200 text-slate-950 font-black text-xs shadow-md'
-          : 'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 font-bold text-xs';
-      });
-    }
-
-    function stepFreeBallReds(d) {
-      const inp = document.getElementById('freeBallRedsInput');
-      if (!inp) return;
-      const cur = parseInt(inp.value, 10);
-      const base = Number.isNaN(cur) ? 1 : cur;
-      inp.value = String(base + (parseInt(d, 10) || 0));
-      syncFreeBallRedsInput();
-    }
-
-    function selectFreeBallQuickReds(n) {
-      const inp = document.getElementById('freeBallRedsInput');
-      if (!inp) return;
-      inp.value = String(n);
-      syncFreeBallRedsInput();
-    }
-
-    function openFreeBallRedsModal(ballKey) {
-      const m = Math.max(0, parseInt(state?.redsRemaining, 10) || 0);
-      if (m < 1 || !state || state.matchWinner != null || !state.freeBallActive || state.inFinalColours || state.respottedBlack) return;
-      const ball = BALLS[ballKey];
-      if (!ball || ballKey === 'red') return;
-      window._pendingFreeBallKey = ballKey;
-      const modal = document.getElementById('freeBallRedsModal');
-      if (modal) modal.dataset.ballKey = ballKey;
-      const title = document.getElementById('freeBallRedsTitle');
-      const inp = document.getElementById('freeBallRedsInput');
-      const quick = document.getElementById('freeBallRedsQuickButtons');
-      if (title) title.textContent = `Free Ball (${ball.name}) + Rouges`;
-      if (inp) {
-        inp.min = '1';
-        inp.max = String(m);
-        inp.value = '1';
-      }
-      if (quick) {
-        const presets = [1, 2, 3, 4].filter(v => v <= m);
-        quick.innerHTML = presets.map(n =>
-          `<button type="button" data-n="${n}" onclick="selectFreeBallQuickReds(${n})">+${n}R</button>`
-        ).join('');
-      }
-      syncFreeBallRedsInput();
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-    }
-
-    function confirmFreeBallRedsModal() {
-      const modal = document.getElementById('freeBallRedsModal');
-      const m = Math.max(0, parseInt(state?.redsRemaining, 10) || 0);
-      const inp = document.getElementById('freeBallRedsInput');
-      let v = parseInt(inp?.value || '', 10);
-      if (Number.isNaN(v)) v = 1;
-      const key = window._pendingFreeBallKey || modal?.dataset?.ballKey || 'yellow';
-      window._pendingFreeBallKey = null;
-      if (modal) modal.dataset.ballKey = '';
-      closeModal('freeBallRedsModal');
-      if (key && v >= 1 && v <= m) {
-        potFreeBallWithReds(key, v);
-      }
-    }
-
-    function bindFreeBallLongPress() {
-      COLOUR_ORDER.forEach(k => {
-        const b = document.getElementById(`btnBall${k.charAt(0).toUpperCase() + k.slice(1)}`);
-        if (!b || b.dataset.fbBound === '1') return;
-        b.dataset.fbBound = '1';
-        let timer = 0;
-        let longPressed = false;
-        const onDown = () => {
-          if (b.disabled || !state.freeBallActive || state.inFinalColours || state.respottedBlack || (parseInt(state.redsRemaining, 10) || 0) < 1) return;
-          longPressed = false;
-          clearTimeout(timer);
-          timer = setTimeout(() => {
-            longPressed = true;
-            openFreeBallRedsModal(k);
-          }, 500);
-        };
-        const onUp = () => clearTimeout(timer);
-        ['pointerdown', 'touchstart'].forEach(ev => b.addEventListener(ev, onDown, { passive: true }));
-        ['pointerup', 'pointercancel', 'pointerleave', 'touchend', 'touchcancel'].forEach(ev => b.addEventListener(ev, onUp, { passive: true }));
-        b.addEventListener('click', e => {
-          if (longPressed) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            longPressed = false;
-          }
-        }, true);
-      });
-    }
-
-    populateSlotSelects();
+            populateSlotSelects();
 
       let dots = '';
       for (let i = 0; i < state.bestOf; i++) {
@@ -3922,7 +3762,6 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     (()=>{const b=document.getElementById('btnBallRed');if(!b)return;let t=0,lp=0;const down=()=>{if(b.disabled)return;lp=0;clearTimeout(t);t=setTimeout(()=>{lp=1;openMultiRedModal();},520);};const up=()=>clearTimeout(t);['pointerdown','touchstart'].forEach(ev=>b.addEventListener(ev,down,{passive:true}));['pointerup','pointercancel','pointerleave','touchend','touchcancel'].forEach(ev=>b.addEventListener(ev,up,{passive:true}));b.addEventListener('click',e=>{if(lp){e.preventDefault();e.stopImmediatePropagation();lp=0;}},true);})();
 
     populateSlotSelects();
-    bindFreeBallLongPress();
     render();
 
     // --- Synchronisation automatique multi-appareils (Firebase Realtime Database REST + SSE) ---
