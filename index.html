@@ -2003,7 +2003,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       </div>
 
       <div class="balls-grid grid grid-cols-4 sm:grid-cols-7 gap-3 sm:gap-4 justify-items-center py-1">
-        <button id="btnBallRed"    onclick="potBall('red')"    title="Appui long : 2 rouges ou plus" class="snooker-ball snooker-ball-btn ball-red    w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg relative"><span style="transform:translateY(-3px)">1</span><span style="position:absolute;bottom:6px;font-size:8.5px;line-height:1;font-weight:900;letter-spacing:.02em;opacity:.92;pointer-events:none">2R+</span></button>
+        <button id="btnBallRed"    onclick="potBall('red')"    title="Appui long : 2 rouges ou plus" class="snooker-ball snooker-ball-btn ball-red    w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg relative"><span style="transform:translateY(-3px)">1</span><span id="btnRedMultiBadge" style="position:absolute;bottom:6px;font-size:8.5px;line-height:1;font-weight:900;letter-spacing:.02em;opacity:.92;pointer-events:none">2R+</span></button>
         <button id="btnBallYellow" onclick="potBall('yellow')" class="snooker-ball snooker-ball-btn ball-yellow w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span style="transform:translateY(-3px)">2</span><span class="freeball-r-badge hidden" data-freeball-r-badge>+R</span></button>
         <button id="btnBallGreen"  onclick="potBall('green')"  class="snooker-ball snooker-ball-btn ball-green  w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span style="transform:translateY(-3px)">3</span><span class="freeball-r-badge hidden" data-freeball-r-badge>+R</span></button>
         <button id="btnBallBrown"  onclick="potBall('brown')"  class="snooker-ball snooker-ball-btn ball-brown  w-14 h-14 sm:w-[70px] sm:h-[70px] text-lg"><span style="transform:translateY(-3px)">4</span><span class="freeball-r-badge hidden" data-freeball-r-badge>+R</span></button>
@@ -2896,6 +2896,10 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       pushUndo();
 
       if (state.freeBallActive) {
+        if (ballKey === 'red' && (state.inFinalColours || state.respottedBlack || (state.redsRemaining | 0) <= 0)) {
+          state.undoStack.pop();
+          return;
+        }
         const pts = state.inFinalColours ? BALLS[COLOUR_ORDER[state.finalColourIndex]].value : 1;
         p.score += pts;
         state.currentBreak += pts;
@@ -3730,8 +3734,15 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       if (foulsCard && foulsCard.parentElement) foulsCard.parentElement.style.display = isCombined ? 'none' : '';
 
       const isMatchOver = state.matchWinner !== null && state.matchWinner !== undefined;
+      const redsLeft = Math.max(0, state.redsRemaining | 0);
+      const hasRedsOnTable = !state.inFinalColours && !state.respottedBlack && redsLeft > 0;
 
-      const showFreeBallRedBadge = !isMatchOver && Boolean(state.freeBallActive) && !state.inFinalColours && !state.respottedBlack && (state.redsRemaining | 0) > 0;
+      const redMultiBadge = document.getElementById('btnRedMultiBadge');
+      if (redMultiBadge) {
+        redMultiBadge.classList.toggle('hidden', redsLeft <= 1 || state.inFinalColours || state.respottedBlack);
+      }
+
+      const showFreeBallRedBadge = !isMatchOver && Boolean(state.freeBallActive) && hasRedsOnTable;
       COLOUR_ORDER.forEach(k => {
         const badge = btnCols[k]?.querySelector('[data-freeball-r-badge]');
         if (badge) badge.classList.toggle('hidden', !showFreeBallRedBadge);
@@ -3741,7 +3752,8 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         btnRed.disabled = true;
         COLOUR_ORDER.forEach(k => { btnCols[k].disabled = true; });
       } else if (state.freeBallActive) {
-        btnRed.disabled = false; btnRed.classList.add('ball-legal-ring');
+        btnRed.disabled = !hasRedsOnTable;
+        if (hasRedsOnTable) btnRed.classList.add('ball-legal-ring');
         COLOUR_ORDER.forEach(k => { btnCols[k].disabled = false; btnCols[k].classList.add('ball-legal-ring'); });
       } else if (state.inFinalColours) {
         btnRed.disabled = true;
