@@ -2365,7 +2365,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         <div class="flex items-center gap-2 shrink-0">
           <span id="wakeLockBadge" class="px-2.5 py-1 rounded-lg bg-emerald-950/90 border border-emerald-400/60 text-emerald-200 text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap">
             <span id="wakeLockDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-            <span id="wakeLockLabel">Veille: ON</span>
+            <span id="wakeLockLabel">Écran allumé</span>
           </span>
           <button type="button" onclick="if (window.WakeLockManager) WakeLockManager.requestWakeLock();" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-[11px] font-bold whitespace-nowrap">Réarmer</button>
         </div>
@@ -2374,10 +2374,11 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       <div class="flex flex-col gap-2">
         <div class="flex flex-col gap-0.5">
           <label for="syncRoomCode" class="text-xs font-bold uppercase tracking-wider text-gold-300">Table (nom à partager)</label>
-          <span class="text-[11px] text-slate-400">Écris le même nom sur la TV et la télécommande pour les synchroniser ensemble.</span>
+          <span class="text-[11px] text-slate-400">Écrire le même nom dans les réglages des appareils devant se synchroniser ensemble</span>
         </div>
         <input id="syncRoomCode" type="text" maxlength="24" placeholder="Ex: TABLE-1" oninput="syncPresetButtonsHighlight()" class="w-full rounded-xl bg-slateclub-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono font-bold text-white uppercase" />
         <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold text-slate-400 mr-0.5">Exemples :</span>
           <button type="button" onclick="selectRoomPreset('TABLE-1')" class="room-preset-btn px-2.5 py-1 rounded-lg border border-slate-700 bg-slateclub-950 text-[11px] font-bold text-slate-200 hover:border-gold-400" data-room="TABLE-1">TABLE-1</button>
           <button type="button" onclick="selectRoomPreset('TABLE-2')" class="room-preset-btn px-2.5 py-1 rounded-lg border border-slate-700 bg-slateclub-950 text-[11px] font-bold text-slate-200 hover:border-gold-400" data-room="TABLE-2">TABLE-2</button>
           <button type="button" onclick="selectRoomPreset('SALON')" class="room-preset-btn px-2.5 py-1 rounded-lg border border-slate-700 bg-slateclub-950 text-[11px] font-bold text-slate-200 hover:border-gold-400" data-room="SALON">SALON</button>
@@ -4042,11 +4043,12 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     let fastPollInFlight = false;
     syncWatchdogTimer = setInterval(() => {
       if (document.visibilityState !== 'visible') return;
+      if (!syncConfig.enabled || !syncConfig.dbUrl) return;
       if (!syncSource || syncSource.readyState === EventSource.CLOSED) {
         connectCloudSync(true);
         return;
       }
-      if (!syncConfig.enabled || !syncConfig.dbUrl || fastPollInFlight) return;
+      if (fastPollInFlight) return;
       if (Date.now() - lastSyncAt < 1100) return;
       fastPollInFlight = true;
       fetch(getRoomEndpoint(), { cache: 'no-store' })
@@ -4082,18 +4084,18 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         if (mode === 'wakelock') {
           badge.className = 'px-2.5 py-1 rounded-lg bg-emerald-950/90 border border-emerald-400/60 text-emerald-200 text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap';
           dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0';
-          label.textContent = 'Veille: ON';
-          if (detail) detail.textContent = 'Wake Lock actif — écran maintenu allumé.';
+          label.textContent = 'Écran allumé';
+          if (detail) detail.textContent = 'Anti-veille actif : l’écran reste allumé pendant la partie.';
         } else if (mode === 'fallback') {
           badge.className = 'px-2.5 py-1 rounded-lg bg-sky-950/90 border border-sky-400/60 text-sky-200 text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap';
           dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0';
-          label.textContent = 'Veille: actif';
-          if (detail) detail.textContent = 'Secours audio actif — maintien léger sur iPad/iOS.';
+          label.textContent = 'Maintien actif';
+          if (detail) detail.textContent = 'Mode secours actif (iPad/iPhone) : maintien léger de l’écran.';
         } else {
           badge.className = 'px-2.5 py-1 rounded-lg bg-slateclub-900/90 border border-slate-600/60 text-slate-300 text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap';
           dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0';
-          label.textContent = 'Écran: auto';
-          if (detail) detail.textContent = 'Mode auto — touche l’écran pour réarmer.';
+          label.textContent = 'Veille auto';
+          if (detail) detail.textContent = 'Anti-veille en pause — touchez l’écran pour le réactiver.';
         }
       }
 
