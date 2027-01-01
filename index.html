@@ -2479,6 +2479,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         finalColourIndex: 0,
         respottedBlack: false,
         freeBallActive: false,
+        freeBallAllowed: false,
         currentBreak: 0,
         breakBalls: [],
         frameLog: [],
@@ -2798,6 +2799,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         finalColourIndex: state.finalColourIndex,
         respottedBlack: Boolean(state.respottedBlack),
         freeBallActive: state.freeBallActive,
+        freeBallAllowed: Boolean(state.freeBallAllowed),
         currentBreak: state.currentBreak,
         breakBalls: [...(state.breakBalls || [])],
         frameLog: [...(state.frameLog || [])],
@@ -2848,6 +2850,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         if (state.currentBreak > p.highBreak) p.highBreak = state.currentBreak;
         if (!state.inFinalColours) state.expectingColourAfterRed = true;
         state.freeBallActive = false;
+        state.freeBallAllowed = false;
         saveState(); render();
         return;
       }
@@ -2906,6 +2909,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         state.expectingColourAfterRed = true;
       }
 
+      state.freeBallAllowed = false;
       saveState(); render();
     }
 
@@ -2919,6 +2923,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       state.extraRedsThisTurn = 0;
       state.expectingColourAfterRed = false;
       state.freeBallActive = false;
+      state.freeBallAllowed = false;
       if (state.redsRemaining === 0 && !state.inFinalColours) { state.inFinalColours = true; state.finalColourIndex = 0; }
       saveState(); render();
     }
@@ -2937,6 +2942,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       state.extraRedsThisTurn = 0;
       state.expectingColourAfterRed = false;
       state.freeBallActive = false;
+      state.freeBallAllowed = false;
       if (state.redsRemaining === 0 && !state.inFinalColours) {
         state.inFinalColours = true;
         state.finalColourIndex = 0;
@@ -2948,6 +2954,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
 
     function toggleFreeBall() {
       if (state.matchWinner !== null && state.matchWinner !== undefined) return;
+      if (!state.freeBallAllowed && !state.freeBallActive) return;
       state.freeBallActive = !state.freeBallActive;
       saveState(); render();
     }
@@ -3109,6 +3116,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       }
       state.expectingColourAfterRed = false;
       state.freeBallActive = false;
+      state.freeBallAllowed = !offenderReplays;
       state.currentBreak = 0;
       state.breakBalls = [];
       state.extraRedsThisTurn = 0;
@@ -3142,6 +3150,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         state.matchWinner = winner;
         state.expectingColourAfterRed = false;
         state.freeBallActive = false;
+        state.freeBallAllowed = false;
         state.currentBreak = 0;
         state.breakBalls = [];
         saveState();
@@ -3165,6 +3174,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       state.finalColourIndex = 0;
       state.respottedBlack = false;
       state.freeBallActive = false;
+      state.freeBallAllowed = false;
       state.currentBreak = 0;
       state.breakBalls = [];
       state.frameLog = [];
@@ -3384,6 +3394,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         state.inFinalColours = false;
         state.finalColourIndex = 0;
         state.freeBallActive = false;
+        state.freeBallAllowed = false;
         state.currentBreak = 0;
         state.breakBalls = [];
         state.frameLog = [];
@@ -3696,7 +3707,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       if (btnWhite) btnWhite.disabled = isMatchOver;
       if (btnSwitch) btnSwitch.disabled = isMatchOver;
       if (btnFoul) btnFoul.disabled = isMatchOver;
-      if (btnFree) btnFree.disabled = isMatchOver;
+      if (btnFree) btnFree.disabled = isMatchOver || (!state.freeBallAllowed && !state.freeBallActive);
       if (btnClose) {
         btnClose.textContent = isMatchOver ? 'Nouveau match' : 'Clore Frame';
       }
@@ -3743,7 +3754,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       }
     });
 
-    function potMultiRed(n){if(state.matchWinner!=null||state.inFinalColours||state.respottedBlack||state.freeBallActive)return;const k=Math.max(2,Math.min(state.redsRemaining|0,n|0));if(k<2)return;const p=state.players[state.activePlayer];pushUndo();p.score+=k;state.currentBreak+=k;for(let i=0;i<k;i++)state.breakBalls.push('red');state.redsRemaining-=k;state.expectingColourAfterRed=true;addFrameLog(`${k} rouges (+${k})`,'pot');if(state.currentBreak>p.highBreak)p.highBreak=state.currentBreak;saveState();render();showToast(`${k} rouges (+${k})`);}
+    function potMultiRed(n){if(state.matchWinner!=null||state.inFinalColours||state.respottedBlack||state.freeBallActive)return;const k=Math.max(2,Math.min(state.redsRemaining|0,n|0));if(k<2)return;const p=state.players[state.activePlayer];pushUndo();p.score+=k;state.currentBreak+=k;for(let i=0;i<k;i++)state.breakBalls.push('red');state.redsRemaining-=k;state.expectingColourAfterRed=true;state.freeBallAllowed=false;addFrameLog(`${k} rouges (+${k})`,'pot');if(state.currentBreak>p.highBreak)p.highBreak=state.currentBreak;saveState();render();showToast(`${k} rouges (+${k})`);}
     function syncMultiRedInput(){const m=Math.max(2,state.redsRemaining|0);const inp=document.getElementById('multiRedInput');if(!inp)return;let v=parseInt(inp.value,10);if(Number.isNaN(v))v=2;v=Math.max(2,Math.min(m,v));inp.max=String(m);inp.value=String(v);document.querySelectorAll('#multiRedQuickButtons button').forEach(btn=>{const n=parseInt(btn.dataset.n,10);btn.className=n===v?'px-3 py-1.5 rounded-xl bg-red-600 border border-red-300 text-white font-black text-xs':'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 font-bold text-xs';});}
     function stepMultiRed(d){const inp=document.getElementById('multiRedInput');if(!inp)return;inp.value=String((parseInt(inp.value,10)||2)+d);syncMultiRedInput();}
     function openMultiRedModal(){const m=state.redsRemaining|0;if(m<2||state.matchWinner!=null||state.inFinalColours||state.respottedBlack||state.freeBallActive)return;const lbl=document.getElementById('multiRedLabel');const inp=document.getElementById('multiRedInput');const quick=document.getElementById('multiRedQuickButtons');if(lbl)lbl.textContent='Nombre de billes rouges rentrées';if(inp){inp.min='2';inp.max=String(m);inp.value='2';}if(quick){const presets=[2,3,4].filter(v=>v<=m);quick.innerHTML=presets.map(n=>`<button type="button" data-n="${n}" onclick="document.getElementById('multiRedInput').value='${n}';syncMultiRedInput();">${n}R</button>`).join('');}syncMultiRedInput();const modal=document.getElementById('multiRedModal');if(modal){modal.classList.remove('hidden');modal.classList.add('flex');}}
