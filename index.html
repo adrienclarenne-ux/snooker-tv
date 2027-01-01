@@ -2371,24 +2371,36 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         </div>
       </div>
 
-      <div class="flex flex-col gap-1.5">
-        <label for="syncRoomCode" class="text-xs font-bold uppercase tracking-wider text-gold-300">Code de salon (identique sur les 2 appareils)</label>
-        <input id="syncRoomCode" type="text" maxlength="24" placeholder="Ex: CLUB-TABLE-1" class="w-full rounded-xl bg-slateclub-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono font-bold text-white uppercase" />
+      <div class="flex flex-col gap-2">
+        <div class="flex flex-col gap-0.5">
+          <label for="syncRoomCode" class="text-xs font-bold uppercase tracking-wider text-gold-300">Table (nom à partager)</label>
+          <span class="text-[11px] text-slate-400">Écris le même nom sur la TV et la télécommande pour les synchroniser ensemble.</span>
+        </div>
+        <input id="syncRoomCode" type="text" maxlength="24" placeholder="Ex: TABLE-1" oninput="syncPresetButtonsHighlight()" class="w-full rounded-xl bg-slateclub-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono font-bold text-white uppercase" />
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="selectRoomPreset('TABLE-1')" class="room-preset-btn px-2.5 py-1 rounded-lg border border-slate-700 bg-slateclub-950 text-[11px] font-bold text-slate-200 hover:border-gold-400" data-room="TABLE-1">TABLE-1</button>
+          <button type="button" onclick="selectRoomPreset('TABLE-2')" class="room-preset-btn px-2.5 py-1 rounded-lg border border-slate-700 bg-slateclub-950 text-[11px] font-bold text-slate-200 hover:border-gold-400" data-room="TABLE-2">TABLE-2</button>
+          <button type="button" onclick="selectRoomPreset('SALON')" class="room-preset-btn px-2.5 py-1 rounded-lg border border-slate-700 bg-slateclub-950 text-[11px] font-bold text-slate-200 hover:border-gold-400" data-room="SALON">SALON</button>
+          <button type="button" onclick="selectRoomPreset('INVITE')" class="room-preset-btn px-2.5 py-1 rounded-lg border border-slate-700 bg-slateclub-950 text-[11px] font-bold text-slate-200 hover:border-gold-400" data-room="INVITE">INVITE</button>
+        </div>
       </div>
 
-      <div class="flex flex-col gap-1.5">
-        <label for="syncDbUrl" class="text-xs font-bold uppercase tracking-wider text-slate-300">URL Firebase Realtime Database</label>
-        <input id="syncDbUrl" type="url" value="https://score-snooker-default-rtdb.europe-west1.firebasedatabase.app" placeholder="https://score-snooker-default-rtdb.europe-west1.firebasedatabase.app" class="w-full rounded-xl bg-slateclub-950 border border-slate-700 px-3.5 py-2.5 text-xs font-mono text-emerald-200" />
-      </div>
+      <p id="syncStatusText" class="text-xs text-slate-400">Mode local (OFF) — tout reste dans ce navigateur.</p>
 
-      <p id="syncStatusText" class="text-xs text-slate-400">Déconnecté — mode local actif.</p>
-      <p class="text-[11px] leading-snug text-slate-500 bg-black/25 border border-white/5 rounded-xl px-3 py-2">
-        Astuce sécurité : dans Firebase, limite les règles au nœud <code class="text-emerald-300">/snooker_rooms/$room</code> pour éviter toute écriture ailleurs dans la base.
-      </p>
+      <details class="rounded-xl bg-black/25 border border-white/10 px-3 py-2">
+        <summary class="text-[11px] font-bold uppercase tracking-wider text-slate-400 cursor-pointer select-none">Avancé (serveur Firebase)</summary>
+        <div class="flex flex-col gap-2 pt-2.5">
+          <label for="syncDbUrl" class="text-[11px] font-bold text-slate-300">URL Firebase Realtime Database</label>
+          <input id="syncDbUrl" type="url" value="https://score-snooker-default-rtdb.europe-west1.firebasedatabase.app" placeholder="https://score-snooker-default-rtdb.europe-west1.firebasedatabase.app" class="w-full rounded-xl bg-slateclub-950 border border-slate-700 px-3 py-2 text-xs font-mono text-emerald-200" />
+          <p class="text-[10.5px] leading-snug text-slate-500">
+            Astuce sécurité : dans Firebase, limite les règles au nœud <code class="text-emerald-300">/snooker_rooms/$room</code> pour éviter toute écriture ailleurs dans la base.
+          </p>
+        </div>
+      </details>
 
       <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
-        <button onclick="disconnectCloudSync()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm">Déconnecter</button>
-        <button onclick="connectCloudSync()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slateclub-950 font-extrabold text-xs sm:text-sm">Activer la synchro auto</button>
+        <button onclick="disconnectCloudSync()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 font-bold text-xs sm:text-sm">Mode local (OFF)</button>
+        <button onclick="connectCloudSync()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slateclub-950 font-extrabold text-xs sm:text-sm">Synchroniser (ON)</button>
       </div>
     </div>
   </div>
@@ -3738,9 +3750,26 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       if (statusEl && text) statusEl.textContent = text;
     }
 
+    function selectRoomPreset(roomName) {
+      const inp = document.getElementById('syncRoomCode');
+      if (inp) inp.value = roomName;
+      syncPresetButtonsHighlight();
+    }
+
+    function syncPresetButtonsHighlight() {
+      const cur = (document.getElementById('syncRoomCode')?.value || '').trim().toUpperCase();
+      document.querySelectorAll('.room-preset-btn').forEach(btn => {
+        const isMatch = (btn.dataset.room || '').toUpperCase() === cur;
+        btn.className = isMatch
+          ? 'room-preset-btn px-2.5 py-1 rounded-lg border-2 border-gold-400 bg-gold-500/20 text-[11px] font-black text-gold-200'
+          : 'room-preset-btn px-2.5 py-1 rounded-lg border border-slate-700 bg-slateclub-950 text-[11px] font-bold text-slate-200 hover:border-gold-400';
+      });
+    }
+
     function openSyncModal() {
       document.getElementById('syncRoomCode').value = syncConfig.room || 'TABLE-1';
       document.getElementById('syncDbUrl').value = syncConfig.dbUrl || 'https://score-snooker-default-rtdb.europe-west1.firebasedatabase.app';
+      syncPresetButtonsHighlight();
       const isLive = Boolean(syncSource && syncSource.readyState !== EventSource.CLOSED);
       updateSyncBadge(
         isLive ? 'live' : 'idle',
@@ -3765,8 +3794,8 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       }
       syncConfig.enabled = false;
       saveSyncConfig();
-      updateSyncBadge('idle', 'Déconnecté — mode local actif.');
-      showToast('Synchro auto désactivée');
+      updateSyncBadge('idle', 'Mode local (OFF) — tout reste dans ce navigateur.');
+      showToast('Mode local activé (OFF)');
     }
 
     let syncPushController = null;
