@@ -3562,136 +3562,6 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       }
 
         
-    let pendingFreeBallColourKey = null;
-
-    function potFreeBallWithReds(colourKey, extraReds) {
-      if (state.matchWinner !== null && state.matchWinner !== undefined) return;
-      if (!state.freeBallActive || state.inFinalColours || state.respottedBlack) return;
-      const ball = BALLS[colourKey];
-      if (!ball) return;
-      const maxReds = Math.max(0, state.redsRemaining | 0);
-      if (maxReds <= 0) return;
-      const redsCount = Math.max(1, Math.min(maxReds, parseInt(extraReds, 10) || 1));
-      const p = state.players[state.activePlayer];
-      pushUndo();
-
-      const freePts = 1;
-      const totalPts = freePts + redsCount;
-      p.score += totalPts;
-      state.currentBreak += totalPts;
-      state.breakBalls.push(colourKey);
-      for (let i = 0; i < redsCount; i++) state.breakBalls.push('red');
-      state.redsRemaining = Math.max(0, maxReds - redsCount);
-      state.expectingColourAfterRed = true;
-      state.freeBallActive = false;
-      state.freeBallAllowed = false;
-
-      addFrameLog(`Free ${ball.name} + ${redsCount}R (+${totalPts})`, 'free');
-      if (state.currentBreak > p.highBreak) p.highBreak = state.currentBreak;
-      saveState();
-      render();
-      showToast(`Free Ball (${ball.name}) + ${redsCount}R (+${totalPts})`);
-    }
-
-    function syncFreeBallRedsInput() {
-      const maxReds = Math.max(1, state.redsRemaining | 0);
-      const inp = document.getElementById('freeBallRedsInput');
-      const sumEl = document.getElementById('freeBallRedsSummary');
-      if (!inp) return;
-      let v = parseInt(inp.value, 10);
-      if (Number.isNaN(v)) v = 1;
-      v = Math.max(1, Math.min(maxReds, v));
-      inp.max = String(maxReds);
-      inp.value = String(v);
-
-      document.querySelectorAll('#freeBallRedsQuickButtons button').forEach(btn => {
-        const n = parseInt(btn.dataset.n, 10);
-        const active = n === v;
-        btn.className = active
-          ? 'px-3.5 py-1.5 rounded-xl bg-gold-400 border border-gold-200 text-slate-950 font-black text-xs'
-          : 'px-3.5 py-1.5 rounded-xl bg-[#1e293b] hover:bg-[#334155] border border-slate-600/60 text-slate-100 font-bold text-xs';
-      });
-
-      if (sumEl) {
-        const totalPts = 1 + v;
-        const rWord = v > 1 ? 'rouges' : 'rouge';
-        sumEl.textContent = `Total : +${totalPts} pts (1 Free Ball + ${v} ${rWord})`;
-      }
-    }
-
-    function stepFreeBallReds(delta) {
-      const inp = document.getElementById('freeBallRedsInput');
-      if (!inp) return;
-      inp.value = String((parseInt(inp.value, 10) || 1) + delta);
-      syncFreeBallRedsInput();
-    }
-
-    function openFreeBallRedsModal(colourKey) {
-      const maxReds = state.redsRemaining | 0;
-      if (!state.freeBallActive || state.inFinalColours || state.respottedBlack || maxReds <= 0) return;
-      const ball = BALLS[colourKey];
-      if (!ball) return;
-      pendingFreeBallColourKey = colourKey;
-
-      const titleEl = document.getElementById('freeBallRedsTitle');
-      const inp = document.getElementById('freeBallRedsInput');
-      const quick = document.getElementById('freeBallRedsQuickButtons');
-      if (titleEl) titleEl.textContent = `Free Ball (${ball.name}) + Rouges`;
-      if (inp) {
-        inp.min = '1';
-        inp.max = String(maxReds);
-        inp.value = String(Math.min(1, maxReds));
-      }
-      if (quick) {
-        const presets = [1, 2, 3, 4].filter(v => v <= maxReds);
-        quick.innerHTML = presets.map(n => `<button type="button" data-n="${n}" onclick="document.getElementById('freeBallRedsInput').value='${n}';syncFreeBallRedsInput();">+${n}R</button>`).join('');
-      }
-      syncFreeBallRedsInput();
-      const modal = document.getElementById('freeBallRedsModal');
-      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
-    }
-
-    function confirmFreeBallRedsModal() {
-      const key = pendingFreeBallColourKey;
-      pendingFreeBallColourKey = null;
-      const inp = document.getElementById('freeBallRedsInput');
-      const v = parseInt(inp?.value || '', 10);
-      const maxReds = state.redsRemaining | 0;
-      closeModal('freeBallRedsModal');
-      if (key && v >= 1 && v <= maxReds) {
-        potFreeBallWithReds(key, v);
-      }
-    }
-
-    (() => {
-      COLOUR_ORDER.forEach(key => {
-        const btn = document.getElementById(`btnBall${key.charAt(0).toUpperCase() + key.slice(1)}`);
-        if (!btn) return;
-        let timer = 0;
-        let longPressed = false;
-        const onDown = () => {
-          if (btn.disabled) return;
-          if (!state.freeBallActive || state.inFinalColours || state.respottedBlack || (state.redsRemaining | 0) <= 0) return;
-          longPressed = false;
-          clearTimeout(timer);
-          timer = setTimeout(() => {
-            longPressed = true;
-            openFreeBallRedsModal(key);
-          }, 520);
-        };
-        const onUp = () => clearTimeout(timer);
-        ['pointerdown', 'touchstart'].forEach(ev => btn.addEventListener(ev, onDown, { passive: true }));
-        ['pointerup', 'pointercancel', 'pointerleave', 'touchend', 'touchcancel'].forEach(ev => btn.addEventListener(ev, onUp, { passive: true }));
-        btn.addEventListener('click', e => {
-          if (longPressed) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            longPressed = false;
-          }
-        }, true);
-      });
-    })();
-
     populateSlotSelects();
 
       let dots = '';
@@ -3938,6 +3808,143 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         dismissMatchWinnerOverlay();
       }
     }
+
+    let pendingFreeBallColourKey = null;
+
+    function potFreeBallWithReds(colourKey, extraReds) {
+      if (state.matchWinner !== null && state.matchWinner !== undefined) return;
+      if (!state.freeBallActive || state.inFinalColours || state.respottedBlack) return;
+      const ball = BALLS[colourKey];
+      if (!ball) return;
+      const maxReds = Math.max(0, state.redsRemaining | 0);
+      if (maxReds <= 0) return;
+      const redsCount = Math.max(1, Math.min(maxReds, parseInt(extraReds, 10) || 1));
+      const p = state.players[state.activePlayer];
+      pushUndo();
+
+      const freePts = 1;
+      const totalPts = freePts + redsCount;
+      p.score += totalPts;
+      state.currentBreak += totalPts;
+      state.breakBalls.push(colourKey);
+      for (let i = 0; i < redsCount; i++) state.breakBalls.push('red');
+      state.redsRemaining = Math.max(0, maxReds - redsCount);
+      state.expectingColourAfterRed = true;
+      state.freeBallActive = false;
+      state.freeBallAllowed = false;
+
+      addFrameLog(`Free ${ball.name} + ${redsCount}R (+${totalPts})`, 'free');
+      if (state.currentBreak > p.highBreak) p.highBreak = state.currentBreak;
+      saveState();
+      render();
+      showToast(`Free Ball (${ball.name}) + ${redsCount}R (+${totalPts})`);
+    }
+
+    function syncFreeBallRedsInput() {
+      const maxReds = Math.max(1, state.redsRemaining | 0);
+      const inp = document.getElementById('freeBallRedsInput');
+      const sumEl = document.getElementById('freeBallRedsSummary');
+      if (!inp) return;
+      let v = parseInt(inp.value, 10);
+      if (Number.isNaN(v)) v = 1;
+      v = Math.max(1, Math.min(maxReds, v));
+      inp.max = String(maxReds);
+      inp.value = String(v);
+
+      document.querySelectorAll('#freeBallRedsQuickButtons button').forEach(btn => {
+        const n = parseInt(btn.dataset.n, 10);
+        const active = n === v;
+        btn.className = active
+          ? 'px-3.5 py-1.5 rounded-xl bg-gold-400 border border-gold-200 text-slate-950 font-black text-xs'
+          : 'px-3.5 py-1.5 rounded-xl bg-[#1e293b] hover:bg-[#334155] border border-slate-600/60 text-slate-100 font-bold text-xs';
+      });
+
+      if (sumEl) {
+        const totalPts = 1 + v;
+        const rWord = v > 1 ? 'rouges' : 'rouge';
+        sumEl.textContent = `Total : +${totalPts} pts (1 Free Ball + ${v} ${rWord})`;
+      }
+    }
+
+    function stepFreeBallReds(delta) {
+      const inp = document.getElementById('freeBallRedsInput');
+      if (!inp) return;
+      inp.value = String((parseInt(inp.value, 10) || 1) + delta);
+      syncFreeBallRedsInput();
+    }
+
+    function openFreeBallRedsModal(colourKey) {
+      const maxReds = state.redsRemaining | 0;
+      if (!state.freeBallActive || state.inFinalColours || state.respottedBlack || maxReds <= 0) return;
+      const ball = BALLS[colourKey];
+      if (!ball) return;
+      pendingFreeBallColourKey = colourKey;
+
+      const titleEl = document.getElementById('freeBallRedsTitle');
+      const inp = document.getElementById('freeBallRedsInput');
+      const quick = document.getElementById('freeBallRedsQuickButtons');
+      if (titleEl) titleEl.textContent = `Free Ball (${ball.name}) + Rouges`;
+      if (inp) {
+        inp.min = '1';
+        inp.max = String(maxReds);
+        inp.value = String(Math.min(1, maxReds));
+      }
+      if (quick) {
+        const presets = [1, 2, 3, 4].filter(v => v <= maxReds);
+        quick.innerHTML = presets.map(n => `<button type="button" data-n="${n}" onclick="document.getElementById('freeBallRedsInput').value='${n}';syncFreeBallRedsInput();">+${n}R</button>`).join('');
+      }
+      syncFreeBallRedsInput();
+      const modal = document.getElementById('freeBallRedsModal');
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    }
+
+    function confirmFreeBallRedsModal() {
+      const key = pendingFreeBallColourKey;
+      pendingFreeBallColourKey = null;
+      const inp = document.getElementById('freeBallRedsInput');
+      const v = parseInt(inp?.value || '', 10);
+      const maxReds = state.redsRemaining | 0;
+      closeModal('freeBallRedsModal');
+      if (key && v >= 1 && v <= maxReds) {
+        potFreeBallWithReds(key, v);
+      }
+    }
+
+    (() => {
+      COLOUR_ORDER.forEach(key => {
+        const btn = document.getElementById(`btnBall${key.charAt(0).toUpperCase() + key.slice(1)}`);
+        if (!btn) return;
+        let timer = 0;
+        let longPressed = false;
+        const onDown = () => {
+          if (btn.disabled) return;
+          if (!state.freeBallActive || state.inFinalColours || state.respottedBlack || (state.redsRemaining | 0) <= 0) return;
+          longPressed = false;
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            longPressed = true;
+            openFreeBallRedsModal(key);
+          }, 520);
+        };
+        const onUp = () => clearTimeout(timer);
+        ['pointerdown', 'touchstart'].forEach(ev => btn.addEventListener(ev, onDown, { passive: true }));
+        ['pointerup', 'pointercancel', 'pointerleave', 'touchend', 'touchcancel'].forEach(ev => btn.addEventListener(ev, onUp, { passive: true }));
+        btn.addEventListener('click', e => {
+          if (longPressed) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            longPressed = false;
+          }
+        }, true);
+      });
+    })();
+
+    
+    window.potFreeBallWithReds = potFreeBallWithReds;
+    window.syncFreeBallRedsInput = syncFreeBallRedsInput;
+    window.stepFreeBallReds = stepFreeBallReds;
+    window.openFreeBallRedsModal = openFreeBallRedsModal;
+    window.confirmFreeBallRedsModal = confirmFreeBallRedsModal;
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && state.viewMode === 'tv') {
