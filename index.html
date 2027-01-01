@@ -2092,6 +2092,24 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     </div>
   </div>
 
+  <!-- Modale confirmation réinitialisation du match -->
+  <div id="resetMatchModal" class="fixed inset-0 z-[85] hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-md rounded-3xl bg-gradient-to-b from-slateclub-900 to-slateclub-950 border-2 border-red-500/75 shadow-[0_24px_70px_rgba(0,0,0,0.85)] p-6 flex flex-col gap-5 text-center">
+      <div class="flex flex-col items-center gap-1.5">
+        <span class="px-3.5 py-1 rounded-full bg-red-500/20 border border-red-400/60 text-red-300 text-[11px] font-black uppercase tracking-[0.2em]">Réinitialisation</span>
+        <h3 class="text-2xl font-black text-white tracking-tight">Recommencer le match ?</h3>
+      </div>
+      <div class="rounded-2xl bg-black/50 border border-white/10 px-4 py-4 flex flex-col gap-2">
+        <div id="resetMatchLabel" class="text-base font-black text-gold-300">Match 1</div>
+        <p class="text-sm text-slate-200 leading-relaxed">Les scores et les frames seront effacés et remis à zéro.</p>
+      </div>
+      <div class="flex items-center justify-center gap-3 pt-1">
+        <button type="button" onclick="closeModal('resetMatchModal')" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 font-bold text-sm transition-all">Annuler</button>
+        <button type="button" onclick="executeResetMatch()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-sm shadow-lg transition-all">Recommencer</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modale confirmation suppression match -->
   <div id="deleteMatchModal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 modal-backdrop">
     <div class="w-full max-w-md rounded-3xl bg-gradient-to-b from-slateclub-900 to-slateclub-950 border-2 border-red-500/75 shadow-[0_24px_70px_rgba(0,0,0,0.85)] p-6 flex flex-col gap-5 text-center">
@@ -3220,9 +3238,21 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     }
 
     function confirmResetMatch() {
-      if (confirm('Recommencer le match à zéro ? Les scores et frames seront effacés.')) {
-        resetMatch();
+      const m = multiStore.matches[multiStore.activeSlot] || state;
+      const lbl = document.getElementById('resetMatchLabel');
+      if (lbl && m) {
+        lbl.textContent = `Match ${multiStore.activeSlot + 1} : ${m.players[0].frames} - ${m.players[1].frames} (${m.players[0].name}-${m.players[1].name})`;
       }
+      const modal = document.getElementById('resetMatchModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function executeResetMatch() {
+      closeModal('resetMatchModal');
+      resetMatch();
     }
 
     function copyMatchSummary() {
