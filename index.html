@@ -2374,7 +2374,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       <div class="flex flex-col gap-2">
         <div class="flex flex-col gap-0.5">
           <label for="syncRoomCode" class="text-xs font-bold uppercase tracking-wider text-gold-300">Table (nom à partager)</label>
-          <span class="text-[11px] text-slate-400">Écrire le même nom dans les réglages des appareils devant se synchroniser ensemble</span>
+          <span class="text-[11px] text-slate-400">Écrire le même nom pour tous les appareils devant se synchroniser ensemble</span>
         </div>
         <input id="syncRoomCode" type="text" maxlength="24" placeholder="Ex: TABLE-1" oninput="syncPresetButtonsHighlight()" class="w-full rounded-xl bg-slateclub-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono font-bold text-white uppercase" />
         <div class="flex flex-wrap items-center gap-1.5">
@@ -2399,9 +2399,9 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         </div>
       </details>
 
-      <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
-        <button onclick="disconnectCloudSync()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 font-bold text-xs sm:text-sm">Mode local (OFF)</button>
-        <button onclick="connectCloudSync()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slateclub-950 font-extrabold text-xs sm:text-sm">Synchroniser (ON)</button>
+      <div class="flex flex-col gap-2 pt-2 border-t border-white/10">
+        <button onclick="disconnectCloudSync()" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 font-bold text-xs sm:text-sm text-center">Activer le mode local (aucune synchronisation avec d’autres appareils)</button>
+        <button onclick="connectCloudSync()" class="w-full px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slateclub-950 font-extrabold text-xs sm:text-sm text-center">Activer la synchronisation avec les autres appareils</button>
       </div>
     </div>
   </div>
