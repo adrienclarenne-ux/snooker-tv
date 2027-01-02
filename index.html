@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#030806" />
-  <title>Snooker Club Pro v49 — Broadcast TV (Sync instantanée)</title>
+  <title>Snooker Club Pro v50 — Broadcast TV (Sync instantanée)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -2087,7 +2087,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         </div>
 
         <!-- 3. Ligne des fautes +4 à +7 -->
-        <div class="grid grid-cols-4 gap-2.5">
+        <div id="foulPenaltiesGrid" class="grid grid-cols-4 gap-2.5">
           <button onclick="applyFoul(4)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+4</button>
           <button onclick="applyFoul(5)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+5</button>
           <button onclick="applyFoul(6)" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+6</button>
@@ -3286,6 +3286,105 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       syncFoulRedsControls(input?.value || 0);
     }
 
+    function getAllowedFoulPenalties() {
+      if (state.respottedBlack) {
+        return [7];
+      }
+      if (state.inFinalColours) {
+        const idx = Math.max(0, Math.min(COLOUR_ORDER.length - 1, parseInt(state.finalColourIndex, 10) || 0));
+        const currentBallVal = BALLS[COLOUR_ORDER[idx]].value;
+        // Seule la noire (7 pts) restante sur la table
+        if (idx === COLOUR_ORDER.length - 1) {
+          return [7];
+        }
+        // Phase des couleurs finales : minimum = valeur de la bille la plus faible encore sur la table (au moins 4)
+        const minPenalty = Math.max(4, currentBallVal);
+        const list = [];
+        for (let v = minPenalty; v <= 7; v++) list.push(v);
+        return list;
+      }
+      return [4, 5, 6, 7];
+    }
+
+    function renderFoulPenaltiesGrid() {
+      const grid = document.getElementById('foulPenaltiesGrid');
+      if (!grid) return;
+      const allowed = getAllowedFoulPenalties();
+      const cols = Math.max(1, Math.min(4, allowed.length));
+      grid.className = `grid gap-2.5 ${
+        cols === 1 ? 'grid-cols-1' :
+        cols === 2 ? 'grid-cols-2' :
+        cols === 3 ? 'grid-cols-3' : 'grid-cols-4'
+      }`;
+      grid.innerHTML = allowed.map(pts =>
+        `<button type="button" onclick="applyFoul(${pts})" class="py-3.5 rounded-xl bg-red-600/25 hover:bg-red-600/45 border border-red-500/60 font-mono font-black text-xl text-white">+${pts}</button>`
+      ).join('');
+    }
+
+    function isOnlyBlackRemainingOnTable() {
+      if (state.respottedBlack) return true;
+      return Boolean(state.inFinalColours) && (parseInt(state.finalColourIndex, 10) || 0) >= (COLOUR_ORDER.length - 1);
+    }
+
+    function openFinalBlackFoulResolutionModal(offenderIdx, opponentIdx, pts, isMiss, offenderReplays, redsTag) {
+      const modal = document.getElementById('closeFrameModal');
+      const tagEl = document.getElementById('closeFrameTag');
+      const titleEl = document.getElementById('closeFrameTitle');
+      const scoreEl = document.getElementById('closeFrameScore');
+      const msgEl = document.getElementById('closeFrameMessage');
+      const confirmBtn = document.getElementById('closeFrameConfirmBtn');
+
+      const s0 = state.players[0].score;
+      const s1 = state.players[1].score;
+      const n0 = state.players[0].name;
+      const n1 = state.players[1].name;
+      const offenderName = state.players[offenderIdx].name;
+      const opponentName = state.players[opponentIdx].name;
+
+      scoreEl.textContent = `${s0} – ${s1}`;
+
+      if (s0 === s1) {
+        tagEl.textContent = 'Égalité — Dernière noire';
+        tagEl.className = 'px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/60 text-amber-300 text-[11px] font-black uppercase tracking-[0.2em]';
+        titleEl.textContent = `Égalité — Noire remise en jeu`;
+        msgEl.innerHTML = `Faute de <strong class="text-white">${offenderName}</strong> (+${pts}${redsTag}) sur la dernière noire.<br><span class="text-amber-200 font-bold">${n0}</span> et <span class="text-amber-200 font-bold">${n1}</span> sont à égalité : la <strong>bille noire</strong> est remise en jeu pour départager la frame.`;
+        confirmBtn.textContent = 'Remettre la noire';
+        confirmBtn.className = 'flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slateclub-950 font-black text-sm shadow-lg transition-all';
+        confirmBtn.onclick = () => {
+          closeModal('closeFrameModal');
+          pushUndo();
+          state.inFinalColours = true;
+          state.finalColourIndex = COLOUR_ORDER.length - 1;
+          state.respottedBlack = true;
+          state.expectingColourAfterRed = false;
+          state.redsRemaining = 0;
+          state.freeBallActive = false;
+          state.freeBallAllowed = false;
+          addFrameLog('Égalité — Noire remise', 'free');
+          saveState();
+          render();
+          showToast('Égalité ! Noire remise en jeu');
+        };
+      } else {
+        const winnerIdx = s0 > s1 ? 0 : 1;
+        const winnerName = state.players[winnerIdx].name;
+        const winnerColor = winnerIdx === 0 ? 'text-emerald-400' : 'text-sky-300';
+        tagEl.textContent = 'Fin de frame';
+        tagEl.className = 'px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 text-[11px] font-black uppercase tracking-[0.2em]';
+        titleEl.textContent = `Fin de frame — Victoire de ${winnerName}`;
+        msgEl.innerHTML = `Faute de <strong class="text-white">${offenderName}</strong> (+${pts}${redsTag}) sur la dernière noire.<br>La frame est terminée : victoire de <strong class="${winnerColor} text-base font-black">${winnerName}</strong>.`;
+        confirmBtn.textContent = 'Valider fin de frame';
+        confirmBtn.className = 'flex-1 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slateclub-950 font-black text-sm shadow-lg transition-all';
+        confirmBtn.onclick = () => {
+          closeModal('closeFrameModal');
+          completeCurrentFrame();
+        };
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
     function openFoulModal() {
       if (state.matchWinner !== null && state.matchWinner !== undefined) return;
       const missEl = document.getElementById('foulMissToggle');
@@ -3295,6 +3394,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       if (missWrap) { missWrap.classList.remove('opacity-50', 'cursor-not-allowed'); }
       if (replayEl) replayEl.checked = false;
       syncFoulRedsControls(0);
+      renderFoulPenaltiesGrid();
       updateFoulModalRules();
       const el = document.getElementById('foulModal');
       el.classList.remove('hidden'); el.classList.add('flex');
@@ -3302,12 +3402,16 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
 
     function potBallFoulMinus4() {
       if (state.matchWinner !== null && state.matchWinner !== undefined) return;
-      applyFoul(4);
+      const allowed = getAllowedFoulPenalties();
+      applyFoul(allowed[0] || 4);
     }
 
     function applyFoul(points) {
       if (state.matchWinner !== null && state.matchWinner !== undefined) return;
-      const pts = parseInt(points, 10) || 4;
+      const allowed = getAllowedFoulPenalties();
+      const rawPts = parseInt(points, 10) || allowed[0] || 4;
+      const pts = allowed.includes(rawPts) ? rawPts : allowed[allowed.length - 1];
+      const onlyBlackBeforeFoul = isOnlyBlackRemainingOnTable();
       const missEl = document.getElementById('foulMissToggle');
       const replayEl = document.getElementById('foulReplayToggle');
       const redsEl = document.getElementById('foulRedsPotted');
@@ -3348,11 +3452,17 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
           : `Faute +${pts}${redsTag}`;
       addFrameLog(logLabel, isMiss ? 'miss' : 'foul');
       saveState(); render();
+
+      if (onlyBlackBeforeFoul) {
+        openFinalBlackFoulResolutionModal(offender, opponent, pts, isMiss, offenderReplays, redsTag);
+        return;
+      }
+
       showToast(offenderReplays
         ? `Miss +${pts}${redsTag} — ${state.players[offender].name} rejoue`
         : isMiss
           ? `Foul & Miss +${pts}${redsTag} (${state.players[opponent].name})`
-          : `Faute +${points}${redsTag} (${state.players[opponent].name})`);
+          : `Faute +${pts}${redsTag} (${state.players[opponent].name})`);
     }
 
     function getFramesToWin() {
