@@ -1844,8 +1844,8 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       <div class="px-4 py-1 rounded-full bg-gold-500/20 border border-gold-400/60 text-gold-300 text-xs sm:text-sm font-black uppercase tracking-[0.25em]">Fin du match</div>
       <div id="matchWinnerText" class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight">Joueur 1 gagne le match</div>
       <div id="matchWinnerScore" class="px-6 py-2.5 rounded-2xl bg-black/60 border border-gold-400/50 text-4xl sm:text-6xl font-black text-gold-400 tabular-nums tracking-wider">5 – 0</div>
+      <div id="matchWinnerFrames" class="w-full max-w-md rounded-2xl bg-black/45 border border-white/15 px-4 py-3 flex flex-col gap-2"></div>
       <div id="matchWinnerActions" class="flex flex-wrap items-center justify-center gap-3 pt-2">
-        <button onclick="copyMatchSummary()" class="px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 border border-emerald-400/50 text-white font-bold text-sm sm:text-base transition-all">Copier le résumé</button>
         <button onclick="dismissMatchWinnerOverlay()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm sm:text-base transition-all">Fermer</button>
         <button onclick="confirmResetMatch()" class="px-6 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slateclub-950 font-black text-sm sm:text-base shadow-lg transition-all">Nouveau match</button>
       </div>
@@ -2682,6 +2682,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         scoreSize: 'xxl',
         frameNumber: 1,
         frameWinners: [],
+        frameResults: [],
         activePlayer: 0,
         players: [
           { name: 'Joueur 1', frames: 0, score: 0, highBreak: 0, fouls: 0, foulPoints: 0 },
@@ -3005,6 +3006,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       const snap = JSON.stringify({
         frameNumber: state.frameNumber,
         frameWinners: state.frameWinners,
+        frameResults: [...(state.frameResults || [])],
         activePlayer: state.activePlayer,
         players: state.players.map(p => ({ ...p, foulPoints: p.foulPoints || 0 })),
         redsRemaining: state.redsRemaining,
@@ -3501,6 +3503,12 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
 
     function completeCurrentFrame() {
       const winner = state.players[0].score >= state.players[1].score ? 0 : 1;
+      if (!Array.isArray(state.frameResults)) state.frameResults = [];
+      state.frameResults.push({
+        frame: state.frameNumber,
+        scores: [state.players[0].score, state.players[1].score],
+        winner: winner,
+      });
       state.players[winner].frames += 1;
       state.frameWinners.push(winner);
       const target = getFramesToWin();
@@ -3543,6 +3551,59 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       showToast(`Fin de frame — ${state.players[winner].name}`);
     }
 
+    function renderMatchWinnerFramesList() {
+      const container = document.getElementById('matchWinnerFrames');
+      if (!container) return;
+      const p0Name = escapeHtml(state.players[0]?.name || 'Joueur 1');
+      const p1Name = escapeHtml(state.players[1]?.name || 'Joueur 2');
+      let results = Array.isArray(state.frameResults) && state.frameResults.length
+        ? state.frameResults
+        : null;
+
+      if (!results && Array.isArray(state.frameWinners) && state.frameWinners.length) {
+        results = state.frameWinners.map((w, idx) => ({
+          frame: idx + 1,
+          scores: null,
+          winner: w,
+        }));
+      }
+
+      if (!results || !results.length) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+
+      container.classList.remove('hidden');
+      const headerHtml = `<div class="grid grid-cols-[68px_1fr_auto_1fr] items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-400 pb-1 border-b border-white/10">
+        <span class="text-left">Frame</span>
+        <span class="text-right truncate">${p0Name}</span>
+        <span class="text-center px-1">–</span>
+        <span class="text-left truncate">${p1Name}</span>
+      </div>`;
+
+      const rowsHtml = results.map((r, idx) => {
+        const frameNum = r.frame || (idx + 1);
+        const winner = (r.winner === 0 || r.winner === 1) ? r.winner : 0;
+        const s0 = Array.isArray(r.scores) ? r.scores[0] : (winner === 0 ? 'V' : '–');
+        const s1 = Array.isArray(r.scores) ? r.scores[1] : (winner === 1 ? 'V' : '–');
+        const s0Cls = winner === 0
+          ? 'text-emerald-300 font-black'
+          : 'text-slate-500 font-semibold opacity-55';
+        const s1Cls = winner === 1
+          ? 'text-sky-300 font-black'
+          : 'text-slate-500 font-semibold opacity-55';
+        return `<div class="grid grid-cols-[68px_1fr_auto_1fr] items-center gap-2 py-1 text-sm sm:text-base tabular-nums border-b border-white/5 last:border-b-0">
+          <span class="text-left text-xs font-extrabold text-gold-300/90">Frame ${frameNum}</span>
+          <span class="text-right ${s0Cls}">${s0}</span>
+          <span class="text-center text-slate-600 px-1">–</span>
+          <span class="text-left ${s1Cls}">${s1}</span>
+        </div>`;
+      }).join('');
+
+      container.innerHTML = headerHtml + rowsHtml;
+    }
+
     function showMatchWinnerOverlay(winnerIdx) {
       const overlay = document.getElementById('matchWinnerOverlay');
       const textEl = document.getElementById('matchWinnerText');
@@ -3551,6 +3612,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       const wName = state.players[winnerIdx].name;
       textEl.textContent = `${wName} gagne le match`;
       scoreEl.textContent = `${state.players[0].frames} – ${state.players[1].frames}`;
+      renderMatchWinnerFramesList();
       overlay.classList.remove('hidden');
       overlay.classList.add('flex');
     }
@@ -3658,25 +3720,6 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
     function executeResetFrame() {
       closeModal('resetFrameModal');
       applySettings(true);
-    }
-
-    function copyMatchSummary() {
-      const p0 = state.players[0];
-      const p1 = state.players[1];
-      const summary = [
-        `Snooker Club Pro — Match ${multiStore.activeSlot + 1} (Best of ${state.bestOf})`,
-        `${p0.name} ${p0.frames} – ${p1.frames} ${p1.name}`,
-        `Frame ${state.frameNumber} : ${p0.score} – ${p1.score}`,
-        `Breaks max : ${p0.name} ${p0.highBreak} | ${p1.name} ${p1.highBreak}`,
-        `Fautes : ${p0.name} ${p0.fouls || 0} (${p0.foulPoints || 0} pts) | ${p1.name} ${p1.fouls || 0} (${p1.foulPoints || 0} pts)`,
-      ].join('\n');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(summary)
-          .then(() => showToast('Résumé copié !'))
-          .catch(() => window.prompt('Copie ce résumé :', summary));
-      } else {
-        window.prompt('Copie ce résumé :', summary);
-      }
     }
 
     function openSettingsModal() {
