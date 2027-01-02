@@ -2453,7 +2453,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
           <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm text-slate-200">
             <li>Chaque joueur doit d’abord empocher une <strong>bille rouge</strong> (1 pt). Les rouges empochées restent dans la poche.</li>
             <li>Après une rouge réussie, le joueur doit tenter une <strong>bille de couleur</strong> (2 à 7 pts), qui est ensuite <strong>remise sur sa mouche</strong> tant qu’il reste des rouges.</li>
-            <li>Si plusieurs rouges tombent sur le même coup (appui long <strong>2R+</strong> sur la télécommande), chaque rouge vaut 1 pt et le joueur enchaîne avec une couleur.</li>
+            <li>Si plusieurs rouges tombent sur le même coup <strong>sans faute</strong> (appui long <strong>2R+</strong> sur la télécommande), chaque rouge vaut 1 pt et le joueur enchaîne avec une couleur. Si une couleur (hors Free Ball) tombe en même temps, c’est une faute.</li>
             <li>Quand la dernière rouge et sa couleur associée ont été jouées, les <strong>6 couleurs finales</strong> doivent être empochées dans l’ordre croissant : Jaune → Verte → Marron → Bleue → Rose → Noire.</li>
           </ul>
         </div>
@@ -2472,7 +2472,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
           <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm text-slate-200">
             <li>La pénalité minimale d’une faute est de <strong>4 points</strong> (bille blanche empochée, bille manquée, mauvaise bille touchée en premier).</li>
             <li>Si la faute implique une couleur de valeur supérieure, l’adversaire reçoit la valeur de cette bille : <strong>Bleue (5)</strong>, <strong>Rose (6)</strong> ou <strong>Noire (7)</strong>.</li>
-            <li>Toute rouge empochée par erreur pendant une faute est retirée du tapis (utilisez le compteur <em>Rouges tombées pendant la faute</em>).</li>
+            <li>Toute rouge empochée par erreur pendant une faute reste retirée du tapis (utilisez le compteur <em>Rouges tombées pendant la faute</em>) ; les billes de couleur empochées pendant une faute sont, elles, remises sur leur mouche.</li>
           </ul>
         </div>
 
@@ -2495,7 +2495,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
             <li>En phase de rouges, si la Free Ball est empochée, la bille est remise sur sa mouche et le joueur enchaîne sur une couleur (puis rouge).</li>
             <li><strong>Après une faute où la blanche est tombée (bille en main dans le D) :</strong> le joueur peut placer la blanche où il veut à l’intérieur ou sur les lignes du D. S’il existe au moins un endroit dans le D (ou sur ses lignes) d’où il peut toucher les <strong>deux extrémités</strong> d’au moins une bille légale en ligne directe, il n’y a donc <strong>pas de Free Ball</strong>.</li>
             <li>Si la Free Ball tombe avec une vraie rouge sur le même coup, seules les vraies rouges restent empochées ; la Free Ball est remise sur la table. Sur la télécommande, <strong>restez appuyé sur la couleur nominée en Free Ball</strong> (badge <strong>+R</strong>) pour indiquer le nombre de vraies rouges empochées en plus (comme l’appui long <strong>2R+</strong> sur la rouge pour un pot multiple).</li>
-            <li>Faute sur la Free Ball : pénalité au moins égale à la bille nominée (et au minimum 4).</li>
+            <li>Faute sur la Free Ball : pénalité au moins égale à la valeur de la bille à jouer (et au minimum 4) ; si la faute implique une autre couleur de valeur supérieure, cette valeur s’applique. Si la Free Ball et la vraie bille à jouer tombent ensemble sur un coup légal, en phase finale seule la valeur de la bille à jouer compte (la Free Ball est remise sur sa mouche).</li>
             <li>En phase finale (couleurs dans l’ordre), si vous empochez la Free Ball, elle est <strong>remise sur sa mouche</strong> : elle ne remplace donc pas la vraie bille à jouer, qui reste sur la table et doit toujours être empochée.</li>
           </ul>
         </div>
@@ -2519,12 +2519,12 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
         <div class="rounded-2xl bg-slateclub-950/85 border border-white/10 p-3.5 flex flex-col gap-1.5">
           <h4 class="text-xs font-black uppercase tracking-wider text-emerald-300">Règles fréquentes</h4>
           <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm text-slate-200">
-            <li><strong>Coup d’engagement (casse) :</strong> la blanche doit être jouée depuis le D ; au moins une rouge doit être touchée ou envoyée à la bande.</li>
-            <li><strong>Touching ball :</strong> si la blanche touche déjà la bille cible, il faut jouer en s’en éloignant ; pousser la bille cible en même temps est une faute.</li>
+            <li><strong>Coup d’engagement (casse) :</strong> la blanche doit être jouée depuis le D ; elle doit obligatoirement toucher une bille rouge en premier.</li>
+            <li><strong>Touching ball :</strong> si la blanche touche déjà une bille légale (<em>ball on</em>), il faut jouer en s’en éloignant sans la faire bouger (il n’est pas nécessaire d’en toucher une autre ni une bande). Si elle touche une bille non légale, il faut s’en éloigner et toucher ensuite une bille légale.</li>
             <li><strong>Couleurs en jeu :</strong> après une rouge, la couleur empochée est remise sur sa mouche (si sa mouche est déjà occupée, elle prend la place de la bille de couleur la plus chère encore disponible : Noire → Rose → Bleue → Marron → Verte → Jaune).</li>
             <li><strong>Bille hors table :</strong> faute ; les rouges restent hors jeu, les couleurs sont remises sur leur mouche.</li>
             <li><strong>Fautes multiples :</strong> seule la pénalité la plus élevée est comptée.</li>
-            <li><strong>Dernière bille :</strong> empocher la dernière bille légale clôt la frame sauf égalité (noire remise).</li>
+            <li><strong>Dernière bille :</strong> empocher la dernière bille légale (ou commettre une faute alors qu’il ne reste que la bille noire) clôt la frame, sauf si les scores deviennent égaux (noire remise en jeu).</li>
           </ul>
         </div>
       </div>
@@ -3042,6 +3042,7 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
       if (state.inFinalColours) {
         let total = 0;
         for (let i = state.finalColourIndex; i < COLOUR_ORDER.length; i++) total += BALLS[COLOUR_ORDER[i]].value;
+        if (state.freeBallActive) total += BALLS[COLOUR_ORDER[state.finalColourIndex]].value;
         return total;
       }
       const base = state.redsRemaining * 8 + 27;
