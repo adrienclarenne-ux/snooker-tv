@@ -2314,6 +2314,140 @@ body.mode-combined .tv-board-16x9 > .grid:last-of-type {
           </div>
         </div>
 
+                <div class="rounded-2xl bg-slateclub-950/85 border border-white/10 p-3.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs font-black uppercase tracking-wider text-gold-300">Position des billes au départ</h4>
+            <span class="text-[11px] font-semibold text-slate-400">Vue du dessus</span>
+          </div>
+          <div class="w-full flex justify-center pt-1">
+            <svg viewBox="0 0 600 340" class="w-full max-w-[560px] h-auto rounded-xl shadow-inner select-none" role="img" aria-label="Schéma de la table de snooker vue du dessus avec la position des billes au départ">
+              <defs>
+                <!-- Tapis vert émeraude -->
+                <radialGradient id="snkBaize" cx="50%" cy="50%" r="65%">
+                  <stop offset="0%" stop-color="#15803d"/>
+                  <stop offset="70%" stop-color="#116230"/>
+                  <stop offset="100%" stop-color="#0b4622"/>
+                </radialGradient>
+                <!-- Cadre bois acajou -->
+                <linearGradient id="snkWood" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#6b3410"/>
+                  <stop offset="50%" stop-color="#451f08"/>
+                  <stop offset="100%" stop-color="#2c1204"/>
+                </linearGradient>
+                <!-- Reflets 3D des billes -->
+                <radialGradient id="snkRed" cx="35%" cy="32%" r="65%">
+                  <stop offset="0%" stop-color="#ff6b6b"/>
+                  <stop offset="55%" stop-color="#dc2626"/>
+                  <stop offset="100%" stop-color="#7f1d1d"/>
+                </radialGradient>
+                <radialGradient id="snkYellow" cx="35%" cy="32%" r="65%">
+                  <stop offset="0%" stop-color="#fef9c3"/>
+                  <stop offset="55%" stop-color="#eab308"/>
+                  <stop offset="100%" stop-color="#854d0e"/>
+                </radialGradient>
+                <radialGradient id="snkGreen" cx="35%" cy="32%" r="65%">
+                  <stop offset="0%" stop-color="#86efac"/>
+                  <stop offset="55%" stop-color="#16a34a"/>
+                  <stop offset="100%" stop-color="#052e16"/>
+                </radialGradient>
+                <radialGradient id="snkBrown" cx="35%" cy="32%" r="65%">
+                  <stop offset="0%" stop-color="#d69e6d"/>
+                  <stop offset="55%" stop-color="#85421b"/>
+                  <stop offset="100%" stop-color="#3b1a09"/>
+                </radialGradient>
+                <radialGradient id="snkBlue" cx="35%" cy="32%" r="65%">
+                  <stop offset="0%" stop-color="#93c5fd"/>
+                  <stop offset="55%" stop-color="#2563eb"/>
+                  <stop offset="100%" stop-color="#172554"/>
+                </radialGradient>
+                <radialGradient id="snkPink" cx="35%" cy="32%" r="65%">
+                  <stop offset="0%" stop-color="#fce7f3"/>
+                  <stop offset="55%" stop-color="#ec4899"/>
+                  <stop offset="100%" stop-color="#831843"/>
+                </radialGradient>
+                <radialGradient id="snkBlack" cx="35%" cy="32%" r="65%">
+                  <stop offset="0%" stop-color="#64748b"/>
+                  <stop offset="48%" stop-color="#1e293b"/>
+                  <stop offset="100%" stop-color="#020617"/>
+                </radialGradient>
+                <radialGradient id="snkWhite" cx="35%" cy="32%" r="65%">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="65%" stop-color="#e2e8f0"/>
+                  <stop offset="100%" stop-color="#94a3b8"/>
+                </radialGradient>
+              </defs>
+
+              <!-- Cadre extérieur bois -->
+              <rect x="8" y="8" width="584" height="324" rx="26" ry="26" fill="url(#snkWood)" stroke="#facc15" stroke-opacity="0.35" stroke-width="1.5"/>
+              <!-- Bandes intérieures -->
+              <rect x="30" y="30" width="540" height="280" rx="10" ry="10" fill="#0d5026" stroke="#1e293b" stroke-width="1"/>
+              <!-- Surface de jeu (tapis) -->
+              <rect x="40" y="40" width="520" height="260" rx="4" ry="4" fill="url(#snkBaize)"/>
+
+              <!-- Ligne de baulk et le « D » -->
+              <line x1="147" y1="40" x2="147" y2="300" stroke="rgba(255,255,255,0.68)" stroke-width="1.6"/>
+              <path d="M 147 127 A 43 43 0 0 0 147 213" fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="1.6"/>
+              <text x="122" y="174" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-size="13" font-weight="800" font-family="Inter, system-ui, sans-serif">D</text>
+
+              <!-- 6 Poches -->
+              <circle cx="38" cy="38" r="13.5" fill="#09090b" stroke="#ca8a04" stroke-width="2"/>
+              <circle cx="300" cy="34" r="12.5" fill="#09090b" stroke="#ca8a04" stroke-width="2"/>
+              <circle cx="562" cy="38" r="13.5" fill="#09090b" stroke="#ca8a04" stroke-width="2"/>
+              <circle cx="38" cy="302" r="13.5" fill="#09090b" stroke="#ca8a04" stroke-width="2"/>
+              <circle cx="300" cy="306" r="12.5" fill="#09090b" stroke="#ca8a04" stroke-width="2"/>
+              <circle cx="562" cy="302" r="13.5" fill="#09090b" stroke="#ca8a04" stroke-width="2"/>
+
+              <!-- Les 15 billes rouges (triangle) -->
+              <circle cx="445.0" cy="170.0" r="6.2" fill="url(#snkRed)" stroke="#450a0a" stroke-width="0.6"/>
+              <circle cx="455.7" cy="163.8" r="6.2" fill="url(#snkRed)" stroke="#450a0a" stroke-width="0.6"/>
+              <circle cx="455.7" cy="176.2" r="6.2" fill="url(#snkRed)" stroke="#450a0a" stroke-width="0.6"/>
+              <circle cx="466.5" cy="157.6" r="6.2" fill="url(#snkRed)" stroke="#450a0a" stroke-width="0.6"/>
+              <circle cx="466.5" cy="170.0" r="6.2" fill="url(#snkRed)" stroke="#450a0a" stroke-width="0.6"/>
+              <circle cx="466.5" cy="182.4" r="6.2" fill="url(#snkRed)" stroke="#450a0a" stroke-width="0.6"/>
+              <circle cx="477.2" cy="151.4" r="6.2" fill="url(#snkRed)" stroke="#450a0a" stroke-width="0.6"/>
+              <circle cx="477.2" cy="163.8" r="6.2" fill="url(#snkRed)" stroke="#450a0a" stroke-width="0.6"/>
+              <circle cx="477.2" cy="176.2" r="6.2" fill="url(#snkRed)" stroke="#450a0a" stroke-width="0.6"/>
+              <circle cx="477.2" cy="188.6" r="6.2" fill="url(#snkRed)" stroke="#450a0a" stroke-width="0.6"/>
+              <circle cx="488.0" cy="145.2" r="6.2" fill="url(#snkRed)" stroke="#450a0a" stroke-width="0.6"/>
+              <circle cx="488.0" cy="157.6" r="6.2" fill="url(#snkRed)" stroke="#450a0a" stroke-width="0.6"/>
+              <circle cx="488.0" cy="170.0" r="6.2" fill="url(#snkRed)" stroke="#450a0a" stroke-width="0.6"/>
+              <circle cx="488.0" cy="182.4" r="6.2" fill="url(#snkRed)" stroke="#450a0a" stroke-width="0.6"/>
+              <circle cx="488.0" cy="194.8" r="6.2" fill="url(#snkRed)" stroke="#450a0a" stroke-width="0.6"/>
+
+              <!-- Billes de couleur sur leurs mouches -->
+              <!-- Verte (haut du D) -->
+              <circle cx="147" cy="127" r="6.2" fill="url(#snkGreen)" stroke="#052e16" stroke-width="0.7"/>
+              <!-- Marron (milieu du D) -->
+              <circle cx="147" cy="170" r="6.2" fill="url(#snkBrown)" stroke="#3b1a09" stroke-width="0.7"/>
+              <!-- Jaune (bas du D) -->
+              <circle cx="147" cy="213" r="6.2" fill="url(#snkYellow)" stroke="#713f12" stroke-width="0.7"/>
+              <!-- Bleue (centre) -->
+              <circle cx="300" cy="170" r="6.2" fill="url(#snkBlue)" stroke="#172554" stroke-width="0.7"/>
+              <!-- Rose (devant le triangle) -->
+              <circle cx="429" cy="170" r="6.2" fill="url(#snkPink)" stroke="#831843" stroke-width="0.7"/>
+              <!-- Noire (fond) -->
+              <circle cx="516" cy="170" r="6.2" fill="url(#snkBlack)" stroke="#94a3b8" stroke-width="0.7"/>
+              <!-- Blanche (dans le D) -->
+              <circle cx="127" cy="190" r="6.2" fill="url(#snkWhite)" stroke="#475569" stroke-width="0.8"/>
+
+              <!-- Légende discrète sur le tapis -->
+              <g font-family="Inter, system-ui, sans-serif" font-size="10" font-weight="700" fill="rgba(255,255,255,0.88)" text-anchor="middle">
+                <text x="163" y="122" text-anchor="start">Verte (3)</text>
+                <text x="163" y="173" text-anchor="start">Marron (4)</text>
+                <text x="163" y="224" text-anchor="start">Jaune (2)</text>
+                <text x="300" y="156">Bleue (5)</text>
+                <text x="424" y="156">Rose (6)</text>
+                <text x="466" y="132">15 Rouges (1)</text>
+                <text x="516" y="191">Noire (7)</text>
+                <text x="108" y="207" text-anchor="end">Blanche</text>
+              </g>
+            </svg>
+          </div>
+          <p class="text-[11px] text-slate-400 text-center">
+            La bille blanche est placée librement dans le « D » pour le coup d’engagement (casse).
+          </p>
+        </div>
+
         <div class="rounded-2xl bg-slateclub-950/85 border border-white/10 p-3.5 flex flex-col gap-1.5">
           <h4 class="text-xs font-black uppercase tracking-wider text-gold-300">Alternance Rouge / Couleur</h4>
           <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm text-slate-200">
